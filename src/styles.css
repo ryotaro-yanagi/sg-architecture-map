@@ -1004,3 +1004,23 @@ html[data-appearance='night'] .brand-mark img { filter: invert(1); }
 .record-editor textarea {
   resize: vertical;
 }
+
+/* Generative Identity v0.1 — initial loading only. */
+.initial-loading-screen .loading-title { animation: none; opacity: 1; }
+.generative-loading-mark {
+  display: block;
+  width: min(220px, 65vw);
+  height: 124px;
+  overflow: visible;
+}
+.generative-loading-path { stroke-dasharray: 100; stroke-dashoffset: 0; }
+.generative-loading-path.is-drawing {
+  animation: generative-loading-draw 2600ms ease-in-out both;
+}
+@keyframes generative-loading-draw {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .generative-loading-path.is-drawing { animation: none; stroke-dashoffset: 0; }
+}
