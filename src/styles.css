@@ -53,7 +53,7 @@
   --heading-leading: 1.26;
   --heading-tracking: 0em;
   --font-attribution: var(--font-ui);
-  --font-ui: 'Shantell Sans', 'Source Sans 3', 'SGM Han Sans JP', 'LINE Seed JP', 'Hiragino Sans', 'Yu Gothic', 'YuGothic', 'Noto Sans JP', system-ui, -apple-system, sans-serif;
+  --font-ui: 'Shantell Sans', 'Zen Kurenaido', 'Source Sans 3', 'SGM Han Sans JP', 'LINE Seed JP', 'Hiragino Sans', 'Yu Gothic', 'YuGothic', 'Noto Sans JP', system-ui, -apple-system, sans-serif;
   --font-display: var(--font-ui);
 }
 
