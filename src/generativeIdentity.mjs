@@ -22,9 +22,9 @@ export function createLoadingTrail(seed=42) {
     const ty=p[1]+(q[1]-p[1])*u+.52*k*(.23*Math.cos(t*19+b)+.13*Math.sin(t*41+d));
     vx=vx*.91+(tx-x)*.013;vy=vy*.91+(ty-y)*.013;x+=vx;y+=vy;
     points.push([x,y]);
-    if(points.length>312)points.shift();
+    if(points.length>970)points.shift();
   }
   // A visible tail is already present on the first frame, even on fast loads.
-  for(let n=0;n<480;n++)step();
+  for(let n=0;n<1138;n++)step();
   return {advance(count){for(let n=0;n<count;n++)step();}, points(){return points.map(p=>p.slice());}};
 }
