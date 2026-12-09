@@ -1,5 +1,6 @@
 import { Component, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties } from 'react'
+import GenerativeLoading from './GenerativeLoading'
 import { ArrowLeft, ArrowRight, ArrowSquareOut, CheckCircle, Cloud, CloudRain, CloudSun, DownloadSimple, Gear, Info, Lightning, MagnifyingGlass, Moon, NavigationArrow, Notebook, ShareNetwork, Sneaker, Sun, X, drawnCategoryPaths, drawnGenericBuildingPath } from './drawnIcons'
 import * as maplibregl from 'maplibre-gl'
 import { mountLocationCharacter } from './locationCharacter'
@@ -709,7 +710,6 @@ class WeatherBoundary extends Component<{ children: ReactNode }, { hasError: boo
 
 function App() {
   const locale = useMemo(getLocaleFromPath, [])
-  const loadingAnimationDelay = useMemo(() => `-${performance.now() % 600}ms`, [])
   const t = translations[locale]
   const nextLocale: Locale = locale === 'en' ? 'ja' : 'en'
   const restoredState = useMemo(readRestoredMapState, [])
@@ -1862,7 +1862,8 @@ function App() {
           role={initialMapState === 'error' ? 'alert' : 'status'}
           aria-live="polite"
         >
-          <p className="loading-title" style={{ animationDelay: loadingAnimationDelay }}>Singapore Archimap</p>
+          <GenerativeLoading active={initialMapState !== 'error'} />
+          <p className="loading-title">Singapore Archimap</p>
           {initialMapState === 'error' && (
             <div className="initial-loading-error">
               <span>{locale === 'ja' ? '地図を読み込めませんでした。' : 'The map could not be loaded.'}</span>
