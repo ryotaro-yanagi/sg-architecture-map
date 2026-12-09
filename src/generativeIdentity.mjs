@@ -8,3 +8,23 @@ function revisit(s,f){let mode=1,R=rng(s*7919+mode*29),N=420,x=40+R()*30,y=100+R
 export const models=['Original','Impulse','Field','Revisit'];
 export function logo(seed=42,freedom=52,rounds=2,model='Original',mix=.65){if(!models.includes(model)||!Number.isSafeInteger(seed)||!Number.isFinite(freedom)||freedom<0||freedom>100||!Number.isInteger(rounds)||rounds<1||rounds>4||!Number.isFinite(mix)||mix<0||mix>1)throw new RangeError('Invalid drawing parameters');let r=seed>>>0;const rnd=()=>{r=(Math.imul(r,1664525)+1013904223)>>>0;return r/4294967296};let f=freedom/100,n=Math.round(rounds*base.length*38),phase=rnd()*base.length,a=rnd()*6.28,b=rnd()*6.28,d=rnd()*6.28,x=base[Math.floor(phase)][0],y=base[Math.floor(phase)][1],vx=0,vy=0,pts=[];let prior=model==='Original'?null:model==='Revisit'?revisit(seed,.45):generate(model==='Impulse'?1:2,seed,45,100);for(let i=0;i<n;i++){let t=i/(n-1),s=phase+t*(rounds-.12)*base.length,j=Math.floor(s)%base.length,u=s-Math.floor(s),p=base[j],q=base[(j+1)%base.length],tx=p[0]+(q[0]-p[0])*u,ty=p[1]+(q[1]-p[1])*u,k=.3+.7*Math.pow(.5+.5*Math.sin(t*8+a),2);tx+=f*k*(.12*Math.sin(t*17+a)+.10*Math.sin(t*33+b));ty+=f*k*(.23*Math.cos(t*19+b)+.13*Math.sin(t*41+d));if(prior){let z=t*(prior.length-1),j=Math.floor(z),u=z-j,P=prior[j],Q=prior[Math.min(j+1,prior.length-1)],px=P[0]+(Q[0]-P[0])*u,py=P[1]+(Q[1]-P[1])*u;tx+=mix*f*(px-170)/340;ty+=mix*f*(py-105)/210;}vx=vx*.91+(tx-x)*.013;vy=vy*.91+(ty-y)*.013;x+=vx;y+=vy;pts.push([x,y]);}return pts;}
 export function pathData(points){return points.map(([x,y],i)=>(i?'L':'M')+(20+x*200).toFixed(3)+' '+(20+y*100).toFixed(3)).join(' ');}
+
+// Continuous Original motion: same reference, inertia and oscillators as logo(),
+// but time never resets at the end of a drawing. Retain only recent samples.
+export function createLoadingTrail(seed=42) {
+  const R=rng(seed), phase=R()*base.length, a=R()*6.28,b=R()*6.28,d=R()*6.28;
+  let x=base[Math.floor(phase)][0],y=base[Math.floor(phase)][1],vx=0,vy=0,i=0;
+  const points=[];
+  function step(){
+    const t=i++/1215,s=phase+t*1.88*base.length,j=Math.floor(s)%base.length,u=s-Math.floor(s);
+    const p=base[j],q=base[(j+1)%base.length],k=.3+.7*Math.pow(.5+.5*Math.sin(t*8+a),2);
+    const tx=p[0]+(q[0]-p[0])*u+.52*k*(.12*Math.sin(t*17+a)+.10*Math.sin(t*33+b));
+    const ty=p[1]+(q[1]-p[1])*u+.52*k*(.23*Math.cos(t*19+b)+.13*Math.sin(t*41+d));
+    vx=vx*.91+(tx-x)*.013;vy=vy*.91+(ty-y)*.013;x+=vx;y+=vy;
+    points.push([x,y]);
+    if(points.length>312)points.shift();
+  }
+  // A visible tail is already present on the first frame, even on fast loads.
+  for(let n=0;n<480;n++)step();
+  return {advance(count){for(let n=0;n<count;n++)step();}, points(){return points.map(p=>p.slice());}};
+}
