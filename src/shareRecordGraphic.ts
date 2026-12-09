@@ -126,7 +126,7 @@ export const createShareRecordSvg = ({
     .attribution { font-size: 20px; font-weight: 400; opacity: .62; }
   </style>
   <rect width="1080" height="1350" fill="${colors.neutral.canvas}"/>
-  <text x="72" y="78" class="brand">SINGAPORE ARCHIMAP</text>
+  <text x="72" y="78" class="brand">Singapore Archimap</text>
   <text x="72" y="158" class="title">Visited Record</text>
   <text x="72" y="430" class="count">${countLabel}</text>
   <text x="${countLabelX.toFixed(1)}" y="405" class="label">Places visited</text>
