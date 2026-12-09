@@ -24,3 +24,11 @@ for (const model of models) {
   }
  })
 }
+
+import { createLoadingTrail } from '../src/generativeIdentity.mjs'
+test('continuous trail preserves overlap and bounded history',()=>{
+ const trail=createLoadingTrail(42); const before=trail.points();
+ trail.advance(8); const after=trail.points();
+ assert.equal(after.length,312); assert.deepEqual(before.slice(8),after.slice(0,-8));
+ for(let i=0;i<1000;i++) { trail.advance(24); const p=trail.points(); assert.equal(p.length,312); assert.ok(p.every(q=>q.every(Number.isFinite))); }
+})
