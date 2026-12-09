@@ -16,7 +16,7 @@ export default function GenerativeLoading({ active }: { active: boolean }) {
     const render = () => node.setAttribute('d', pathData(trail.points()))
     const tick = (now: number) => {
       if (previous) {
-        carry += Math.min(now - previous, 50) * .48
+        carry += Math.min(now - previous, 50) * .24
         const steps = Math.floor(carry)
         carry -= steps
         trail.advance(steps)
