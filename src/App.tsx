@@ -1255,6 +1255,22 @@ function App() {
       })
       applyMapTheme(map, initialTokens, nightPreviewRef.current)
       applyProductionTypeScaleToMap(map)
+      // Preview: use the same Web font as the interface for map text.
+      // Keep the provider glyphs unchanged when the Web font cannot load.
+      try {
+        const faces = await document.fonts.load('400 24px "Shantell Sans"', 'Singapore')
+        if (!disposed && faces.length > 0 && faces.every(face => face.status === 'loaded')) {
+          map.setGlyphs('')
+          for (const layer of map.getStyle().layers) {
+            if (layer.type === 'symbol' && layer.layout?.['text-field'] !== undefined) {
+              map.setLayoutProperty(layer.id, 'text-font', ['Shantell Sans', 'Arial', 'sans-serif'])
+            }
+          }
+        }
+      } catch (error) {
+        console.warn('Archimap map typography preview unavailable:', error)
+      }
+      if (disposed) return
       if (originalLayerState) {
         const initialById = new Map(originalLayerState.map(layer => [layer.id, layer]))
         console.table(snapshotCartographyLayers(map).map(layer => ({
