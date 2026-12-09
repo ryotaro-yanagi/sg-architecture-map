@@ -1856,7 +1856,7 @@ function App() {
           role={initialMapState === 'error' ? 'alert' : 'status'}
           aria-live="polite"
         >
-          <p className="loading-title" style={{ animationDelay: loadingAnimationDelay }}>Singapore Archimap</p>
+          <p className="loading-title" style={{ animationDelay: loadingAnimationDelay }}>SINGAPORE ARCHIMAP</p>
           {initialMapState === 'error' && (
             <div className="initial-loading-error">
               <span>{locale === 'ja' ? '地図を読み込めませんでした。' : 'The map could not be loaded.'}</span>
@@ -2048,7 +2048,7 @@ function ShareRecordPreview({ snapshot, t, closeRef, onClose }: {
   const share = async () => {
     if (!png) return
     setOperationError(null)
-    try { await navigator.share({ files: [createShareRecordFile(png)], title: 'Singapore Architecture Map — Visited Record' }) }
+    try { await navigator.share({ files: [createShareRecordFile(png)], title: 'Singapore Archimap — Visited Record' }) }
     catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError')) setOperationError(t.recordGenerationError)
     }
@@ -2061,7 +2061,7 @@ function ShareRecordPreview({ snapshot, t, closeRef, onClose }: {
     <div className="share-preview-body">
       {status === 'loading' && <p className="share-status" role="status">{t.generatingRecord}</p>}
       {status === 'error' && <div className="share-status" role="alert"><p>{t.recordGenerationError}</p><button className="primary-button" type="button" onClick={() => void generate()}>{t.retryGeneration}</button></div>}
-      {status === 'ready' && previewUrl && <img src={previewUrl} alt="Singapore Architecture Map visited record" width="1080" height="1350" />}
+      {status === 'ready' && previewUrl && <img src={previewUrl} alt="Singapore Archimap visited record" width="1080" height="1350" />}
     </div>
     {status === 'ready' && png && <footer className="share-preview-footer">
       <div className="share-actions"><a className="primary-button" href={previewUrl ?? undefined} download={SHARE_RECORD_FILENAME}><DownloadSimple aria-hidden="true" size={20} />{t.savePng}</a>
