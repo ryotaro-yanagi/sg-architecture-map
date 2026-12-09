@@ -113,7 +113,7 @@ export const createShareRecordSvg = ({
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${SHARE_RECORD_WIDTH}" height="${SHARE_RECORD_HEIGHT}" viewBox="0 0 ${SHARE_RECORD_WIDTH} ${SHARE_RECORD_HEIGHT}" role="img" aria-labelledby="title description">
-  <title id="title">SG Architecture Map visited record</title>
+  <title id="title">Singapore Archimap visited record</title>
   <desc id="description">A cumulative record of ${count} visited architecture ${count === 1 ? 'place' : 'places'} in Singapore.</desc>
   <metadata>Coastline derived from Singapore Land Authority, National Map Polygon, accessed 2026-11-24 via data.gov.sg under the Singapore Open Data Licence version 1.0.</metadata>
   <style>
@@ -126,7 +126,7 @@ export const createShareRecordSvg = ({
     .attribution { font-size: 20px; font-weight: 400; opacity: .62; }
   </style>
   <rect width="1080" height="1350" fill="${colors.neutral.canvas}"/>
-  <text x="72" y="78" class="brand">Singapore Architecture Map</text>
+  <text x="72" y="78" class="brand">Singapore Archimap</text>
   <text x="72" y="158" class="title">Visited Record</text>
   <text x="72" y="430" class="count">${countLabel}</text>
   <text x="${countLabelX.toFixed(1)}" y="405" class="label">Places visited</text>

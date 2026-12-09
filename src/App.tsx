@@ -1255,6 +1255,22 @@ function App() {
       })
       applyMapTheme(map, initialTokens, nightPreviewRef.current)
       applyProductionTypeScaleToMap(map)
+      // Preview: use the same Web font as the interface for map text.
+      // Keep the provider glyphs unchanged when the Web font cannot load.
+      try {
+        const faces = await document.fonts.load('400 24px "Shantell Sans"', 'Singapore')
+        if (!disposed && faces.length > 0 && faces.every(face => face.status === 'loaded')) {
+          map.setGlyphs('')
+          for (const layer of map.getStyle().layers) {
+            if (layer.type === 'symbol' && layer.layout?.['text-field'] !== undefined) {
+              map.setLayoutProperty(layer.id, 'text-font', ['Shantell Sans', 'Arial', 'sans-serif'])
+            }
+          }
+        }
+      } catch (error) {
+        console.warn('Archimap map typography preview unavailable:', error)
+      }
+      if (disposed) return
       if (originalLayerState) {
         const initialById = new Map(originalLayerState.map(layer => [layer.id, layer]))
         console.table(snapshotCartographyLayers(map).map(layer => ({
@@ -1856,7 +1872,7 @@ function App() {
           role={initialMapState === 'error' ? 'alert' : 'status'}
           aria-live="polite"
         >
-          <p className="loading-title" style={{ animationDelay: loadingAnimationDelay }}>Singapore Architecture Map</p>
+          <p className="loading-title" style={{ animationDelay: loadingAnimationDelay }}>Singapore Archimap</p>
           {initialMapState === 'error' && (
             <div className="initial-loading-error">
               <span>{locale === 'ja' ? '地図を読み込めませんでした。' : 'The map could not be loaded.'}</span>
@@ -2048,7 +2064,7 @@ function ShareRecordPreview({ snapshot, t, closeRef, onClose }: {
   const share = async () => {
     if (!png) return
     setOperationError(null)
-    try { await navigator.share({ files: [createShareRecordFile(png)], title: 'Singapore Architecture Map — Visited Record' }) }
+    try { await navigator.share({ files: [createShareRecordFile(png)], title: 'Singapore Archimap — Visited Record' }) }
     catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError')) setOperationError(t.recordGenerationError)
     }
@@ -2061,7 +2077,7 @@ function ShareRecordPreview({ snapshot, t, closeRef, onClose }: {
     <div className="share-preview-body">
       {status === 'loading' && <p className="share-status" role="status">{t.generatingRecord}</p>}
       {status === 'error' && <div className="share-status" role="alert"><p>{t.recordGenerationError}</p><button className="primary-button" type="button" onClick={() => void generate()}>{t.retryGeneration}</button></div>}
-      {status === 'ready' && previewUrl && <img src={previewUrl} alt="Singapore Architecture Map visited record" width="1080" height="1350" />}
+      {status === 'ready' && previewUrl && <img src={previewUrl} alt="Singapore Archimap visited record" width="1080" height="1350" />}
     </div>
     {status === 'ready' && png && <footer className="share-preview-footer">
       <div className="share-actions"><a className="primary-button" href={previewUrl ?? undefined} download={SHARE_RECORD_FILENAME}><DownloadSimple aria-hidden="true" size={20} />{t.savePng}</a>

@@ -17,7 +17,7 @@
       body { background: Canvas; }
       html[data-appearance='night'] { color-scheme: dark; }
       .initial-page-loading { position: fixed; inset: 0; display: grid; place-content: center; padding: 24px; color: CanvasText; background: Canvas; font: 500 18px/1.35 'Source Sans 3', 'Hiragino Sans', 'Yu Gothic', system-ui, -apple-system, sans-serif; text-align: center; }
-      .initial-page-loading .loading-title { margin: 0; animation: sgm-loading-breathe 600ms ease-in-out infinite; }
+      .initial-page-loading .loading-title { margin: 0; font: 400 18px/1.35 'Shantell Sans', 'Source Sans 3', system-ui, sans-serif; animation: sgm-loading-breathe 600ms ease-in-out infinite; }
       @keyframes sgm-loading-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
       @media (prefers-reduced-motion: reduce) { .initial-page-loading .loading-title { animation: none; opacity: 1; } }
     </style>
@@ -25,12 +25,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&amp;family=Source+Serif+4:wght@360..400&amp;display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shantell+Sans:INFM,wght@45,300..800&amp;display=swap" />
     <link rel="icon" href="../sma-island-favicon-v2.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png" />
-    <title>Singapore Architecture Map</title>
+    <title>Singapore Archimap</title>
   </head>
   <body>
-    <div id="root"><div class="initial-page-loading" role="status"><p class="loading-title">Singapore Architecture Map</p></div></div>
+    <div id="root"><div class="initial-page-loading" role="status"><p class="loading-title">Singapore Archimap</p></div></div>
     <script>
       (() => {
         const title = document.querySelector('.initial-page-loading .loading-title')
