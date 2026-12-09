@@ -1,8 +1,8 @@
 :root {
-  --font-identity: 'Shantell Sans', var(--font-ui);
-  --font-ui: 'Source Sans 3', 'Hiragino Sans', 'Yu Gothic', system-ui, -apple-system, sans-serif;
+  --font-identity: var(--font-ui);
+  --font-ui: 'Shantell Sans', 'Source Sans 3', 'Hiragino Sans', 'Yu Gothic', system-ui, -apple-system, sans-serif;
   --font-display: var(--font-ui);
-  --font-attribution: 'Source Serif 4', Georgia, serif;
+  --font-attribution: var(--font-ui);
   font-family: var(--font-ui);
   color: CanvasText;
   background: Canvas;
@@ -52,8 +52,8 @@
 .app.locale-ja {
   --heading-leading: 1.26;
   --heading-tracking: 0em;
-  --font-attribution: 'Source Serif 4', 'SGM Han Serif JP', 'BIZ UDPMincho', 'Yu Mincho', 'Hiragino Mincho ProN', serif;
-  --font-ui: 'Source Sans 3', 'SGM Han Sans JP', 'LINE Seed JP', 'Hiragino Sans', 'Yu Gothic', 'YuGothic', 'Noto Sans JP', system-ui, -apple-system, sans-serif;
+  --font-attribution: var(--font-ui);
+  --font-ui: 'Shantell Sans', 'Source Sans 3', 'SGM Han Sans JP', 'LINE Seed JP', 'Hiragino Sans', 'Yu Gothic', 'YuGothic', 'Noto Sans JP', system-ui, -apple-system, sans-serif;
   --font-display: var(--font-ui);
 }
 
