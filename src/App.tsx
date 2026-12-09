@@ -1856,7 +1856,7 @@ function App() {
           role={initialMapState === 'error' ? 'alert' : 'status'}
           aria-live="polite"
         >
-          <p className="loading-title" style={{ animationDelay: loadingAnimationDelay }}>Singapore Architecture Map</p>
+          <p className="loading-title" style={{ animationDelay: loadingAnimationDelay }}>Singapore Archimap</p>
           {initialMapState === 'error' && (
             <div className="initial-loading-error">
               <span>{locale === 'ja' ? '地図を読み込めませんでした。' : 'The map could not be loaded.'}</span>
