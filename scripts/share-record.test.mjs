@@ -107,7 +107,7 @@ for (const count of [0, 1, 10, 120]) {
     assert.deepEqual(
       [...svg.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map((match) => match[1]),
       [
-        'SINGAPORE ARCHIMAP',
+        'Singapore Archimap',
         'Visited Record',
         String(count),
         'Places visited',
@@ -122,7 +122,7 @@ for (const count of [0, 1, 10, 120]) {
     assert.equal((svg.match(/class="land"/g) ?? []).length, 4)
     assert.doesNotMatch(svg, /<ellipse\b/)
     assert.doesNotMatch(svg, /<line\b/)
-    assert.match(svg, /<text x="72" y="78" class="brand">SINGAPORE ARCHIMAP<\/text>/)
+    assert.match(svg, /<text x="72" y="78" class="brand">Singapore Archimap<\/text>/)
     assert.match(svg, /<text x="72" y="158" class="title">Visited Record<\/text>/)
     assert.match(svg, /\.title \{ font-size: 48px; font-weight: 400; \}/)
     assert.match(svg, new RegExp(`<text x="72" y="430" class="count">${count}<\\/text>`))
