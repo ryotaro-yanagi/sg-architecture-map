@@ -1121,3 +1121,25 @@ html[data-appearance='night'] .brand-mark img { filter: invert(1); }
 .encounter-action:active .encounter-glyph { border-color: var(--ink); }
 .encounter-action:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 5px; }
 .encounter-actions .preview-details svg { width: 23px; height: 23px; }
+
+/* Perspectives pilot — shared drawn symbols, independent editorial metadata. */
+.perspective-mode { display:flex; gap:8px; align-items:center; padding:0 4px 4px; }
+.search-results .perspective-mode button { min-height:44px; justify-content:center; font-size:13px; border-bottom:1px solid transparent; }
+.search-results .perspective-mode button[aria-pressed="true"] { border-bottom-color:var(--ink); }
+.perspective-pilot-note { font:400 11px/16px var(--font-ui); color:var(--muted); margin:4px 8px 8px; }
+.perspective-marks { display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; color:var(--muted); font:400 12px/18px var(--font-ui); }
+.perspective-marks > span { display:inline-flex; align-items:center; gap:4px; }
+.perspective-marks svg { width:17px; height:17px; flex:0 0 17px; }
+.encounter-preview .perspective-marks { margin-top:7px; }
+.pickup-sheet button .perspective-marks { display:flex; justify-content:center; }
+.pickup-sheet button .perspective-marks > span { display:inline-flex; gap:3px; }
+.pickup-index button .perspective-marks { justify-content:flex-start; }
+.log-timeline .perspective-marks { margin-top:5px; }
+.perspective-evidence { padding:14px 0; border-top:1px solid var(--line); }
+.perspective-evidence h2 { margin:0 0 12px; font:400 19px/25px var(--font-identity); }
+.perspective-evidence > div { margin:0 0 14px; }
+.perspective-evidence h3 { display:flex; gap:8px; align-items:center; margin:0; font:400 15px/22px var(--font-ui); }
+.perspective-evidence h3 svg { width:22px; height:22px; }
+.perspective-evidence p { margin:5px 0; font:400 14px/20px var(--font-ui); }
+.perspective-evidence a { display:inline-flex; gap:5px; align-items:center; min-height:44px; color:var(--muted); font-size:12px; }
+.state-search .search-shell:not(.is-text-search) .search-results { max-height:min(48dvh,420px); }
