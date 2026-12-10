@@ -796,8 +796,6 @@ function App() {
       value.normalize('NFKC').replace(/[‘’]/g, "'").toLocaleLowerCase(locale)
     const normalized = normalizeSearch(query.trim())
     return buildings.filter((building) => {
-      const category = getMapCategory(building.buildingType)
-      if (categoryFilter.length && (!category || !categoryFilter.includes(category))) return false
       if (!normalized) return true
       const en = getBuildingCopy('en', building.id, building.name)
       const ja = getBuildingCopy('ja', building.id, building.name)
@@ -815,8 +813,18 @@ function App() {
       ]
       return normalizeSearch(searchable.join(' ')).includes(normalized)
     })
-  }, [locale, query, categoryFilter])
+  }, [locale, query])
   const hasSearchQuery = query.trim().length > 0
+  const [keyboardInset, setKeyboardInset] = useState(0)
+  useEffect(() => {
+    const viewport = window.visualViewport
+    if (!searchOpen || !textSearch || !viewport) { setKeyboardInset(0); return }
+    const update = () => setKeyboardInset(Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop))
+    update()
+    viewport.addEventListener('resize', update)
+    viewport.addEventListener('scroll', update)
+    return () => { viewport.removeEventListener('resize', update); viewport.removeEventListener('scroll', update) }
+  }, [searchOpen, textSearch])
 
   useEffect(() => {
     const map = mapRef.current
@@ -1654,7 +1662,7 @@ function App() {
       <div ref={mapContainer} className="map" role="region" aria-label={t.mapLabel} inert={collectionOpen ? true : undefined} />
 
       <div className="top-ui" aria-hidden={collectionOpen} inert={collectionOpen ? true : undefined}>
-        {searchOpen && <search className="search-shell open">
+        {searchOpen && <search className={`search-shell open ${textSearch ? 'is-text-search' : ''}`} style={{ '--search-keyboard-inset': `${keyboardInset}px` } as CSSProperties}>
           <div className="search-bar">
             <div className="search-input-wrap">
               <MagnifyingGlass aria-hidden="true" size={20} weight="regular" />
@@ -1924,13 +1932,14 @@ function CollectionView({ locale, t, closeRef, shareTriggerRef, shareCloseRef, s
   const visitedBuildings = useMemo(() => buildings.filter((building) => snapshot.buildings[building.id]?.visited), [snapshot])
   const savedBuildings = useMemo(() => getWantToVisitBuildings(buildings, snapshot), [snapshot])
   const recordGroups = useMemo(() => createArchitectureRecordGroups(buildings, snapshot), [snapshot])
+  const [pickupView, setPickupView] = useState<'collection' | 'index'>('collection')
   const futureBuildings = savedBuildings.filter(building => !snapshot.buildings[building.id]?.visited).slice(0, 3)
   const visitDates = [...new Set(visitedBuildings.flatMap(building => { const date = snapshot.buildings[building.id]?.visitDate; return date ? [date] : [] }))].sort()
   const formatDate = (date: string) => new Intl.DateTimeFormat(locale === 'ja' ? 'ja-JP' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
 
   const renderPanel = (tab: CollectionTab, items: Building[], emptyMessage: string) => (
     <div className="collection-panel" role="region" aria-label={tab === 'saved' ? t.wantToVisit : t.myRecord}>
-      {tab === 'saved' && <div className="pickup-intro"><span>{items.length} {locale === 'ja' ? '件の建築' : 'places collected'}</span></div>}
+      {tab === 'saved' && <div className="pickup-intro"><span>{items.length} {locale === 'ja' ? '件の建築' : 'places collected'}</span><div className="pickup-view-switch" role="group" aria-label={locale === 'ja' ? '表示形式' : 'Collection layout'}><button type="button" aria-pressed={pickupView === 'collection'} onClick={() => setPickupView('collection')} aria-label={locale === 'ja' ? '収集面' : 'Collection'}><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button><button type="button" aria-pressed={pickupView === 'index'} onClick={() => setPickupView('index')} aria-label={locale === 'ja' ? '一覧' : 'Index'}><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M5 6H19M5 12H19M5 18H19"/></svg></button></div></div>}
       {tab === 'visited' && <div className="log-overview">
         <div className="log-overview-top"><div className="log-total"><span>{t.placesVisited}</span><strong>{items.length}</strong></div>
           <button ref={shareTriggerRef} className="log-share icon-button" type="button" onClick={onOpenShare} aria-label={t.openRecordSummary(items.length)}><ShareNetwork aria-hidden="true" size={23}/></button>
@@ -1961,12 +1970,12 @@ function CollectionView({ locale, t, closeRef, shareTriggerRef, shareCloseRef, s
           </section>}
         </div>
       ) : (
-        <ul className="collection-list pickup-sheet">
+        <ul className={`collection-list pickup-sheet ${pickupView === 'index' ? 'pickup-index' : ''}`}>
           {items.map((building) => {
             const copy = getBuildingCopy(locale, building.id, building.name)
             return <li key={building.id}><button type="button" onClick={(event) => onChoose(building, event.detail === 0)}>
               <svg className="pickup-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d={(getMapCategory(building.buildingType) ? drawnCategoryPaths[getMapCategory(building.buildingType)!] : drawnGenericBuildingPath)} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
-              <span><strong>{copy.name}</strong></span>
+              <span><strong>{copy.name}</strong>{pickupView === 'index' && <small>{copy.previewArchitectCredit ?? copy.architectCredit}</small>}</span>
               {snapshot.buildings[building.id]?.visited && <CheckCircle className="pickup-visited" aria-label={t.visited} size={15} />}
             </button></li>
           })}
@@ -2039,7 +2048,7 @@ function ArchitectureRecordEntry({ building, locale, t, snapshot, onChoose }: {
         <button className="record-building" type="button" onClick={(event) => onChoose(building, event.detail === 0)}>
           <strong>{copy.name}</strong><ArrowRight aria-hidden="true" size={18} />
         </button>
-        <p className="record-meta">{copy.previewArchitectCredit ?? copy.architectCredit} · {t.types[building.buildingType]}</p>
+        <p className="record-meta">{copy.previewArchitectCredit ?? copy.architectCredit}</p>
         {state.note && <p className="record-note">{state.note}</p>}
         <button className="record-edit" type="button" onClick={beginEditing}>{state.visitDate || state.note ? t.editRecord : t.addRecordDetails}</button>
       </div>
