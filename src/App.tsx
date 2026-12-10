@@ -20,6 +20,8 @@ import { applyRailStationLabels, getCartographyStudyCamera, getCartographyReview
 import { applyMrtPilotAppearance, installMrtPilot, isMrtPilotEnabled } from './mrtPilot'
 import { applyMrtNetworkAppearance, installMrtNetwork, isMrtNetworkEnabled } from './mrtNetwork'
 import type { MapCategory } from './buildingCategories'
+import { perspectives, getPerspectiveIds, getPerspectiveEvidence } from './perspectives'
+import type { PerspectiveId } from './perspectives'
 import { addInitialVisitDate, createArchitectureRecordGroups, getWantToVisitBuildings } from './architectureRecord'
 import { collectionStateStore } from './collection'
 import type { CollectionUpdate } from './collection'
@@ -752,6 +754,8 @@ function App() {
   expandedRef.current = expanded
   const [query, setQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState<MapCategory[]>([])
+  const [perspectiveFilter, setPerspectiveFilter] = useState<PerspectiveId[]>([])
+  const [categoryMode, setCategoryMode] = useState<'perspectives' | 'types'>('perspectives')
   const [searchOpen, setSearchOpen] = useState(false)
   const [textSearch, setTextSearch] = useState(false)
   const [collectionOpen, setCollectionOpen] = useState(getRequestedCollectionState)
@@ -829,12 +833,13 @@ function App() {
   useEffect(() => {
     const map = mapRef.current
     if (!map) return
-    const opacity = categoryFilter.length ? ['case', ['in', ['get', 'mapCategory'], ['literal', categoryFilter]], 1, 0.18] : 1
+    const matchingIds = buildings.filter(b => getPerspectiveIds(b.id).some(id => perspectiveFilter.includes(id))).map(b => b.id)
+    const opacity = categoryMode === 'perspectives' ? (perspectiveFilter.length ? ['case', ['in', ['get', 'id'], ['literal', matchingIds]], 1, 0.18] : 1) : (categoryFilter.length ? ['case', ['in', ['get', 'mapCategory'], ['literal', categoryFilter]], 1, 0.18] : 1)
     setPaint(map, 'building-dots', 'circle-opacity', opacity)
     setPaint(map, 'building-dots', 'circle-stroke-opacity', opacity)
     setPaint(map, 'building-pins', 'icon-opacity', opacity)
     setPaint(map, 'building-labels', 'text-opacity', opacity)
-  }, [categoryFilter, initialMapState])
+  }, [categoryFilter, perspectiveFilter, categoryMode, initialMapState])
 
   const openCollection = (tab: CollectionTab) => {
     collectionOriginRef.current = tab
@@ -1569,6 +1574,7 @@ function App() {
 
   const goHome = () => {
     setCategoryFilter([])
+    setPerspectiveFilter([])
     setSelectedId(null)
     setExpanded(false)
     setSearchOpen(false)
@@ -1684,7 +1690,7 @@ function App() {
           </div>
           {searchOpen && (
             <div className="search-results" id="search-results" aria-label={t.searchResults}>
-              {!textSearch && <div className="explore-symbols" role="group" aria-label={locale === 'ja' ? '建築の分類' : 'Architecture categories'}>
+              {!textSearch && <><div className="perspective-mode" role="group" aria-label={locale === 'ja' ? '分類方法' : 'Classification'}><button type="button" aria-pressed={categoryMode === 'perspectives'} onClick={() => setCategoryMode('perspectives')}>{locale === 'ja' ? '視点' : 'Perspectives'}</button><button type="button" aria-pressed={categoryMode === 'types'} onClick={() => setCategoryMode('types')}>{locale === 'ja' ? '用途' : 'Building types'}</button></div>{categoryMode === 'perspectives' ? <><div className="explore-symbols" role="group" aria-label="Perspectives">{perspectives.map(p => <button type="button" key={p.id} aria-pressed={perspectiveFilter.includes(p.id)} onClick={() => setPerspectiveFilter(current => current.includes(p.id) ? current.filter(id => id !== p.id) : [...current,p.id])}><span className="explore-symbol"><PerspectiveGlyph id={p.id}/></span><span>{p[locale]}</span></button>)}</div><p className="perspective-pilot-note">{locale === 'ja' ? '試験分類：16件。未分類の建築も掲載しています。' : 'Pilot: 16 classified places. Other places remain on the map.'}</p></> : <div className="explore-symbols" role="group" aria-label={locale === 'ja' ? '建築の分類' : 'Architecture categories'}>
                 {mapCategories.map((category) => {
                   const labels = locale === 'ja' ? ['文化・公共','複合用途','商業','教育','宿泊','住宅'] : ['Civic & culture','Mixed use','Commercial','Education','Hospitality','Residential']
                   return <button type="button" key={category} aria-pressed={categoryFilter.includes(category)} onClick={() => setCategoryFilter(current => current.includes(category) ? current.filter(item => item !== category) : [...current, category])}>
@@ -1692,7 +1698,7 @@ function App() {
                     <span>{labels[mapCategories.indexOf(category)]}</span>
                   </button>
                 })}
-              </div>}
+              </div>}</>}
               {textSearch && <p className="result-count" role="status" aria-atomic="true">{results.length ? t.resultCount(results.length) : t.noResults}</p>}
               {(textSearch ? results : []).map((building) => {
                 const copy = getBuildingCopy(locale, building.id, building.name)
@@ -1975,7 +1981,7 @@ function CollectionView({ locale, t, closeRef, shareTriggerRef, shareCloseRef, s
             const copy = getBuildingCopy(locale, building.id, building.name)
             return <li key={building.id}><button type="button" onClick={(event) => onChoose(building, event.detail === 0)}>
               <svg className="pickup-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d={(getMapCategory(building.buildingType) ? drawnCategoryPaths[getMapCategory(building.buildingType)!] : drawnGenericBuildingPath)} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
-              <span><strong>{copy.name}</strong>{pickupView === 'index' && <small>{copy.previewArchitectCredit ?? copy.architectCredit}</small>}</span>
+              <span><strong>{copy.name}</strong><PerspectiveMarks buildingId={building.id} locale={locale}/>{pickupView === 'index' && <small>{copy.previewArchitectCredit ?? copy.architectCredit}</small>}</span>
               {snapshot.buildings[building.id]?.visited && <CheckCircle className="pickup-visited" aria-label={t.visited} size={15} />}
             </button></li>
           })}
@@ -2049,6 +2055,7 @@ function ArchitectureRecordEntry({ building, locale, t, snapshot, onChoose }: {
           <strong>{copy.name}</strong><ArrowRight aria-hidden="true" size={18} />
         </button>
         <p className="record-meta">{copy.previewArchitectCredit ?? copy.architectCredit}</p>
+        <PerspectiveMarks buildingId={building.id} locale={locale}/>
         {state.note && <p className="record-note">{state.note}</p>}
         <button className="record-edit" type="button" onClick={beginEditing}>{state.visitDate || state.note ? t.editRecord : t.addRecordDetails}</button>
       </div>
@@ -2138,6 +2145,16 @@ function WeatherGlyph({ condition }: { condition: string | null }) {
 
 type LocalizedProps = { building: Building; locale: Locale; t: Translation }
 
+function PerspectiveGlyph({ id }: { id: PerspectiveId }) {
+  const p = perspectives.find(item => item.id === id)
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d={p?.path} stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
+}
+function PerspectiveMarks({ buildingId, locale }: { buildingId: string; locale: Locale }) {
+  const ids = getPerspectiveIds(buildingId)
+  if (!ids.length) return null
+  return <div className="perspective-marks">{ids.map(id => <span key={id}><PerspectiveGlyph id={id}/>{perspectives.find(p => p.id === id)?.[locale]}</span>)}</div>
+}
+
 function useBuildingCollection(building: Building, t: Translation) {
   const getCollectionState = useCallback(() => collectionStateStore.getBuildingState(building.id), [building.id])
   const collectionState = useSyncExternalStore(collectionStateStore.subscribe, getCollectionState, getCollectionState)
@@ -2172,6 +2189,7 @@ function PreviewCard({ building, locale, t, onDetails, onClose }: LocalizedProps
       <button className="icon-button close-preview" onClick={onClose} aria-label={t.clearSelection}><X aria-hidden="true" size={20} weight="regular" /></button>
       <h1>{copy.name}</h1>
       <div className="encounter-tags"><span>{t.types[building.buildingType]}</span></div>
+      <PerspectiveMarks buildingId={building.id} locale={locale}/>
       <div className="encounter-actions" role="group" aria-label={t.collectionActions}>
         <button type="button" className="encounter-action" aria-pressed={collectionState.saved} onClick={() => updateCollectionState({ saved: !collectionState.saved })}>
           <span className="encounter-glyph"><Sneaker aria-hidden="true" size={23} weight={collectionState.saved ? 'fill' : 'regular'}/></span>
@@ -2226,6 +2244,7 @@ function DetailContent({ building, locale, t, onClose, backRef }: LocalizedProps
         {collectionError && <p className="collection-error" role="alert">{collectionError}</p>}
       </section>
 
+      {getPerspectiveEvidence(building.id).length > 0 && <section className="perspective-evidence"><h2>{locale === 'ja' ? '建築を見る視点' : 'Perspectives'}</h2>{getPerspectiveEvidence(building.id).map(e => <div key={e.id}><h3><PerspectiveGlyph id={e.id}/>{perspectives.find(p => p.id === e.id)?.[locale]}</h3><p>{e[locale]}</p><a href={e.source} target="_blank" rel="noreferrer">{locale === 'ja' ? '出典' : 'Source'} <ArrowSquareOut size={13}/></a></div>)}</section>}
       <section className="detail-location" aria-label={t.address}>
         <p>{building.address}</p>
         <small>{t.verificationNote}</small>
