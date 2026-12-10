@@ -2138,34 +2138,7 @@ function WeatherGlyph({ condition }: { condition: string | null }) {
 
 type LocalizedProps = { building: Building; locale: Locale; t: Translation }
 
-function PreviewCard({ building, locale, t, onDetails, onClose }: LocalizedProps & { onDetails: (keyboardActivated: boolean) => void; onClose: () => void }) {
-  const copy = getBuildingCopy(locale, building.id, building.name)
-  const { primary: primaryYear } = getBuildingYearDetails(building, locale, t)
-  return (
-    <section className="preview-card" aria-label={t.previewLabel(copy.name)}>
-      <button className="icon-button close-preview" onClick={onClose} aria-label={t.clearSelection}><X aria-hidden="true" size={20} weight="regular" /></button>
-      <div className="preview-meta">
-        <p className="eyebrow">{t.types[building.buildingType]}</p>
-        <span className="record-index">SGM / {String(buildings.indexOf(building) + 1).padStart(2, '0')}</span>
-      </div>
-      <h1>{copy.name}</h1>
-      <p className="architects">
-        <span>{copy.previewArchitectCredit ?? copy.architectCredit}</span>
-        {primaryYear && <span className="preview-year">{primaryYear}</span>}
-      </p>
-      <button className="preview-details" onClick={(event) => onDetails(event.detail === 0)}>
-        <span>{t.viewDetails}</span>
-        <ArrowRight aria-hidden="true" size={20} weight="regular" />
-      </button>
-    </section>
-  )
-}
-
-function DetailContent({ building, locale, t, onClose, backRef }: LocalizedProps & { onClose: (keyboardActivated: boolean) => void; backRef: RefObject<HTMLButtonElement | null> }) {
-  const copy = getBuildingCopy(locale, building.id, building.name)
-  const mapsQuery = encodeURIComponent(`${building.name}, ${building.address}`)
-  const searchQuery = encodeURIComponent(`${copy.name} Singapore architecture`)
-  const { details: yearDetails } = getBuildingYearDetails(building, locale, t)
+function useBuildingCollection(building: Building, t: Translation) {
   const getCollectionState = useCallback(() => collectionStateStore.getBuildingState(building.id), [building.id])
   const collectionState = useSyncExternalStore(collectionStateStore.subscribe, getCollectionState, getCollectionState)
   const [collectionError, setCollectionError] = useState<string | null>(null)
@@ -2188,6 +2161,42 @@ function DetailContent({ building, locale, t, onClose, backRef }: LocalizedProps
     const result = collectionStateStore.updateBuildingState(building.id, updateWithInitialDate)
     setCollectionError(result.ok ? null : t.collectionSaveError)
   }
+  return { collectionState, collectionError, updateCollectionState }
+}
+
+function PreviewCard({ building, locale, t, onDetails, onClose }: LocalizedProps & { onDetails: (keyboardActivated: boolean) => void; onClose: () => void }) {
+  const copy = getBuildingCopy(locale, building.id, building.name)
+  const { collectionState, collectionError, updateCollectionState } = useBuildingCollection(building, t)
+  return (
+    <section className="preview-card encounter-preview" aria-label={t.previewLabel(copy.name)}>
+      <button className="icon-button close-preview" onClick={onClose} aria-label={t.clearSelection}><X aria-hidden="true" size={20} weight="regular" /></button>
+      <h1>{copy.name}</h1>
+      <div className="encounter-tags"><span>{t.types[building.buildingType]}</span></div>
+      <div className="encounter-actions" role="group" aria-label={t.collectionActions}>
+        <button type="button" className="encounter-action" aria-pressed={collectionState.saved} onClick={() => updateCollectionState({ saved: !collectionState.saved })}>
+          <span className="encounter-glyph"><Sneaker aria-hidden="true" size={23} weight={collectionState.saved ? 'fill' : 'regular'}/></span>
+          <span>{locale === 'ja' ? '保存' : 'Pick up'}</span>
+        </button>
+        <button type="button" className="encounter-action" aria-pressed={collectionState.visited} onClick={() => updateCollectionState({ visited: !collectionState.visited })}>
+          <span className="encounter-glyph"><CheckCircle aria-hidden="true" size={23} weight={collectionState.visited ? 'fill' : 'regular'}/></span>
+          <span>{t.visited}</span>
+        </button>
+        <button type="button" className="encounter-action preview-details" onClick={event => onDetails(event.detail === 0)}>
+          <span className="encounter-glyph"><ArrowRight aria-hidden="true" size={23}/></span>
+          <span>{locale === 'ja' ? '詳細' : 'Details'}</span>
+        </button>
+      </div>
+      {collectionError && <p className="collection-error" role="alert">{collectionError}</p>}
+    </section>
+  )
+}
+
+function DetailContent({ building, locale, t, onClose, backRef }: LocalizedProps & { onClose: (keyboardActivated: boolean) => void; backRef: RefObject<HTMLButtonElement | null> }) {
+  const copy = getBuildingCopy(locale, building.id, building.name)
+  const mapsQuery = encodeURIComponent(`${building.name}, ${building.address}`)
+  const searchQuery = encodeURIComponent(`${copy.name} Singapore architecture`)
+  const { details: yearDetails } = getBuildingYearDetails(building, locale, t)
+  const { collectionState, collectionError, updateCollectionState } = useBuildingCollection(building, t)
   return (
     <div className="detail-content">
       <div className="detail-heading">
