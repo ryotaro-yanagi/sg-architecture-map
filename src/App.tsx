@@ -751,6 +751,7 @@ function App() {
   selectedIdRef.current = selectedId
   expandedRef.current = expanded
   const [query, setQuery] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState<MapCategory[]>([])
   const [searchOpen, setSearchOpen] = useState(false)
   const [collectionOpen, setCollectionOpen] = useState(getRequestedCollectionState)
   const [collectionTab, setCollectionTab] = useState<CollectionTab>(getRequestedCollectionTab)
@@ -793,8 +794,10 @@ function App() {
     const normalizeSearch = (value: string) =>
       value.normalize('NFKC').replace(/[‘’]/g, "'").toLocaleLowerCase(locale)
     const normalized = normalizeSearch(query.trim())
-    if (!normalized) return buildings
     return buildings.filter((building) => {
+      const category = getMapCategory(building.buildingType)
+      if (categoryFilter.length && (!category || !categoryFilter.includes(category))) return false
+      if (!normalized) return true
       const en = getBuildingCopy('en', building.id, building.name)
       const ja = getBuildingCopy('ja', building.id, building.name)
       const searchable = [
@@ -811,8 +814,18 @@ function App() {
       ]
       return normalizeSearch(searchable.join(' ')).includes(normalized)
     })
-  }, [locale, query])
+  }, [locale, query, categoryFilter])
   const hasSearchQuery = query.trim().length > 0
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    const opacity = categoryFilter.length ? ['case', ['in', ['get', 'mapCategory'], ['literal', categoryFilter]], 1, 0.18] : 1
+    setPaint(map, 'building-dots', 'circle-opacity', opacity)
+    setPaint(map, 'building-dots', 'circle-stroke-opacity', opacity)
+    setPaint(map, 'building-pins', 'icon-opacity', opacity)
+    setPaint(map, 'building-labels', 'text-opacity', opacity)
+  }, [categoryFilter, initialMapState])
 
   const openCollection = (tab: CollectionTab) => {
     collectionOriginRef.current = tab
@@ -1509,13 +1522,9 @@ function App() {
   }, [notice])
 
   const openSearch = () => {
-    // Focus within the originating gesture for mobile Safari.
-    flushSync(() => {
-      setSelectedId(null)
-      setExpanded(false)
-      setSearchOpen(true)
-    })
-    searchInputRef.current?.focus({ preventScroll: true })
+    setSelectedId(null)
+    setExpanded(false)
+    setSearchOpen(true)
   }
 
   const closeSearch = () => {
@@ -1547,6 +1556,7 @@ function App() {
   }
 
   const goHome = () => {
+    setCategoryFilter([])
     setSelectedId(null)
     setExpanded(false)
     setSearchOpen(false)
@@ -1661,8 +1671,18 @@ function App() {
           </div>
           {searchOpen && (
             <div className="search-results" id="search-results" aria-label={t.searchResults}>
-              {hasSearchQuery && <p className="result-count" role="status" aria-atomic="true">{results.length ? t.resultCount(results.length) : t.noResults}</p>}
-              {results.map((building) => {
+              <div className="explore-symbols" role="group" aria-label={locale === 'ja' ? '建築の分類' : 'Architecture categories'}>
+                {mapCategories.map((category) => {
+                  const labels = locale === 'ja' ? ['文化・公共','複合用途','商業','教育','宿泊','住宅'] : ['Civic & culture','Mixed use','Commercial','Education','Hospitality','Residential']
+                  return <button type="button" key={category} aria-pressed={categoryFilter.includes(category)} onClick={() => setCategoryFilter(current => current.includes(category) ? current.filter(item => item !== category) : [...current, category])}>
+                    <span className="explore-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={drawnCategoryPaths[category]} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
+                    <span>{labels[mapCategories.indexOf(category)]}</span>
+                  </button>
+                })}
+              </div>
+              {categoryFilter.length > 0 && <button type="button" className="explore-clear" onClick={() => setCategoryFilter([])}>{locale === 'ja' ? 'すべて表示' : 'Show all'}</button>}
+              {(hasSearchQuery || categoryFilter.length > 0) && <p className="result-count" role="status" aria-atomic="true">{results.length ? t.resultCount(results.length) : t.noResults}</p>}
+              {(hasSearchQuery || categoryFilter.length > 0 ? results : []).map((building) => {
                 const copy = getBuildingCopy(locale, building.id, building.name)
                 return (
                   <button key={building.id} onClick={(event) => chooseBuilding(building, true, event.detail === 0)}>
@@ -1900,10 +1920,11 @@ function CollectionView({ locale, t, closeRef, shareTriggerRef, shareCloseRef, s
   const visitedBuildings = useMemo(() => buildings.filter((building) => snapshot.buildings[building.id]?.visited), [snapshot])
   const savedBuildings = useMemo(() => getWantToVisitBuildings(buildings, snapshot), [snapshot])
   const recordGroups = useMemo(() => createArchitectureRecordGroups(buildings, snapshot), [snapshot])
+  const futureBuildings = savedBuildings.filter(building => !snapshot.buildings[building.id]?.visited).slice(0, 3)
 
   const renderPanel = (tab: CollectionTab, items: Building[], emptyMessage: string) => (
     <div className="collection-panel" role="region" aria-label={tab === 'saved' ? t.wantToVisit : t.myRecord}>
-      {tab === 'visited' && <button ref={shareTriggerRef} className="record-summary-card" type="button" onClick={onOpenShare} aria-label={t.openRecordSummary(items.length)}>
+      {tab === 'visited' && <button ref={shareTriggerRef} className="record-summary-card log-summary" type="button" onClick={onOpenShare} aria-label={t.openRecordSummary(items.length)}>
         <strong>{items.length}</strong><span>{t.placesVisited}</span>
       </button>}
       {items.length === 0 ? (
@@ -1912,7 +1933,7 @@ function CollectionView({ locale, t, closeRef, shareTriggerRef, shareCloseRef, s
           <button type="button" className="back-button" onClick={onClose}><ArrowLeft aria-hidden="true" size={16} />{t.returnToMap}</button>
         </div>
       ) : tab === 'visited' ? (
-        <div className="architecture-records">
+        <div className="architecture-records log-timeline">
           {recordGroups.map((group) => (
             <section className="record-year" key={group.year ?? 'undated'} aria-labelledby={`record-year-${group.year ?? 'undated'}`}>
               <h3 id={`record-year-${group.year ?? 'undated'}`}>{group.year ?? t.recordDateNotSet}</h3>
@@ -1923,14 +1944,18 @@ function CollectionView({ locale, t, closeRef, shareTriggerRef, shareCloseRef, s
               </ul>
             </section>
           ))}
+          {futureBuildings.length > 0 && <section className="log-future">
+            <h3>{locale === 'ja' ? '保存した場所から' : 'From your collection'}</h3>
+            {futureBuildings.map(building => <button type="button" key={building.id} onClick={event => onChoose(building, event.detail === 0)}>{getBuildingCopy(locale, building.id, building.name).name}<ArrowRight aria-hidden="true" size={18}/></button>)}
+          </section>}
         </div>
       ) : (
-        <ul className="collection-list">
+        <ul className="collection-list pickup-sheet">
           {items.map((building) => {
             const copy = getBuildingCopy(locale, building.id, building.name)
             return <li key={building.id}><button type="button" onClick={(event) => onChoose(building, event.detail === 0)}>
-              <span><strong>{copy.name}</strong><small>{copy.previewArchitectCredit ?? copy.architectCredit}</small></span>
-              <ArrowRight aria-hidden="true" size={20} weight="regular" />
+              <svg className="pickup-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d={drawnCategoryPaths[getMapCategory(building.buildingType) ?? 'culture_civic']} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              <span><strong>{copy.name}</strong></span>
             </button></li>
           })}
         </ul>
@@ -1941,7 +1966,7 @@ function CollectionView({ locale, t, closeRef, shareTriggerRef, shareCloseRef, s
   return (
     <aside className="collection-surface" role="dialog" aria-modal="true" aria-labelledby="collection-title">
       <div aria-hidden={shareOpen} inert={shareOpen ? true : undefined} className="collection-base">
-        <header className="collection-header"><h1 id="collection-title">{activeTab === 'saved' ? t.wantToVisit : t.myRecord}</h1>
+        <header className="collection-header"><h1 id="collection-title">{activeTab === 'saved' ? 'Pick up' : 'Log'}</h1>
           <button ref={closeRef} className="icon-button" type="button" onClick={onClose} aria-label={t.closeCollection}><X aria-hidden="true" size={20} /></button>
         </header>
         <div className="collection-panels">{activeTab === 'saved'
