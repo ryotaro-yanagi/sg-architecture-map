@@ -1925,12 +1925,18 @@ function CollectionView({ locale, t, closeRef, shareTriggerRef, shareCloseRef, s
   const savedBuildings = useMemo(() => getWantToVisitBuildings(buildings, snapshot), [snapshot])
   const recordGroups = useMemo(() => createArchitectureRecordGroups(buildings, snapshot), [snapshot])
   const futureBuildings = savedBuildings.filter(building => !snapshot.buildings[building.id]?.visited).slice(0, 3)
+  const visitDates = [...new Set(visitedBuildings.flatMap(building => { const date = snapshot.buildings[building.id]?.visitDate; return date ? [date] : [] }))].sort()
+  const formatDate = (date: string) => new Intl.DateTimeFormat(locale === 'ja' ? 'ja-JP' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
 
   const renderPanel = (tab: CollectionTab, items: Building[], emptyMessage: string) => (
     <div className="collection-panel" role="region" aria-label={tab === 'saved' ? t.wantToVisit : t.myRecord}>
-      {tab === 'visited' && <button ref={shareTriggerRef} className="record-summary-card log-summary" type="button" onClick={onOpenShare} aria-label={t.openRecordSummary(items.length)}>
-        <strong>{items.length}</strong><span>{t.placesVisited}</span>
-      </button>}
+      {tab === 'saved' && <div className="pickup-intro"><span>{items.length} {locale === 'ja' ? '件の建築' : 'places collected'}</span></div>}
+      {tab === 'visited' && <div className="log-overview">
+        <div className="log-overview-top"><div className="log-total"><span>{t.placesVisited}</span><strong>{items.length}</strong></div>
+          <button ref={shareTriggerRef} className="log-share icon-button" type="button" onClick={onOpenShare} aria-label={t.openRecordSummary(items.length)}><ShareNetwork aria-hidden="true" size={23}/></button>
+        </div>
+        {visitDates.length > 0 && <p className="log-period">{formatDate(visitDates[0])}{visitDates.length > 1 ? ' — ' + formatDate(visitDates[visitDates.length - 1]) : ''}</p>}
+      </div>}
       {items.length === 0 ? (
         <div className="collection-empty">
           <p>{emptyMessage}</p>
@@ -1938,6 +1944,7 @@ function CollectionView({ locale, t, closeRef, shareTriggerRef, shareCloseRef, s
         </div>
       ) : tab === 'visited' ? (
         <div className="architecture-records log-timeline">
+          <h2 className="log-history-heading">{locale === 'ja' ? '訪問記録' : 'Visit history'}</h2>
           {recordGroups.map((group) => (
             <section className="record-year" key={group.year ?? 'undated'} aria-labelledby={`record-year-${group.year ?? 'undated'}`}>
               <h3 id={`record-year-${group.year ?? 'undated'}`}>{group.year ?? t.recordDateNotSet}</h3>
@@ -1958,8 +1965,9 @@ function CollectionView({ locale, t, closeRef, shareTriggerRef, shareCloseRef, s
           {items.map((building) => {
             const copy = getBuildingCopy(locale, building.id, building.name)
             return <li key={building.id}><button type="button" onClick={(event) => onChoose(building, event.detail === 0)}>
-              <svg className="pickup-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d={drawnCategoryPaths[getMapCategory(building.buildingType) ?? 'culture_civic']} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              <svg className="pickup-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d={(getMapCategory(building.buildingType) ? drawnCategoryPaths[getMapCategory(building.buildingType)!] : drawnGenericBuildingPath)} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
               <span><strong>{copy.name}</strong></span>
+              {snapshot.buildings[building.id]?.visited && <CheckCircle className="pickup-visited" aria-label={t.visited} size={15} />}
             </button></li>
           })}
         </ul>
