@@ -1110,3 +1110,14 @@ html[data-appearance='night'] .brand-mark img { filter: invert(1); }
 .log-timeline .record-date small { font-size: 11px; line-height: 15px; }
 .log-timeline .record-building strong { overflow-wrap: anywhere; }
 .log-timeline .record-building svg { flex-shrink: 0; }
+
+/* Encounter preview: title, classification, and three direct actions. */
+.encounter-preview h1 { margin-bottom: 6px; overflow-wrap: anywhere; }
+.encounter-tags { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--muted); font: 400 13px/19px var(--font-ui); padding-right: 8px; }
+.encounter-actions { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin-top: 10px; padding-bottom: 10px; }
+.encounter-actions .encounter-action { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 68px; padding: 3px 2px; border: 0; background: transparent; color: var(--ink); font: 400 13px/18px var(--font-ui); cursor: pointer; text-align: center; }
+.encounter-glyph { width: 43px; height: 43px; display: grid; place-items: center; border-radius: 50%; border: 1px solid transparent; box-sizing: border-box; }
+.encounter-action[aria-pressed="true"] .encounter-glyph { border-color: var(--ink); background: var(--system-soft); }
+.encounter-action:active .encounter-glyph { border-color: var(--ink); }
+.encounter-action:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 5px; }
+.encounter-actions .preview-details svg { width: 23px; height: 23px; }
