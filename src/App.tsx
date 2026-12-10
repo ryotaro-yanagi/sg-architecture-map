@@ -753,6 +753,7 @@ function App() {
   const [query, setQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState<MapCategory[]>([])
   const [searchOpen, setSearchOpen] = useState(false)
+  const [textSearch, setTextSearch] = useState(false)
   const [collectionOpen, setCollectionOpen] = useState(getRequestedCollectionState)
   const [collectionTab, setCollectionTab] = useState<CollectionTab>(getRequestedCollectionTab)
   const [shareOpen, setShareOpen] = useState(getRequestedShareState)
@@ -1522,12 +1523,15 @@ function App() {
   }, [notice])
 
   const openSearch = () => {
+    if (searchOpen) { closeSearch(); return }
+    setTextSearch(false)
     setSelectedId(null)
     setExpanded(false)
     setSearchOpen(true)
   }
 
   const closeSearch = () => {
+    setTextSearch(false)
     searchInputRef.current?.blur()
     setSearchOpen(false)
     setQuery('')
@@ -1658,7 +1662,8 @@ function App() {
                 ref={searchInputRef}
                 type="search"
                 value={query}
-                onChange={(event) => { setQuery(event.target.value); setSearchOpen(true) }}
+                onFocus={() => setTextSearch(true)}
+                onChange={(event) => { setTextSearch(true); setQuery(event.target.value); setSearchOpen(true) }}
                 aria-label={t.searchLabel}
                 aria-expanded={searchOpen}
                 aria-controls="search-results"
@@ -1667,11 +1672,11 @@ function App() {
               />
               {hasSearchQuery && <button className="icon-button small" onClick={() => { setQuery(''); searchInputRef.current?.focus() }} aria-label={t.clearSearch}><X aria-hidden="true" size={16} weight="regular" /></button>}
             </div>
-            <button type="button" className="icon-button" onClick={closeSearch} aria-label={t.cancelSearch}><X aria-hidden="true" size={20} weight="regular" /></button>
+            <button type="button" className="icon-button" onClick={() => { if (textSearch) { searchInputRef.current?.blur(); setQuery(''); setTextSearch(false) } else closeSearch() }} aria-label={textSearch ? (locale === 'ja' ? 'カテゴリーに戻る' : 'Back to categories') : t.cancelSearch}><X aria-hidden="true" size={20} weight="regular" /></button>
           </div>
           {searchOpen && (
             <div className="search-results" id="search-results" aria-label={t.searchResults}>
-              <div className="explore-symbols" role="group" aria-label={locale === 'ja' ? '建築の分類' : 'Architecture categories'}>
+              {!textSearch && <div className="explore-symbols" role="group" aria-label={locale === 'ja' ? '建築の分類' : 'Architecture categories'}>
                 {mapCategories.map((category) => {
                   const labels = locale === 'ja' ? ['文化・公共','複合用途','商業','教育','宿泊','住宅'] : ['Civic & culture','Mixed use','Commercial','Education','Hospitality','Residential']
                   return <button type="button" key={category} aria-pressed={categoryFilter.includes(category)} onClick={() => setCategoryFilter(current => current.includes(category) ? current.filter(item => item !== category) : [...current, category])}>
@@ -1679,10 +1684,9 @@ function App() {
                     <span>{labels[mapCategories.indexOf(category)]}</span>
                   </button>
                 })}
-              </div>
-              {categoryFilter.length > 0 && <button type="button" className="explore-clear" onClick={() => setCategoryFilter([])}>{locale === 'ja' ? 'すべて表示' : 'Show all'}</button>}
-              {(hasSearchQuery || categoryFilter.length > 0) && <p className="result-count" role="status" aria-atomic="true">{results.length ? t.resultCount(results.length) : t.noResults}</p>}
-              {(hasSearchQuery || categoryFilter.length > 0 ? results : []).map((building) => {
+              </div>}
+              {textSearch && <p className="result-count" role="status" aria-atomic="true">{results.length ? t.resultCount(results.length) : t.noResults}</p>}
+              {(textSearch ? results : []).map((building) => {
                 const copy = getBuildingCopy(locale, building.id, building.name)
                 return (
                   <button key={building.id} onClick={(event) => chooseBuilding(building, true, event.detail === 0)}>
@@ -1695,7 +1699,7 @@ function App() {
           )}
         </search>}
 
-        {!searchOpen && <div className="control-row">
+        {<div className="control-row">
           <div className="control-left">
             <button className="brand" type="button" onClick={goHome} aria-label={t.resetMap}>
               <span className="brand-mark"><BrandMark /></span>
@@ -1730,10 +1734,10 @@ function App() {
         </button>
       </div>
 
-      {surfaceState === 'explore' && (
+      {(surfaceState === 'explore' || surfaceState === 'search') && (
         <>
           <div className="experience-actions experience-action-bar" role="group" aria-label={locale === 'ja' ? '建築を巡る' : 'Architecture experiences'}>
-            <button ref={searchTriggerRef} className="experience-action ui-ring-control" type="button" onClick={openSearch} aria-label={t.searchLabel} title={locale === 'ja' ? '検索' : 'Discover'}>
+            <button ref={searchTriggerRef} className="experience-action ui-ring-control" type="button" onClick={openSearch} aria-pressed={searchOpen} aria-label={t.searchLabel} title={locale === 'ja' ? '検索' : 'Discover'}>
               <MagnifyingGlass aria-hidden="true" size={26} weight="regular" />
             </button>
             <button ref={visitTriggerRef} className="experience-action ui-ring-control" type="button" onClick={() => openCollection('saved')} aria-label={t.wantToVisit} aria-haspopup="dialog" title={t.wantToVisit}>
