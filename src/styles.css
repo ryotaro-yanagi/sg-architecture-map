@@ -1057,3 +1057,30 @@ html[data-appearance='night'] .brand-mark img { filter: invert(1); }
   .state-search .search-results { max-height: 26dvh; }
   .state-search .explore-symbols button { min-height: 54px; }
 }
+
+/* Experience composition v0.3 — a collection sheet and a quiet editorial log. */
+.collection-header { border-bottom: 0; padding-bottom: 12px; }
+.pickup-intro { margin: 0 18px 14px; font: 400 13px/20px var(--font-ui); color: var(--muted); }
+.pickup-sheet { gap: 18px 14px; padding-top: 5px; }
+.pickup-sheet button { position: relative; min-height: 98px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; padding: 10px 5px 12px; text-align: center; }
+.pickup-sheet .pickup-symbol { width: 34px; height: 34px; flex: 0 0 34px; }
+.pickup-sheet button > span { width: 100%; }
+.pickup-sheet strong { font-size: 15px; line-height: 20px; overflow-wrap: anywhere; }
+.pickup-sheet .pickup-visited { position: absolute; top: 5px; right: 5px; color: var(--muted); }
+.log-overview { margin: 2px 18px 0; padding: 12px 0 18px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
+.log-overview-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.log-total { display: grid; gap: 3px; }
+.log-total span { font: 400 14px/20px var(--font-ui); color: var(--muted); }
+.log-total strong { font: 400 46px/1.1 var(--font-identity); font-variant-numeric: tabular-nums; }
+.log-period { margin: 8px 0 0; font: 400 13px/20px var(--font-ui); color: var(--muted); }
+.log-history-heading { margin: 14px 0 16px; font: 400 19px/25px var(--font-identity); }
+.log-timeline .record-summary { grid-template-columns: 43px minmax(0,1fr); gap: 9px; }
+.log-timeline .record-date strong { font-size: 22px; }
+.log-timeline .record-date { column-gap: 3px; }
+.log-timeline .record-date > span { font-size: 13px; }
+.log-timeline .record-building { min-height: 44px; }
+.log-timeline .architecture-record-entry { padding: 10px 0; }
+.log-timeline .architecture-record-entry::before { top: 24px; }
+.log-timeline .record-meta { margin-top: 0; }
+.log-timeline .record-edit { color: var(--muted); margin-top: 0; text-decoration: none; }
+@media(min-width: 720px) { .pickup-intro,.log-overview { margin-inline: 28px; } }
