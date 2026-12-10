@@ -1017,3 +1017,31 @@ html[data-appearance='night'] .brand-mark img { filter: invert(1); }
 /* Selected generative mark: use the theme ink, not the browser button color. */
 .brand { color: var(--ink); }
 .brand-mark .generative-brand-mark { display: block; width: 100%; height: 100%; transform: scale(1.10); transform-origin: center; }
+
+/* Experience UI v0.1 — independent panel compositions, shared visual tokens. */
+.explore-symbols { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; padding: 4px 0 10px; }
+.search-results .explore-symbols button { min-width: 0; min-height: 78px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 5px 2px; border: 0; text-align: center; font-size: 12px; line-height: 16px; }
+.search-results .explore-symbols button .explore-symbol { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid transparent; border-radius: 50%; }
+.search-results .explore-symbols button[aria-pressed="true"] .explore-symbol { background: var(--system-soft); border-color: var(--ink); }
+.search-results .explore-symbols button svg { width: 29px; height: 29px; }
+.search-results .explore-clear { min-height: 44px; justify-content: center; font-size: 13px; text-decoration: underline; }
+.pickup-sheet { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-content: start; gap: 4px 16px; }
+.pickup-sheet li { min-width: 0; }
+.pickup-sheet li + li { border-top: 0; }
+.pickup-sheet button { min-height: 54px; justify-content: flex-start; align-items: flex-start; padding: 9px 0; gap: 8px; }
+.pickup-sheet .pickup-symbol { width: 23px; height: 23px; flex: 0 0 23px; }
+.pickup-sheet strong { font-size: 15px; line-height: 20px; overflow-wrap: anywhere; }
+.log-summary { min-height: 44px; width: auto; align-self: flex-start; margin-block: 4px 10px; background: transparent; border: 0; padding: 5px 0; gap: 8px; }
+.log-summary strong { font-size: 23px; line-height: 28px; color: var(--ink); }
+.log-timeline .record-year { position: relative; padding-left: 18px; border-left: 1px solid var(--line); margin-left: 5px; }
+.log-timeline .record-year + .record-year { margin-top: 0; padding-top: 12px; border-top: 0; }
+.log-timeline .architecture-record-entry { position: relative; }
+.log-timeline .architecture-record-entry + .architecture-record-entry { border-top: 0; }
+.log-timeline .architecture-record-entry::before { content: ''; position: absolute; left: -22px; top: 28px; width: 7px; height: 7px; background: var(--ink); border-radius: 50%; }
+.log-timeline .record-summary { grid-template-columns: 54px minmax(0,1fr); gap: 10px; }
+.log-timeline .record-date strong { font-size: 24px; line-height: 28px; }
+.log-timeline .record-date small { font-size: 11px; }
+.log-future { margin-top: 20px; padding: 12px 0; border-top: 1px solid var(--line); }
+.log-future h3 { margin: 0; font: 400 14px/20px var(--font-ui); color: var(--muted); }
+.log-future button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; gap: 8px; padding: 4px 0; border: 0; background: transparent; color: var(--ink); text-align: left; font: 400 15px/20px var(--font-identity); cursor: pointer; }
+@media(max-width: 340px) { .pickup-sheet { grid-template-columns: 1fr; } }
