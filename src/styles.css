@@ -1045,3 +1045,15 @@ html[data-appearance='night'] .brand-mark img { filter: invert(1); }
 .log-future h3 { margin: 0; font: 400 14px/20px var(--font-ui); color: var(--muted); }
 .log-future button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; gap: 8px; padding: 4px 0; border: 0; background: transparent; color: var(--ink); text-align: left; font: 400 15px/20px var(--font-identity); cursor: pointer; }
 @media(max-width: 340px) { .pickup-sheet { grid-template-columns: 1fr; } }
+
+/* Explore: anchor the panel to the existing experience controls. */
+.state-search .top-ui { top: max(16px, env(safe-area-inset-top)); bottom: calc(max(4px, env(safe-area-inset-bottom)) + 104px); }
+.state-search .search-shell { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%, 440px); display: flex; flex-direction: column; max-height: 100%; padding: 8px; background: var(--paper-strong); border-radius: 18px; box-sizing: border-box; }
+.state-search .search-bar { flex: 0 0 auto; }
+.state-search .search-results { min-height: 0; max-height: min(34dvh, 300px); margin-top: 0; padding: 4px; border-radius: 10px; }
+.state-search .experience-action[aria-pressed="true"]::before { opacity: 1; transform: scale(1); }
+.state-search .search-results .explore-symbols { padding-bottom: 0; }
+@media(max-height: 420px) {
+  .state-search .search-results { max-height: 26dvh; }
+  .state-search .explore-symbols button { min-height: 54px; }
+}
