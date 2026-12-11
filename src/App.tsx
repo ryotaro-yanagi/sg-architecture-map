@@ -20,6 +20,8 @@ import { applyRailStationLabels, getCartographyStudyCamera, getCartographyReview
 import { applyMrtPilotAppearance, installMrtPilot, isMrtPilotEnabled } from './mrtPilot'
 import { applyMrtNetworkAppearance, installMrtNetwork, isMrtNetworkEnabled } from './mrtNetwork'
 import type { MapCategory } from './buildingCategories'
+import { perspectives, getPerspectiveIds, getPerspectiveEvidence } from './perspectives'
+import type { PerspectiveId } from './perspectives'
 import { addInitialVisitDate, createArchitectureRecordGroups, getWantToVisitBuildings } from './architectureRecord'
 import { collectionStateStore } from './collection'
 import type { CollectionUpdate } from './collection'
@@ -751,7 +753,11 @@ function App() {
   selectedIdRef.current = selectedId
   expandedRef.current = expanded
   const [query, setQuery] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState<MapCategory[]>([])
+  const [perspectiveFilter, setPerspectiveFilter] = useState<PerspectiveId[]>([])
+  const [categoryMode, setCategoryMode] = useState<'perspectives' | 'types'>('perspectives')
   const [searchOpen, setSearchOpen] = useState(false)
+  const [textSearch, setTextSearch] = useState(false)
   const [collectionOpen, setCollectionOpen] = useState(getRequestedCollectionState)
   const [collectionTab, setCollectionTab] = useState<CollectionTab>(getRequestedCollectionTab)
   const [shareOpen, setShareOpen] = useState(getRequestedShareState)
@@ -793,8 +799,8 @@ function App() {
     const normalizeSearch = (value: string) =>
       value.normalize('NFKC').replace(/[‘’]/g, "'").toLocaleLowerCase(locale)
     const normalized = normalizeSearch(query.trim())
-    if (!normalized) return buildings
     return buildings.filter((building) => {
+      if (!normalized) return true
       const en = getBuildingCopy('en', building.id, building.name)
       const ja = getBuildingCopy('ja', building.id, building.name)
       const searchable = [
@@ -813,6 +819,27 @@ function App() {
     })
   }, [locale, query])
   const hasSearchQuery = query.trim().length > 0
+  const [keyboardInset, setKeyboardInset] = useState(0)
+  useEffect(() => {
+    const viewport = window.visualViewport
+    if (!searchOpen || !textSearch || !viewport) { setKeyboardInset(0); return }
+    const update = () => setKeyboardInset(Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop))
+    update()
+    viewport.addEventListener('resize', update)
+    viewport.addEventListener('scroll', update)
+    return () => { viewport.removeEventListener('resize', update); viewport.removeEventListener('scroll', update) }
+  }, [searchOpen, textSearch])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    const matchingIds = buildings.filter(b => getPerspectiveIds(b.id).some(id => perspectiveFilter.includes(id))).map(b => b.id)
+    const opacity = categoryMode === 'perspectives' ? (perspectiveFilter.length ? ['case', ['in', ['get', 'id'], ['literal', matchingIds]], 1, 0.18] : 1) : (categoryFilter.length ? ['case', ['in', ['get', 'mapCategory'], ['literal', categoryFilter]], 1, 0.18] : 1)
+    setPaint(map, 'building-dots', 'circle-opacity', opacity)
+    setPaint(map, 'building-dots', 'circle-stroke-opacity', opacity)
+    setPaint(map, 'building-pins', 'icon-opacity', opacity)
+    setPaint(map, 'building-labels', 'text-opacity', opacity)
+  }, [categoryFilter, perspectiveFilter, categoryMode, initialMapState])
 
   const openCollection = (tab: CollectionTab) => {
     collectionOriginRef.current = tab
@@ -1509,16 +1536,15 @@ function App() {
   }, [notice])
 
   const openSearch = () => {
-    // Focus within the originating gesture for mobile Safari.
-    flushSync(() => {
-      setSelectedId(null)
-      setExpanded(false)
-      setSearchOpen(true)
-    })
-    searchInputRef.current?.focus({ preventScroll: true })
+    if (searchOpen) { closeSearch(); return }
+    setTextSearch(false)
+    setSelectedId(null)
+    setExpanded(false)
+    setSearchOpen(true)
   }
 
   const closeSearch = () => {
+    setTextSearch(false)
     searchInputRef.current?.blur()
     setSearchOpen(false)
     setQuery('')
@@ -1547,6 +1573,8 @@ function App() {
   }
 
   const goHome = () => {
+    setCategoryFilter([])
+    setPerspectiveFilter([])
     setSelectedId(null)
     setExpanded(false)
     setSearchOpen(false)
@@ -1640,7 +1668,7 @@ function App() {
       <div ref={mapContainer} className="map" role="region" aria-label={t.mapLabel} inert={collectionOpen ? true : undefined} />
 
       <div className="top-ui" aria-hidden={collectionOpen} inert={collectionOpen ? true : undefined}>
-        {searchOpen && <search className="search-shell open">
+        {searchOpen && <search className={`search-shell open ${textSearch ? 'is-text-search' : ''}`} style={{ '--search-keyboard-inset': `${keyboardInset}px` } as CSSProperties}>
           <div className="search-bar">
             <div className="search-input-wrap">
               <MagnifyingGlass aria-hidden="true" size={20} weight="regular" />
@@ -1648,7 +1676,8 @@ function App() {
                 ref={searchInputRef}
                 type="search"
                 value={query}
-                onChange={(event) => { setQuery(event.target.value); setSearchOpen(true) }}
+                onFocus={() => setTextSearch(true)}
+                onChange={(event) => { setTextSearch(true); setQuery(event.target.value); setSearchOpen(true) }}
                 aria-label={t.searchLabel}
                 aria-expanded={searchOpen}
                 aria-controls="search-results"
@@ -1657,12 +1686,21 @@ function App() {
               />
               {hasSearchQuery && <button className="icon-button small" onClick={() => { setQuery(''); searchInputRef.current?.focus() }} aria-label={t.clearSearch}><X aria-hidden="true" size={16} weight="regular" /></button>}
             </div>
-            <button type="button" className="icon-button" onClick={closeSearch} aria-label={t.cancelSearch}><X aria-hidden="true" size={20} weight="regular" /></button>
+            <button type="button" className="icon-button" onClick={() => { if (textSearch) { searchInputRef.current?.blur(); setQuery(''); setTextSearch(false) } else closeSearch() }} aria-label={textSearch ? (locale === 'ja' ? 'カテゴリーに戻る' : 'Back to categories') : t.cancelSearch}><X aria-hidden="true" size={20} weight="regular" /></button>
           </div>
           {searchOpen && (
             <div className="search-results" id="search-results" aria-label={t.searchResults}>
-              {hasSearchQuery && <p className="result-count" role="status" aria-atomic="true">{results.length ? t.resultCount(results.length) : t.noResults}</p>}
-              {results.map((building) => {
+              {!textSearch && <><div className="perspective-mode" role="group" aria-label={locale === 'ja' ? '分類方法' : 'Classification'}><button type="button" aria-pressed={categoryMode === 'perspectives'} onClick={() => setCategoryMode('perspectives')}>{locale === 'ja' ? '視点' : 'Perspectives'}</button><button type="button" aria-pressed={categoryMode === 'types'} onClick={() => setCategoryMode('types')}>{locale === 'ja' ? '用途' : 'Building types'}</button></div>{categoryMode === 'perspectives' ? <><div className="explore-symbols" role="group" aria-label="Perspectives">{perspectives.map(p => <button type="button" key={p.id} aria-pressed={perspectiveFilter.includes(p.id)} onClick={() => setPerspectiveFilter(current => current.includes(p.id) ? current.filter(id => id !== p.id) : [...current,p.id])}><span className="explore-symbol"><PerspectiveGlyph id={p.id}/></span><span>{p[locale]}</span></button>)}</div><p className="perspective-pilot-note">{locale === 'ja' ? '試験分類：16件。未分類の建築も掲載しています。' : 'Pilot: 16 classified places. Other places remain on the map.'}</p></> : <div className="explore-symbols" role="group" aria-label={locale === 'ja' ? '建築の分類' : 'Architecture categories'}>
+                {mapCategories.map((category) => {
+                  const labels = locale === 'ja' ? ['文化・公共','複合用途','商業','教育','宿泊','住宅'] : ['Civic & culture','Mixed use','Commercial','Education','Hospitality','Residential']
+                  return <button type="button" key={category} aria-pressed={categoryFilter.includes(category)} onClick={() => setCategoryFilter(current => current.includes(category) ? current.filter(item => item !== category) : [...current, category])}>
+                    <span className="explore-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={drawnCategoryPaths[category]} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
+                    <span>{labels[mapCategories.indexOf(category)]}</span>
+                  </button>
+                })}
+              </div>}</>}
+              {textSearch && <p className="result-count" role="status" aria-atomic="true">{results.length ? t.resultCount(results.length) : t.noResults}</p>}
+              {(textSearch ? results : []).map((building) => {
                 const copy = getBuildingCopy(locale, building.id, building.name)
                 return (
                   <button key={building.id} onClick={(event) => chooseBuilding(building, true, event.detail === 0)}>
@@ -1675,7 +1713,7 @@ function App() {
           )}
         </search>}
 
-        {!searchOpen && <div className="control-row">
+        {<div className="control-row">
           <div className="control-left">
             <button className="brand" type="button" onClick={goHome} aria-label={t.resetMap}>
               <span className="brand-mark"><BrandMark /></span>
@@ -1710,10 +1748,10 @@ function App() {
         </button>
       </div>
 
-      {surfaceState === 'explore' && (
+      {(surfaceState === 'explore' || surfaceState === 'search') && (
         <>
           <div className="experience-actions experience-action-bar" role="group" aria-label={locale === 'ja' ? '建築を巡る' : 'Architecture experiences'}>
-            <button ref={searchTriggerRef} className="experience-action ui-ring-control" type="button" onClick={openSearch} aria-label={t.searchLabel} title={locale === 'ja' ? '検索' : 'Discover'}>
+            <button ref={searchTriggerRef} className="experience-action ui-ring-control" type="button" onClick={openSearch} aria-pressed={searchOpen} aria-label={t.searchLabel} title={locale === 'ja' ? '検索' : 'Discover'}>
               <MagnifyingGlass aria-hidden="true" size={26} weight="regular" />
             </button>
             <button ref={visitTriggerRef} className="experience-action ui-ring-control" type="button" onClick={() => openCollection('saved')} aria-label={t.wantToVisit} aria-haspopup="dialog" title={t.wantToVisit}>
@@ -1900,19 +1938,28 @@ function CollectionView({ locale, t, closeRef, shareTriggerRef, shareCloseRef, s
   const visitedBuildings = useMemo(() => buildings.filter((building) => snapshot.buildings[building.id]?.visited), [snapshot])
   const savedBuildings = useMemo(() => getWantToVisitBuildings(buildings, snapshot), [snapshot])
   const recordGroups = useMemo(() => createArchitectureRecordGroups(buildings, snapshot), [snapshot])
+  const [pickupView, setPickupView] = useState<'collection' | 'index'>('collection')
+  const futureBuildings = savedBuildings.filter(building => !snapshot.buildings[building.id]?.visited).slice(0, 3)
+  const visitDates = [...new Set(visitedBuildings.flatMap(building => { const date = snapshot.buildings[building.id]?.visitDate; return date ? [date] : [] }))].sort()
+  const formatDate = (date: string) => new Intl.DateTimeFormat(locale === 'ja' ? 'ja-JP' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
 
   const renderPanel = (tab: CollectionTab, items: Building[], emptyMessage: string) => (
     <div className="collection-panel" role="region" aria-label={tab === 'saved' ? t.wantToVisit : t.myRecord}>
-      {tab === 'visited' && <button ref={shareTriggerRef} className="record-summary-card" type="button" onClick={onOpenShare} aria-label={t.openRecordSummary(items.length)}>
-        <strong>{items.length}</strong><span>{t.placesVisited}</span>
-      </button>}
+      {tab === 'saved' && <div className="pickup-intro"><span>{items.length} {locale === 'ja' ? '件の建築' : 'places collected'}</span><div className="pickup-view-switch" role="group" aria-label={locale === 'ja' ? '表示形式' : 'Collection layout'}><button type="button" aria-pressed={pickupView === 'collection'} onClick={() => setPickupView('collection')} aria-label={locale === 'ja' ? '収集面' : 'Collection'}><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button><button type="button" aria-pressed={pickupView === 'index'} onClick={() => setPickupView('index')} aria-label={locale === 'ja' ? '一覧' : 'Index'}><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M5 6H19M5 12H19M5 18H19"/></svg></button></div></div>}
+      {tab === 'visited' && <div className="log-overview">
+        <div className="log-overview-top"><div className="log-total"><span>{t.placesVisited}</span><strong>{items.length}</strong></div>
+          <button ref={shareTriggerRef} className="log-share icon-button" type="button" onClick={onOpenShare} aria-label={t.openRecordSummary(items.length)}><ShareNetwork aria-hidden="true" size={23}/></button>
+        </div>
+        {visitDates.length > 0 && <p className="log-period">{formatDate(visitDates[0])}{visitDates.length > 1 ? ' — ' + formatDate(visitDates[visitDates.length - 1]) : ''}</p>}
+      </div>}
       {items.length === 0 ? (
         <div className="collection-empty">
           <p>{emptyMessage}</p>
           <button type="button" className="back-button" onClick={onClose}><ArrowLeft aria-hidden="true" size={16} />{t.returnToMap}</button>
         </div>
       ) : tab === 'visited' ? (
-        <div className="architecture-records">
+        <div className="architecture-records log-timeline">
+          <h2 className="log-history-heading">{locale === 'ja' ? '訪問記録' : 'Visit history'}</h2>
           {recordGroups.map((group) => (
             <section className="record-year" key={group.year ?? 'undated'} aria-labelledby={`record-year-${group.year ?? 'undated'}`}>
               <h3 id={`record-year-${group.year ?? 'undated'}`}>{group.year ?? t.recordDateNotSet}</h3>
@@ -1923,14 +1970,19 @@ function CollectionView({ locale, t, closeRef, shareTriggerRef, shareCloseRef, s
               </ul>
             </section>
           ))}
+          {futureBuildings.length > 0 && <section className="log-future">
+            <h3>{locale === 'ja' ? '保存した場所から' : 'From your collection'}</h3>
+            {futureBuildings.map(building => <button type="button" key={building.id} onClick={event => onChoose(building, event.detail === 0)}>{getBuildingCopy(locale, building.id, building.name).name}<ArrowRight aria-hidden="true" size={18}/></button>)}
+          </section>}
         </div>
       ) : (
-        <ul className="collection-list">
+        <ul className={`collection-list pickup-sheet ${pickupView === 'index' ? 'pickup-index' : ''}`}>
           {items.map((building) => {
             const copy = getBuildingCopy(locale, building.id, building.name)
             return <li key={building.id}><button type="button" onClick={(event) => onChoose(building, event.detail === 0)}>
-              <span><strong>{copy.name}</strong><small>{copy.previewArchitectCredit ?? copy.architectCredit}</small></span>
-              <ArrowRight aria-hidden="true" size={20} weight="regular" />
+              <svg className="pickup-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d={(getMapCategory(building.buildingType) ? drawnCategoryPaths[getMapCategory(building.buildingType)!] : drawnGenericBuildingPath)} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              <span><strong>{copy.name}</strong><PerspectiveMarks buildingId={building.id} locale={locale}/>{pickupView === 'index' && <small>{copy.previewArchitectCredit ?? copy.architectCredit}</small>}</span>
+              {snapshot.buildings[building.id]?.visited && <CheckCircle className="pickup-visited" aria-label={t.visited} size={15} />}
             </button></li>
           })}
         </ul>
@@ -1941,7 +1993,7 @@ function CollectionView({ locale, t, closeRef, shareTriggerRef, shareCloseRef, s
   return (
     <aside className="collection-surface" role="dialog" aria-modal="true" aria-labelledby="collection-title">
       <div aria-hidden={shareOpen} inert={shareOpen ? true : undefined} className="collection-base">
-        <header className="collection-header"><h1 id="collection-title">{activeTab === 'saved' ? t.wantToVisit : t.myRecord}</h1>
+        <header className="collection-header"><h1 id="collection-title">{activeTab === 'saved' ? 'Pick up' : 'Log'}</h1>
           <button ref={closeRef} className="icon-button" type="button" onClick={onClose} aria-label={t.closeCollection}><X aria-hidden="true" size={20} /></button>
         </header>
         <div className="collection-panels">{activeTab === 'saved'
@@ -2002,7 +2054,8 @@ function ArchitectureRecordEntry({ building, locale, t, snapshot, onChoose }: {
         <button className="record-building" type="button" onClick={(event) => onChoose(building, event.detail === 0)}>
           <strong>{copy.name}</strong><ArrowRight aria-hidden="true" size={18} />
         </button>
-        <p className="record-meta">{copy.previewArchitectCredit ?? copy.architectCredit} · {t.types[building.buildingType]}</p>
+        <p className="record-meta">{copy.previewArchitectCredit ?? copy.architectCredit}</p>
+        <PerspectiveMarks buildingId={building.id} locale={locale}/>
         {state.note && <p className="record-note">{state.note}</p>}
         <button className="record-edit" type="button" onClick={beginEditing}>{state.visitDate || state.note ? t.editRecord : t.addRecordDetails}</button>
       </div>
@@ -2092,34 +2145,17 @@ function WeatherGlyph({ condition }: { condition: string | null }) {
 
 type LocalizedProps = { building: Building; locale: Locale; t: Translation }
 
-function PreviewCard({ building, locale, t, onDetails, onClose }: LocalizedProps & { onDetails: (keyboardActivated: boolean) => void; onClose: () => void }) {
-  const copy = getBuildingCopy(locale, building.id, building.name)
-  const { primary: primaryYear } = getBuildingYearDetails(building, locale, t)
-  return (
-    <section className="preview-card" aria-label={t.previewLabel(copy.name)}>
-      <button className="icon-button close-preview" onClick={onClose} aria-label={t.clearSelection}><X aria-hidden="true" size={20} weight="regular" /></button>
-      <div className="preview-meta">
-        <p className="eyebrow">{t.types[building.buildingType]}</p>
-        <span className="record-index">SGM / {String(buildings.indexOf(building) + 1).padStart(2, '0')}</span>
-      </div>
-      <h1>{copy.name}</h1>
-      <p className="architects">
-        <span>{copy.previewArchitectCredit ?? copy.architectCredit}</span>
-        {primaryYear && <span className="preview-year">{primaryYear}</span>}
-      </p>
-      <button className="preview-details" onClick={(event) => onDetails(event.detail === 0)}>
-        <span>{t.viewDetails}</span>
-        <ArrowRight aria-hidden="true" size={20} weight="regular" />
-      </button>
-    </section>
-  )
+function PerspectiveGlyph({ id }: { id: PerspectiveId }) {
+  const p = perspectives.find(item => item.id === id)
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d={p?.path} stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
+}
+function PerspectiveMarks({ buildingId, locale }: { buildingId: string; locale: Locale }) {
+  const ids = getPerspectiveIds(buildingId)
+  if (!ids.length) return null
+  return <div className="perspective-marks">{ids.map(id => <span key={id}><PerspectiveGlyph id={id}/>{perspectives.find(p => p.id === id)?.[locale]}</span>)}</div>
 }
 
-function DetailContent({ building, locale, t, onClose, backRef }: LocalizedProps & { onClose: (keyboardActivated: boolean) => void; backRef: RefObject<HTMLButtonElement | null> }) {
-  const copy = getBuildingCopy(locale, building.id, building.name)
-  const mapsQuery = encodeURIComponent(`${building.name}, ${building.address}`)
-  const searchQuery = encodeURIComponent(`${copy.name} Singapore architecture`)
-  const { details: yearDetails } = getBuildingYearDetails(building, locale, t)
+function useBuildingCollection(building: Building, t: Translation) {
   const getCollectionState = useCallback(() => collectionStateStore.getBuildingState(building.id), [building.id])
   const collectionState = useSyncExternalStore(collectionStateStore.subscribe, getCollectionState, getCollectionState)
   const [collectionError, setCollectionError] = useState<string | null>(null)
@@ -2142,6 +2178,43 @@ function DetailContent({ building, locale, t, onClose, backRef }: LocalizedProps
     const result = collectionStateStore.updateBuildingState(building.id, updateWithInitialDate)
     setCollectionError(result.ok ? null : t.collectionSaveError)
   }
+  return { collectionState, collectionError, updateCollectionState }
+}
+
+function PreviewCard({ building, locale, t, onDetails, onClose }: LocalizedProps & { onDetails: (keyboardActivated: boolean) => void; onClose: () => void }) {
+  const copy = getBuildingCopy(locale, building.id, building.name)
+  const { collectionState, collectionError, updateCollectionState } = useBuildingCollection(building, t)
+  return (
+    <section className="preview-card encounter-preview" aria-label={t.previewLabel(copy.name)}>
+      <button className="icon-button close-preview" onClick={onClose} aria-label={t.clearSelection}><X aria-hidden="true" size={20} weight="regular" /></button>
+      <h1>{copy.name}</h1>
+      <div className="encounter-tags"><span>{t.types[building.buildingType]}</span></div>
+      <PerspectiveMarks buildingId={building.id} locale={locale}/>
+      <div className="encounter-actions" role="group" aria-label={t.collectionActions}>
+        <button type="button" className="encounter-action" aria-pressed={collectionState.saved} onClick={() => updateCollectionState({ saved: !collectionState.saved })}>
+          <span className="encounter-glyph"><Sneaker aria-hidden="true" size={23} weight={collectionState.saved ? 'fill' : 'regular'}/></span>
+          <span>{locale === 'ja' ? '保存' : 'Pick up'}</span>
+        </button>
+        <button type="button" className="encounter-action" aria-pressed={collectionState.visited} onClick={() => updateCollectionState({ visited: !collectionState.visited })}>
+          <span className="encounter-glyph"><CheckCircle aria-hidden="true" size={23} weight={collectionState.visited ? 'fill' : 'regular'}/></span>
+          <span>{t.visited}</span>
+        </button>
+        <button type="button" className="encounter-action preview-details" onClick={event => onDetails(event.detail === 0)}>
+          <span className="encounter-glyph"><ArrowRight aria-hidden="true" size={23}/></span>
+          <span>{locale === 'ja' ? '詳細' : 'Details'}</span>
+        </button>
+      </div>
+      {collectionError && <p className="collection-error" role="alert">{collectionError}</p>}
+    </section>
+  )
+}
+
+function DetailContent({ building, locale, t, onClose, backRef }: LocalizedProps & { onClose: (keyboardActivated: boolean) => void; backRef: RefObject<HTMLButtonElement | null> }) {
+  const copy = getBuildingCopy(locale, building.id, building.name)
+  const mapsQuery = encodeURIComponent(`${building.name}, ${building.address}`)
+  const searchQuery = encodeURIComponent(`${copy.name} Singapore architecture`)
+  const { details: yearDetails } = getBuildingYearDetails(building, locale, t)
+  const { collectionState, collectionError, updateCollectionState } = useBuildingCollection(building, t)
   return (
     <div className="detail-content">
       <div className="detail-heading">
@@ -2171,6 +2244,7 @@ function DetailContent({ building, locale, t, onClose, backRef }: LocalizedProps
         {collectionError && <p className="collection-error" role="alert">{collectionError}</p>}
       </section>
 
+      {getPerspectiveEvidence(building.id).length > 0 && <section className="perspective-evidence"><h2>{locale === 'ja' ? '建築を見る視点' : 'Perspectives'}</h2>{getPerspectiveEvidence(building.id).map(e => <div key={e.id}><h3><PerspectiveGlyph id={e.id}/>{perspectives.find(p => p.id === e.id)?.[locale]}</h3><p>{e[locale]}</p><a href={e.source} target="_blank" rel="noreferrer">{locale === 'ja' ? '出典' : 'Source'} <ArrowSquareOut size={13}/></a></div>)}</section>}
       <section className="detail-location" aria-label={t.address}>
         <p>{building.address}</p>
         <small>{t.verificationNote}</small>
