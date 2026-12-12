@@ -107,15 +107,15 @@ This dashboard separates collection coverage from record completeness and map pu
 | Domestic candidates | 474 | — | 474 |
 | Building identity/name | 474 | 0 | 474 |
 | Architect | 330 | 144 | 474 |
-| Completion year | 59 | 415 | 474 |
+| Completion year | 73 | 401 | 474 |
 | Building type | 293 | 181 | 474 |
 | Location more specific than Singapore | 285 | 189 | 474 |
 | Coordinates (both) | 60 | 414 | 474 |
 | Collection tags | 466 | 8 | 474 |
 | Perspectives | 0 | 474 | 474 |
 | Research references | 411 | 63 | 474 |
-| Five basic fields present | 52 | 422 | 474 |
-| Five basic fields plus coordinates | 32 | 442 | 474 |
+| Five basic fields present | 65 | 409 | 474 |
+| Five basic fields plus coordinates | 45 | 429 | 474 |
 | App-listed | 60 | 414 | 474 |
 
 ### Operational queue
@@ -129,3 +129,7 @@ This dashboard separates collection coverage from record completeness and map pu
 ### Latest increment
 
 Ten existing WOHA records checked against official project pages. Nine previously blank completion years populated, Newton Suites corrected from 2007 to 2008, nine project locations checked and five previously Singapore-only locations refined. Two SIA memberships added from official WOHA award records (Bras Basah and Newton Suites). Kampung Admiralty 2018 follows WOHA's completion date, not opening. Station completion year follows WOHA rather than revenue service opening date. No coordinates acquired or production changes; no record promoted to verified status. Next: remaining WOHA pages, primary-source year/address batches for DP, RSP and Pritzker practices; Heritage names/credits separate. 
+
+### Increment: completion-year batch
+
+Filled 14 previously blank years; 13 app-listed and one unlisted (SingPost Centre). Current domestic total 474; 73 years, 65 five-field records, 45 five-field-plus-coordinate records (all app-listed; 45/60). Sources recorded in Architecture.csv. DP annual news milestone years used provisionally; phased developments and opening/completion distinctions require final checks, especially PLQ and One Punggol. OneMap official Search API requires authenticated token: https://www.onemap.gov.sg/apidocs/search ; registration https://www.onemap.gov.sg/apidocs/register . No token available or geocoding performed. Do not expose credentials or assume storage/republication permission. No production changes. Next: finish remaining 15 app-listed rows, then unlisted records with specific addresses and authorized geocoding.
