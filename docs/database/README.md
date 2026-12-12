@@ -7,17 +7,19 @@
 
 ## Selection
 
-Collect realised architecture in Singapore.
+Collect realised architecture in Singapore comprehensively within the following externally grounded routes.
 
-- Awards: use PDA, SIA, AHA and AEP as references for awarded works. AEP is a reference, not a prize.
+- Awards: PDA, SIA and AHA awarded works; AEP listed architecture (reference, not a prize).
 - Architects:
-  - A — Pritzker laureates' design practices.
-  - B — Design practices of SIA Gold Medal or PDA Designer of the Year recipients (architecture).
-  - C — Practices documented as practices by the Singapore Architecture Collection.
+  - A — Pritzker laureates' design practices (unchanged).
+  - B — Design practices of SIA Gold Medal or PDA Designer of the Year recipients (architecture; only the practice(s) with documented affiliation at the time of the award).
 - Heritage: publicly designated or documented historic architecture.
-- Other: deferred; do not create new editorial records for now. Potential user-submitted additions are a future design question, not part of the current register workflow.
 
-Use official practice credits, not a forensic reconstruction of individual authorship. Enumerate all qualifying practices under the same rules. Confirm scope before declaring coverage complete.
+C (Singapore Architecture Collection as blanket practice eligibility) is removed. SAC remains usable as a research source, not an automatic inclusion route. There is no Other/editorial collection or discretionary inclusion route. User-submitted applications may be considered separately in future; not part of current work.
+
+For B, the award-time affiliation identifies the eligible practice, not a restriction on project completion years. Verify the recipient, award year and affiliation through award institutions or official practice/public records. Do not extend eligibility automatically to previous or later employers or separately founded practices; documented continuity of the same practice can be reviewed (renaming/successorship is not assumed). Joint recipients or multiple documented award-time practices are handled under the same rule. Continue comprehensive practice surveys, not representative-work quotas. Use official architectural design credits rather than forensic individual authorship. Independent building-level award/heritage eligibility remains valid regardless of firm eligibility.
+
+Shared checks: realised and extant architectural works, substantive architectural design scope, identifiable location, site/phase reconciliation, and appropriate disclosure. No subjective merit score or quota. Uncertain eligibility, minor incidental work or uncertain survival/scope remains in research review rather than automatically published. Awards and practice affiliation alone do not certify current public access. Preserve existing candidate data and IDs until reviewed; do not automatically remove or publish candidates. No new practice-only imports for a practice whose award-time eligibility is unresolved. Confirm scope before declaring coverage complete.
 
 ## Records
 
@@ -33,14 +35,14 @@ Award years, images, jury statements and detailed prize classifications are not 
 - Later legacy versions have not been recovered.
 - All 60 app IDs and all 100 legacy IDs retained; no application code or data changed.
 - Existing app records are marked checking, not independently verified. Listed means present in the application JSON, not verified deployed.
-- Collections are provisional seed tags; blank means unassessed, not Other. Do not assign Other until core membership is assessed.
+- Collections are provisional seed tags; blank means unassessed. No Other collection exists.
 - Research references in the register come from the existing records; they are not freshly verified.
 
 ## Next work
 
 1. Resolve unmatched aliases, complexes and renovation identities; recover later research versions.
 2. Survey PDA, SIA, AHA and AEP; record membership and scope progress.
-3. Enumerate all Pritzker laureates and qualifying B/C practices, including those without Singapore works.
+3. Enumerate all Pritzker laureates and qualifying B practices, including those without Singapore works; verify B award-time affiliation.
 4. Verify basic building facts and map location. Add verified candidates without changing existing IDs.
 5. Review changes before integrating into the application. Eventually generate app data and overview from a single authoritative register; until then this CSV is a staging register, not a second independently maintained master.
 
@@ -126,7 +128,7 @@ Disclosure defaults: 326 exact, 139 approximate, 263 review. Basic five-field co
 
 1. Complete basic facts using architect project pages: prioritize unlisted domestic candidates, group by practice/source, never guess missing years or exact coordinates.
 2. Acquire coordinates from a suitable authorized geocoding source; check building identity and pin location before publishing.
-3. Continue outstanding collection surveys separately in Collections.csv; no global collection-completion percentage until denominators are known.
+3. Continue outstanding collection surveys separately in Collections.csv; verify B award-time affiliations before expanding practice-only records; no global collection-completion percentage until denominators are known.
 4. Resolve duplicated sites, scope, historic/renovation credits; classify Perspectives and integrate reviewed records.
 5. At each increment regenerate dashboard counts from Architecture.csv and log the actual changes. Do not treat a nonempty field as verified. A location more specific than Singapore is not necessarily an exact address.
 
@@ -320,3 +322,8 @@ Institutional distinction: Pritzker rewards architects' body of built work, not 
 Proposed policy for user review (not yet adopted): keep building-level awards/heritage independent; A and B remain discovery routes, but require a work-specific representative selection by award institution, public architectural archive/exhibition, or an explicitly curated practice monograph/selected works (not generic full portfolio); document source and preserve practice credit/era. C becomes a work-level archival selection route or reference rather than blanket eligibility through archive participation. Same realization, architectural scope, current existence, site deduplication and disclosure checks across routes. No subjective quality score, numeric quota, or automatic exclusion by typology. All existing candidates retained; map publication subset not decided. Interim: pause broad practice-only imports and prioritize existing award/heritage gaps; Other deferred by user request. User submissions are future discussion only.
 
 Continued six existing records: JTC CleanTech Three 2022 from JTC annex p.2 (page screenshot verified); four previously Singapore-only locations refined (Singtel Waterfront Theatre, NUS E7, Raffles City, Marina One) and Fullerton original building address refined using URA. Keppel South Central completion source requires an accepted practice/public-body source or explicit exception; Fullerton combined intervention completion not inferred from award year. No new records, coordinates or production changes. Current 728 active, 340 basic fields, 461 numerical years, 59 unknown, 208 pending.
+
+
+### Decision: selection policy revision — user direction
+
+Supersedes the preceding ABC audit's proposed representative-work restriction. Preserve comprehensive A/B coverage, with B limited to the documented award-time affiliated practice, not all employers or later firms. No completion-year restriction based on award year. C is removed as an eligibility route; SAC remains a research reference. Other is abolished, not deferred; future user submission forms are outside the current scope. Existing 728 candidates preserved, no eligibility counts represented as reverified and no production changes. RSP confirmed by NLB: Liu Thai Ker SIA Gold Medal 2001, RSP director 1992–2017 (https://www.nlb.gov.sg/main/article-detail?cmsuuid=d2eec681-d8e4-46b4-8e77-41c6de8657b3). MORROW founded 2017 (https://rsp.design/a-tribute-to-dr-liu-thai-ker-1938-2026/); its two practice-only candidates held for independent eligibility review, no new MORROW practice imports based on Liu's 2001 award. DP confirmed PDA 2018 Angelene Chan CEO (https://pda.designsingapore.org/award-recipients/2018/); AWP confirmed Alfred Wong SIA Gold Medal 1998 (https://sia.org.sg/about-sia/historical-timeline/); SCDA confirmed Chan Soo Khian PDA 2006 (https://pda.designsingapore.org/award-recipients/2006/); Formwerkz confirmed Alan Tay PDA 2025 (https://pda.designsingapore.org/award-recipients/2025/). Award criteria https://sia.org.sg/awards/sia-gold-medal-award/ ; https://pda.designsingapore.org/about/about-the-award/. Next: audit remaining B roster and practice continuity in one source-first pass, retain independently eligible works, then resume missing field completion and qualifying portfolio surveys. No Architecture.csv changes in this increment.
