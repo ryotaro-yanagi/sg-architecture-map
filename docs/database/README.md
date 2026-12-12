@@ -110,12 +110,12 @@ Counts exclude two overseas records and one confirmed duplicate. Input counts ar
 | Completion year | 87 | 386 | 473 |
 | Building type | 292 | 181 | 473 |
 | Location more specific than Singapore | 284 | 189 | 473 |
-| Coordinates (both) | 60 | 413 | 473 |
+| Coordinates (both) | 69 | 404 | 473 |
 | Collection tags | 465 | 8 | 473 |
 | Perspectives | 0 | 473 | 473 |
 | Research references | 411 | 62 | 473 |
 | Five basic fields present | 79 | 394 | 473 |
-| Five basic fields plus coordinates | 60 | 413 | 473 |
+| Five basic fields plus coordinates | 69 | 404 | 473 |
 | App-listed | 60 | 413 | 473 |
 
 ### Operational queue
@@ -137,3 +137,7 @@ Filled 14 previously blank years; 13 app-listed and one unlisted (SingPost Centr
 ### Increment: finish listed-record input fields and resolve Gaia alias
 
 Filled 15 missing years in listed records; all 60 listed records now have the five basic fields and coordinates. Paragon 2009 represents documented DP alteration phase; National Design Centre 2014 and Delta 2023 represent adaptive reuse. RGS 2019 follows documented move/completion; DP India lists 2020; Dairy Farm 2023, Martin No.38 2011 and other opening/TOP proxies remain provisional pending phase-specific verification. NTU confirms Gaia renamed Wee Cho Yaw Plaza in 2025; retained SGM-0090 and excluded duplicate Gaia row from counts, preserving audit history. Wee Cho Yaw Plaza completion date 2022 vs Gaia 2023 remains a separate verification issue. 476 physical rows, 473 active candidates. No production edits or new coordinates; next prioritize unlisted records with precise addresses and existing source references. Update all counts excluding any research_status beginning excluded_.
+
+### Increment: provisional coordinates for unlisted records
+
+Added nine sourced coordinate pairs to existing unlisted candidates: Bras Basah MRT, Stadium MRT, Centennial Tower, OCBC Centre, Pan Pacific Orchard, PARKROYAL on Pickering, Newton Suites, Al-Islah Mosque and Bugis+. Refined several addresses, including ITE College Central from official government directory. Current 473 active candidates, 79 with basic fields, 69 with basic fields plus coordinates, 60 app-listed; ten basic-field candidates still lack coordinates. Coordinate references recorded per row. Pins remain provisional; check against building footprint, station entrance policy and source reuse conditions before publication. No production changes. Next: finish remaining ten where reliable public coordinates exist; avoid inferring private house locations from street alone. OneMap token unavailable.
