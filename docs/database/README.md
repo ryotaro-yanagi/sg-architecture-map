@@ -4,6 +4,8 @@
 
 - [Architecture.csv](Architecture.csv): provisional unified research register.
 - [Collections.csv](Collections.csv): collection scope and research progress.
+- [SourceInventory.csv](SourceInventory.csv): source-level processing queue (historical summaries distinguished from newly captured lists).
+- [SourceItems.csv](SourceItems.csv): enumerated source entries, match and detail status. Not a public building list.
 
 ## Selection
 
@@ -113,24 +115,24 @@ Active domestic candidates: 770. Eleven excluded rows (two overseas, eight dupli
 | Year pending | 191 | — | 770 |
 | Building type | 696 | 74 | 770 |
 | Location more specific than Singapore (research field) | 599 | 171 | 770 |
-| Coordinates (both; legacy metric) | 69 | 701 | 770 |
+| Coordinates (both; legacy metric) | 78 | 692 | 770 |
 | Collection tags | 762 | 8 | 770 |
 | Perspectives | 0 | 770 | 770 |
 | Research references | 734 | 36 | 770 |
 | Public location label (provisional) | 359 | 411 | 770 |
 | Disclosure default assigned (exact/approximate) | 490 | 280 | 770 |
-| Disclosure-aware field coverage (not publication approval) | 139 | 631 | 770 |
+| Disclosure-aware field coverage (not publication approval) | 140 | 630 | 770 |
 | App-listed | 60 | 710 | 770 |
 
 Disclosure defaults: 332 exact, 158 approximate, 280 review. Basic five-field count using research location and numerical year: 361. Approximate records require a safe public area label, not dwelling coordinates.
 
 ### Operational queue
 
-1. Complete basic facts using architect project pages: prioritize unlisted domestic candidates, group by practice/source, never guess missing years or exact coordinates.
-2. Acquire coordinates from a suitable authorized geocoding source; check building identity and pin location before publishing.
-3. Continue outstanding collection surveys separately in Collections.csv; verify B award-time affiliations before expanding practice-only records; no global collection-completion percentage until denominators are known.
-4. Resolve duplicated sites, scope, historic/renovation credits; classify Perspectives and integrate reviewed records.
-5. At each increment regenerate dashboard counts from Architecture.csv and log the actual changes. Do not treat a nonempty field as verified. A location more specific than Singapore is not necessarily an exact address.
+1. Inventory all qualifying source lists in SourceInventory.csv; distinguish current captured lists from historical summaries and blocked sources. Do not claim overall denominator while the source universe is incomplete.
+2. Capture each list in bulk in SourceItems.csv (title, source, order, match status); retain overseas, excluded and ambiguous entries as source-accounting rows, not app records. Normalize names and reconcile aliases before adding independently qualifying works. Reuse shared page layouts; extract available fields together and queue only missing ones.
+3. Confirm project realization, practice role, phase and basic facts using official practice first, award/public sources second. Missing year may remain unknown; do not repeat failed individual queries unless new evidence.
+4. Batch coordinates from licensed datasets or authorized service; preserve private-home approximate disclosure. Public coordinates and research points are distinct; no Google-derived permanent database without applicable permission.
+5. Validate source-list accounting, unique sites, field presence, disclosure and app IDs; update dashboard from actual rows. Publication separate from research. Selection criteria unchanged.
 
 ### Latest increment
 
@@ -389,3 +391,8 @@ Maki official four indexed Singapore works already recorded: Republic Polytechni
 ### Increment: existing award records — HYLA, ONG&ONG, Wallflower, DP
 
 12 existing records reviewed and updated, no additions. HYLA explicit completion years 2022/2024/2022 for Inner Haven, Heaven & Earth and Outside In. ONG&ONG explicit completion 2023 Artyzen, 2015 BT, 2016 Faber; public project page gives Cuscaden Road, Bukit Timah, western Singapore respectively. Broad private residential locations only. Wallflower official site confirms broad Bukit Timah for three houses; award dates not used as completion years, remain pending. Temasek Polytechnic institutional history records February 1995 completion milestone and September move; 1997 opening not used, official campus address checked. DP Wanderlust official project explicitly identifies third-floor interior design, not necessarily overall hotel architectural credit; reference added, year/whole-building attribution held for award phase reconciliation. DP House of Tan Yeok Nee official current conservation project identified; do not conflate original construction, older restoration, 2026 award year or intervention completion; reference added and year held. No PDF evidence relied on, no coordinates or production changes. Current 770 active, 490 numeric, 361 basic fields. Next: remaining award records with direct project sources, then heritage gap batches. 
+
+
+### Increment: source-first inventory and first coordinate batch
+
+SourceInventory.csv contains 53 processing entries, including 47 historical collection summaries (not new verified source surveys) and six new explicit source jobs. SourceItems.csv captures 198 entries: DP Singapore + DP Architects filtered list 83 titles (78 normalized-name matches, 5 unmatched, 0 ambiguous); RSP unfiltered 100 visible cards (13 name matches, 87 unmatched, 0 ambiguous, Clarke Quay appears twice). Neither list is a confirmed full oeuvre, RSP includes overseas, plans and interiors; no auto-add from title. DP featured carousel not counted. RT+Q commercial 6/6 checked, two Singapore works already present, four overseas; no new records. WOHA Singapore filter dynamic list body unavailable; displayed 85 is not verified filtered denominator. NHB Monuments GeoJSON official preview nine named points matched to existing National Monuments records, 9 coordinate pairs filled, no publication-status or disclosure changes. GeoJSON full download failed in runtime DNS and web access; only preview used. Source: https://data.gov.sg/datasets/d_b29c230ec6b609e29ed42f71ca9a8767/view (NHB, dataset updated 16 Apr 2026; accessed 13 Dec 2026). Under Singapore Open Data Licence https://data.gov.sg/open-data-licence, include conspicuous attribution before application publication: Contains information from Monuments (GEOJSON), accessed 13 Dec 2026, National Heritage Board via data.gov.sg, made available under the Singapore Open Data Licence v1.0 (https://data.gov.sg/open-data-licence). No photographs/descriptions copied. Preserve existing addresses where NHB preview has discrepancies (Yueh Hai street spelling, Jamae house number, MacDonald house number). Coordinates are official representative points, not verified public entrances. Current 770 active, 78 coordinate pairs; no new candidates or app code changes. Next: resolve DP/RSP name mismatches and capture additional official indexes in same format; full NHB file when accessible.
