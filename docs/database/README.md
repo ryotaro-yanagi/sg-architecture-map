@@ -100,27 +100,27 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-Active domestic candidates: 686. Ten excluded rows (two overseas, seven duplicates, one unbuilt). Field presence is not verified publication readiness.
+Active domestic candidates: 687. Ten excluded rows (two overseas, seven duplicates, one unbuilt). Field presence is not verified publication readiness.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
-| Building identity/name | 686 | 0 | 686 |
-| Architect | 547 | 139 | 686 |
-| Numerical completion year | 397 | 289 | 686 |
-| Year investigated, unavailable (—) | 57 | — | 686 |
-| Year pending | 232 | — | 686 |
-| Building type | 611 | 75 | 686 |
-| Location more specific than Singapore (research field) | 507 | 179 | 686 |
-| Coordinates (both; legacy metric) | 69 | 617 | 686 |
-| Collection tags | 678 | 8 | 686 |
-| Perspectives | 0 | 686 | 686 |
-| Research references | 650 | 36 | 686 |
-| Public location label (provisional) | 313 | 373 | 686 |
-| Disclosure default assigned (exact/approximate) | 459 | 227 | 686 |
-| Disclosure-aware field coverage (not publication approval) | 116 | 570 | 686 |
-| App-listed | 60 | 626 | 686 |
+| Building identity/name | 687 | 0 | 687 |
+| Architect | 562 | 125 | 687 |
+| Numerical completion year | 406 | 281 | 687 |
+| Year investigated, unavailable (—) | 57 | — | 687 |
+| Year pending | 224 | — | 687 |
+| Building type | 612 | 75 | 687 |
+| Location more specific than Singapore (research field) | 508 | 179 | 687 |
+| Coordinates (both; legacy metric) | 69 | 618 | 687 |
+| Collection tags | 679 | 8 | 687 |
+| Perspectives | 0 | 687 | 687 |
+| Research references | 651 | 36 | 687 |
+| Public location label (provisional) | 314 | 373 | 687 |
+| Disclosure default assigned (exact/approximate) | 460 | 227 | 687 |
+| Disclosure-aware field coverage (not publication approval) | 116 | 571 | 687 |
+| App-listed | 60 | 627 | 687 |
 
-Disclosure defaults: 320 exact, 139 approximate, 227 review. Basic five-field count using research location and numerical year: 275. Approximate records require a safe public area label, not dwelling coordinates.
+Disclosure defaults: 321 exact, 139 approximate, 227 review. Basic five-field count using research location and numerical year: 289. Approximate records require a safe public area label, not dwelling coordinates.
 
 ### Operational queue
 
@@ -289,3 +289,8 @@ KNTA homepage navigation links directly to structured project pages with Status 
 ### Increment: National Monuments official statutory list
 
 URA Master Plan 2025 Written Statement Table 2 (76 entries as at 1 October 2025), plus MCCY/NHB designation of the 77th site on 12 December 2025, enumerated. Sources: https://www.ura.gov.sg/-/media/Corporate/Planning/Master-Plan/MP25WrittenStatement.pdf ; https://www.nhb.gov.sg/-/media/nhb/files/media/releases/2025/media-release--the-former-kkh-gazetted-as-singapores-76th-national-monument.pdf ; https://www.mccy.gov.sg/about-us/news-and-resources/the-site-at-38-oxley-road-to-be-gazetted-as-a-national-monument/. PDF text obtained; page screenshot attempts failed. 74 designations provisionally represented; Padang held as landscape/site outside current building scope, Oxley Road designated site held for scope/public access review, Fullerton Building held for reconciliation against existing Fullerton Hotel & One Fullerton and Fullerton Heritage records. Two designations (City Hall and former Supreme Court) linked to one National Gallery record; Esplanade Park memorials and Singapore River bridges split into three records each. 44 new and 33 existing rows touched; 77 tagged records. Sri Temasek represents the grouped Istana designation provisionally; CHIJMES and SAM tags apply only to gazetted components. Existing modern renovation years and credits not overwritten with original building dates. For new historical rows, use official construction dates or end of range as provisional years; leave conflicting or multi-phase dates blank (St Andrew's Cathedral, Tan Si Chong Su, Sri Srinivasa Perumal, Shuang Lin, former Raffles College, former Keng Teck Whay, Nanyang University group, former KKH). Architect credits only where directly supported; no fabricated attribution. Street-level labels not exact geocoding; public-access permissions not inferred. Historic/modern phase distinction and address-based alias checks still needed (including former St James and nearby heritage entries). No production edits or coordinates. Current 686 domestic, 397 numeric, 57 unavailable, 232 pending, 275 basic fields. Next: reconcile Fullerton, check Roots official individual monument pages in batches for architect/date credits, then remaining practice collections.
+
+
+### Increment: National Monuments official historical credits and dates
+
+21 existing rows updated, one original-building record added (Former Fullerton Building, 1928, Keys & Dowdeswell); retain PDA Fullerton Hotel & One Fullerton intervention and broader Fullerton Heritage records, not identical project scopes; reconcile map display as one physical site before publication. 75 of the previously enumerated 77 designations represented provisionally in 78 records; Padang and Oxley site held. URA 1999 circular lists construction periods for early monuments in one table, reused for five year gaps (end of range for Tan Si Chong Su, Shuang Lin, Nanyang group and CHIJMES components; 1855 for Sri Perumal Temple, original phase only). NLB BiblioAsia corroborates James MacRitchie, Ronald MacPherson, Denis Santry of Swan & Maclaren, and MAC. St Andrew's Cathedral NLB 2021 explicit completion 1865 preferred to NLB 2014 construction range ending 1864 and 1862 consecration. NHB Goodwood credit Swan & Maclaren (Regent A. J. Bidwell); MacDonald Palmer & Turner (Reginald Eyre); Cenotaph Swan & Maclaren (Denis Santry). NHB Former Raffles College architects established, construction end not adopted from institutional founding. Former Admiralty 1939–40 uses 1940 end, architect explicitly unknown per NHB, left blank. KKH grouped Blocks 1–3 uses latest construction year 1955 (1933/1940/1955), PWD, Block 1 with Dr Benjamin Henry Sheares and K. A. Bundle; historic hospital type retained despite current offices. SAM AHA 1996 award documentation confirms PWD (Wong Hooe Wai), October 1995 conversion, not 1996 award/opening. Original building and intervention credits not combined in one phase. Direct Roots pages often returned bot challenge; indexed official results and NLB/URA alternatives used; five PDF screenshots attempted but unavailable, extracted PDF text used. Remaining blanks retained rather than unsupported attribution; no claim of full fact coverage. National Monuments architect coverage 38/78, numerical years 70/78. NHB open Monuments GEOJSON dataset discovered: https://data.gov.sg/datasets/d_b29c230ec6b609e29ed42f71ca9a8767/view ; use as a future bulk location/source index after checking licensing and geometry; no coordinates imported. No production edits. Next: batch remaining official practice portfolios or bulk public heritage dataset location audit rather than repeating blocked Roots URLs.
