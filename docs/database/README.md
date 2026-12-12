@@ -108,21 +108,21 @@ Active domestic candidates: 770. Eleven excluded rows (two overseas, eight dupli
 |---|---:|---:|---:|
 | Building identity/name | 770 | 0 | 770 |
 | Architect | 649 | 121 | 770 |
-| Numerical completion year | 483 | 287 | 770 |
+| Numerical completion year | 490 | 280 | 770 |
 | Year investigated, unavailable (—) | 89 | — | 770 |
-| Year pending | 198 | — | 770 |
+| Year pending | 191 | — | 770 |
 | Building type | 696 | 74 | 770 |
-| Location more specific than Singapore (research field) | 592 | 178 | 770 |
+| Location more specific than Singapore (research field) | 599 | 171 | 770 |
 | Coordinates (both; legacy metric) | 69 | 701 | 770 |
 | Collection tags | 762 | 8 | 770 |
 | Perspectives | 0 | 770 | 770 |
 | Research references | 734 | 36 | 770 |
-| Public location label (provisional) | 353 | 417 | 770 |
+| Public location label (provisional) | 359 | 411 | 770 |
 | Disclosure default assigned (exact/approximate) | 490 | 280 | 770 |
-| Disclosure-aware field coverage (not publication approval) | 137 | 633 | 770 |
+| Disclosure-aware field coverage (not publication approval) | 139 | 631 | 770 |
 | App-listed | 60 | 710 | 770 |
 
-Disclosure defaults: 332 exact, 158 approximate, 280 review. Basic five-field count using research location and numerical year: 357. Approximate records require a safe public area label, not dwelling coordinates.
+Disclosure defaults: 332 exact, 158 approximate, 280 review. Basic five-field count using research location and numerical year: 361. Approximate records require a safe public area label, not dwelling coordinates.
 
 ### Operational queue
 
@@ -384,3 +384,8 @@ PCF official country index normally inaccessible; public alternative PCF site co
 ### Increment: Maki, Toyo Ito, Foster and ZHA bounded reconciliation
 
 Maki official four indexed Singapore works already recorded: Republic Polytechnic, Mediacorp, Skyline, Singapore Land Tower. Toyo Ito old official index search snippets accessible, direct list unavailable. NTU official campus trail and history confirm Gaia renamed Wee Cho Yaw Plaza in 2025; Gaia row was already excluded_duplicate, so no new exclusion; added corroborating sources to SGM-0090. Existing 2022 completion field retained pending separate confirmation vs 2023 launch. Foster Expo EWL station added, BCA identifies architect, duration ending Jan 2001, and Changi South Avenue 1; SMRT confirms attribution. Both PDF screenshot attempts failed; extracted official text used. Foster direct project index unavailable; no exhaustive portfolio claim. ZHA d'Leedon RSP official award and personnel records support project involvement; added sources only, exact role pending, no architectural credit or collection change. One new candidate, two existing references updated, 770 active. No coordinates or production changes. Next: prioritize existing award/heritage basic information gaps rather than repeat inaccessible portfolio searches; whole A coverage remains uncertified.
+
+
+### Increment: existing award records — HYLA, ONG&ONG, Wallflower, DP
+
+12 existing records reviewed and updated, no additions. HYLA explicit completion years 2022/2024/2022 for Inner Haven, Heaven & Earth and Outside In. ONG&ONG explicit completion 2023 Artyzen, 2015 BT, 2016 Faber; public project page gives Cuscaden Road, Bukit Timah, western Singapore respectively. Broad private residential locations only. Wallflower official site confirms broad Bukit Timah for three houses; award dates not used as completion years, remain pending. Temasek Polytechnic institutional history records February 1995 completion milestone and September move; 1997 opening not used, official campus address checked. DP Wanderlust official project explicitly identifies third-floor interior design, not necessarily overall hotel architectural credit; reference added, year/whole-building attribution held for award phase reconciliation. DP House of Tan Yeok Nee official current conservation project identified; do not conflate original construction, older restoration, 2026 award year or intervention completion; reference added and year held. No PDF evidence relied on, no coordinates or production changes. Current 770 active, 490 numeric, 361 basic fields. Next: remaining award records with direct project sources, then heritage gap batches. 
