@@ -100,23 +100,23 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-This dashboard separates collection coverage from record completeness and map publication. Counts exclude two overseas records. Input counts are not verified counts.
+Counts exclude two overseas records and one confirmed duplicate. Input counts are not verified counts.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
-| Domestic candidates | 474 | — | 474 |
-| Building identity/name | 474 | 0 | 474 |
-| Architect | 330 | 144 | 474 |
-| Completion year | 73 | 401 | 474 |
-| Building type | 293 | 181 | 474 |
-| Location more specific than Singapore | 285 | 189 | 474 |
-| Coordinates (both) | 60 | 414 | 474 |
-| Collection tags | 466 | 8 | 474 |
-| Perspectives | 0 | 474 | 474 |
-| Research references | 411 | 63 | 474 |
-| Five basic fields present | 65 | 409 | 474 |
-| Five basic fields plus coordinates | 45 | 429 | 474 |
-| App-listed | 60 | 414 | 474 |
+| Domestic candidates | 473 | — | 473 |
+| Building identity/name | 473 | 0 | 473 |
+| Architect | 329 | 144 | 473 |
+| Completion year | 87 | 386 | 473 |
+| Building type | 292 | 181 | 473 |
+| Location more specific than Singapore | 284 | 189 | 473 |
+| Coordinates (both) | 60 | 413 | 473 |
+| Collection tags | 465 | 8 | 473 |
+| Perspectives | 0 | 473 | 473 |
+| Research references | 411 | 62 | 473 |
+| Five basic fields present | 79 | 394 | 473 |
+| Five basic fields plus coordinates | 60 | 413 | 473 |
+| App-listed | 60 | 413 | 473 |
 
 ### Operational queue
 
@@ -133,3 +133,7 @@ Ten existing WOHA records checked against official project pages. Nine previousl
 ### Increment: completion-year batch
 
 Filled 14 previously blank years; 13 app-listed and one unlisted (SingPost Centre). Current domestic total 474; 73 years, 65 five-field records, 45 five-field-plus-coordinate records (all app-listed; 45/60). Sources recorded in Architecture.csv. DP annual news milestone years used provisionally; phased developments and opening/completion distinctions require final checks, especially PLQ and One Punggol. OneMap official Search API requires authenticated token: https://www.onemap.gov.sg/apidocs/search ; registration https://www.onemap.gov.sg/apidocs/register . No token available or geocoding performed. Do not expose credentials or assume storage/republication permission. No production changes. Next: finish remaining 15 app-listed rows, then unlisted records with specific addresses and authorized geocoding.
+
+### Increment: finish listed-record input fields and resolve Gaia alias
+
+Filled 15 missing years in listed records; all 60 listed records now have the five basic fields and coordinates. Paragon 2009 represents documented DP alteration phase; National Design Centre 2014 and Delta 2023 represent adaptive reuse. RGS 2019 follows documented move/completion; DP India lists 2020; Dairy Farm 2023, Martin No.38 2011 and other opening/TOP proxies remain provisional pending phase-specific verification. NTU confirms Gaia renamed Wee Cho Yaw Plaza in 2025; retained SGM-0090 and excluded duplicate Gaia row from counts, preserving audit history. Wee Cho Yaw Plaza completion date 2022 vs Gaia 2023 remains a separate verification issue. 476 physical rows, 473 active candidates. No production edits or new coordinates; next prioritize unlisted records with precise addresses and existing source references. Update all counts excluding any research_status beginning excluded_.
