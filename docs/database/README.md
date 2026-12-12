@@ -104,27 +104,27 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-Active domestic candidates: 770. Eleven excluded rows (two overseas, eight duplicates, one unbuilt). Field presence is not verified publication readiness.
+Active domestic candidates: 773. Eleven excluded rows (two overseas, eight duplicates, one unbuilt). Field presence is not verified publication readiness.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
-| Building identity/name | 770 | 0 | 770 |
-| Architect | 649 | 121 | 770 |
-| Numerical completion year | 490 | 280 | 770 |
-| Year investigated, unavailable (—) | 89 | — | 770 |
-| Year pending | 191 | — | 770 |
-| Building type | 696 | 74 | 770 |
-| Location more specific than Singapore (research field) | 599 | 171 | 770 |
-| Coordinates (both; legacy metric) | 78 | 692 | 770 |
-| Collection tags | 762 | 8 | 770 |
-| Perspectives | 0 | 770 | 770 |
-| Research references | 734 | 36 | 770 |
-| Public location label (provisional) | 359 | 411 | 770 |
-| Disclosure default assigned (exact/approximate) | 490 | 280 | 770 |
-| Disclosure-aware field coverage (not publication approval) | 140 | 630 | 770 |
-| App-listed | 60 | 710 | 770 |
+| Building identity/name | 773 | 0 | 773 |
+| Architect | 652 | 121 | 773 |
+| Numerical completion year | 490 | 283 | 773 |
+| Year investigated, unavailable (—) | 92 | — | 773 |
+| Year pending | 191 | — | 773 |
+| Building type | 699 | 74 | 773 |
+| Location more specific than Singapore (research field) | 602 | 171 | 773 |
+| Coordinates (both; legacy metric) | 78 | 695 | 773 |
+| Collection tags | 765 | 8 | 773 |
+| Perspectives | 0 | 773 | 773 |
+| Research references | 737 | 36 | 773 |
+| Public location label (provisional) | 361 | 412 | 773 |
+| Disclosure default assigned (exact/approximate) | 492 | 281 | 773 |
+| Disclosure-aware field coverage (not publication approval) | 142 | 631 | 773 |
+| App-listed | 60 | 713 | 773 |
 
-Disclosure defaults: 332 exact, 158 approximate, 280 review. Basic five-field count using research location and numerical year: 361. Approximate records require a safe public area label, not dwelling coordinates.
+Disclosure defaults: 332 exact, 160 approximate, 281 review. Basic five-field count using research location and numerical year: 361. Approximate records require a safe public area label, not dwelling coordinates.
 
 ### Operational queue
 
@@ -396,3 +396,8 @@ Maki official four indexed Singapore works already recorded: Republic Polytechni
 ### Increment: source-first inventory and first coordinate batch
 
 SourceInventory.csv contains 53 processing entries, including 47 historical collection summaries (not new verified source surveys) and six new explicit source jobs. SourceItems.csv captures 198 entries: DP Singapore + DP Architects filtered list 83 titles (78 normalized-name matches, 5 unmatched, 0 ambiguous); RSP unfiltered 100 visible cards (13 name matches, 87 unmatched, 0 ambiguous, Clarke Quay appears twice). Neither list is a confirmed full oeuvre, RSP includes overseas, plans and interiors; no auto-add from title. DP featured carousel not counted. RT+Q commercial 6/6 checked, two Singapore works already present, four overseas; no new records. WOHA Singapore filter dynamic list body unavailable; displayed 85 is not verified filtered denominator. NHB Monuments GeoJSON official preview nine named points matched to existing National Monuments records, 9 coordinate pairs filled, no publication-status or disclosure changes. GeoJSON full download failed in runtime DNS and web access; only preview used. Source: https://data.gov.sg/datasets/d_b29c230ec6b609e29ed42f71ca9a8767/view (NHB, dataset updated 16 Apr 2026; accessed 13 Dec 2026). Under Singapore Open Data Licence https://data.gov.sg/open-data-licence, include conspicuous attribution before application publication: Contains information from Monuments (GEOJSON), accessed 13 Dec 2026, National Heritage Board via data.gov.sg, made available under the Singapore Open Data Licence v1.0 (https://data.gov.sg/open-data-licence). No photographs/descriptions copied. Preserve existing addresses where NHB preview has discrepancies (Yueh Hai street spelling, Jamae house number, MacDonald house number). Coordinates are official representative points, not verified public entrances. Current 770 active, 78 coordinate pairs; no new candidates or app code changes. Next: resolve DP/RSP name mismatches and capture additional official indexes in same format; full NHB file when accessible.
+
+
+### Increment: DP unmatched titles resolved in one detail batch
+
+All five DP unmatched entries accounted for: SUTD verified existing alias via official DP project page; #freedomchains 2022 explicitly dismantled with materials redistributed and therefore excluded from current map; Tag.A, Bedok Rise and Trevose Crescent added as built domestic works described by practice. Official project pages do not state completion year; dash after bounded check. Bedok Rise source page contains private house number, so register and source inventory link only to the filtered list; no exact dwelling location copied. Trevose grouped as one work. 83/83 visible DP entries now have a disposition; 78 name-only matches still need detailed role/scope checks, not verified publication approvals. RSP unmatched titles triaged by explicit country/city marker (57 indicate overseas, 30 still unidentified/need detail); not independently verified exclusions. Source items retained. Current 773 active, 111 DP-tagged, 78 coordinates. No production changes.
