@@ -100,27 +100,27 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-Active domestic candidates: 528. Ten excluded rows (two overseas, seven duplicates, one unbuilt). Field presence is not verified publication readiness.
+Active domestic candidates: 557. Ten excluded rows (two overseas, seven duplicates, one unbuilt). Field presence is not verified publication readiness.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
-| Building identity/name | 528 | 0 | 528 |
-| Architect | 417 | 111 | 528 |
-| Numerical completion year | 226 | 302 | 528 |
-| Year investigated, unavailable (—) | 51 | — | 528 |
-| Year pending | 251 | — | 528 |
-| Building type | 440 | 88 | 528 |
-| Location more specific than Singapore (research field) | 371 | 157 | 528 |
-| Coordinates (both; legacy metric) | 69 | 459 | 528 |
-| Collection tags | 520 | 8 | 528 |
-| Perspectives | 0 | 528 | 528 |
-| Research references | 492 | 36 | 528 |
-| Public location label (provisional) | 238 | 290 | 528 |
-| Disclosure default assigned (exact/approximate) | 358 | 170 | 528 |
-| Disclosure-aware field coverage (not publication approval) | 75 | 453 | 528 |
-| App-listed | 60 | 468 | 528 |
+| Building identity/name | 557 | 0 | 557 |
+| Architect | 451 | 106 | 557 |
+| Numerical completion year | 260 | 297 | 557 |
+| Year investigated, unavailable (—) | 51 | — | 557 |
+| Year pending | 246 | — | 557 |
+| Building type | 473 | 84 | 557 |
+| Location more specific than Singapore (research field) | 400 | 157 | 557 |
+| Coordinates (both; legacy metric) | 69 | 488 | 557 |
+| Collection tags | 549 | 8 | 557 |
+| Perspectives | 0 | 557 | 557 |
+| Research references | 521 | 36 | 557 |
+| Public location label (provisional) | 269 | 288 | 557 |
+| Disclosure default assigned (exact/approximate) | 389 | 168 | 557 |
+| Disclosure-aware field coverage (not publication approval) | 103 | 454 | 557 |
+| App-listed | 60 | 497 | 557 |
 
-Disclosure defaults: 290 exact, 68 approximate, 170 review. Basic five-field count using research location and numerical year: 193. Approximate records require a safe public area label, not dwelling coordinates.
+Disclosure defaults: 294 exact, 95 approximate, 168 review. Basic five-field count using research location and numerical year: 227. Approximate records require a safe public area label, not dwelling coordinates.
 
 ### Operational queue
 
@@ -255,3 +255,7 @@ RSP projects index and indexed Singapore office archives (pages 1, 3, 4, 5) expo
 ### Increment: URA 2011–2014 and architects61 index matches
 
 All 20 award-list entries enumerated, individual files attempted in batches for 17 entries (two large temple files and previously resolved 48 North Canal not fetched from migrated archive); accessible text for Neil Road, J8 and Lorong 24A series; the Hotel Fort Canning PDF page 1 screenshot confirms DP credit. Other screenshots failed; source PDFs inaccessible or image-only in reader, no unsupported credits filled. Official indexed legacy Hong San See document identifies 2006–2009 restoration; year 2009, architect still pending. URA conservation pages clarify two Joo Chiat houses, annual report confirms 2011 hotel aliases and three residential entries; coarse residential labels applied. Wanderlust duplicate merged, Hotel Fort Canning AHA added. Lorong 24A grouped series 2012 kept separate from individually awarded 2011 house intervention. Architects61 direct index reader is empty, indexed search content exposes project years/status; matched existing records rather than automatically importing entire practice (eligibility not established here). Singtel 2022, Marina One 2018, NUS E7 2021, Robinson Tower 2019, Tan Chin Tuan Mansion 2007; Raffles City and UOB Plaza One co-credit added from index. No unverified JTC year assigned. Updated 21 rows including one exclusion; active 528, +4 known architects, +8 numerical years, +1 unknown, +9 uses, +10 public labels, AHA 157. No new coordinates or production changes. Next: move on to 2000–2010 URA archive in batches or more accessible practice sources; no repeated inaccessible links.
+
+### Increment: RichardHO Architects structured works index
+
+Official works index https://richardhoarchitects.com/works contains 46 project entries with name, project year, expertise and occasional award credits. Practice eligible via PDA Designer of the Year 2013 (https://pda.designsingapore.org/award-recipients/2013/richard-ho/). Accounted for all 46: 33 provisional domestic architectural records (29 added, four existing AHA matched), four overseas entries, five explicit proposals/competition-only entries, four held for realization or architectural-scope uncertainty (Carpmael, Shelford apartment, Raiffeisen bank, Majestic Theatre Hotel). Domestic candidates use official listed project years as proxies, not independently confirmed completion dates. Residential/interiors tags do not establish construction scope for every entry; retain checking status. Grouped or similar street names preserved as separate projects with non-numbered labels, year and A/B suffix where required. No new precise private residential addresses or coordinates; private-house source references use the general official works index. SPCA and NUSS Guild House confirmed realized despite competition tag using official detail pages; NUSS matches 1F Cluny Road. Other AHA matches: 2011 Cairnhill award, Chapel Road, Spottiswoode Park Road. Official index award labels supply AHA/SIA tags. Majestic Theatre not conflated with New Majestic Hotel. Also matched 32 Maxwell Road to Maxwell Chambers (Forum Architects, 2009) from https://forum-architects.com/maxwellchambers/. Updated five existing and added 29 candidates. RichardHO 33, AHA 158, SIA 153, Forum 7. LOOK architecture index direct reader failed; searchable listing available, use as next source without repeated access attempts. Forum home direct reader empty, category/detail pages indexed. Total 557, 260 numerical years, 51 unknown, 246 pending, 227 basic numeric-year records. No production edits or new coordinates.
