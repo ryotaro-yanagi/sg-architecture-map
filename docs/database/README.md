@@ -102,27 +102,27 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-Active domestic candidates: 769. Eleven excluded rows (two overseas, eight duplicates, one unbuilt). Field presence is not verified publication readiness.
+Active domestic candidates: 770. Eleven excluded rows (two overseas, eight duplicates, one unbuilt). Field presence is not verified publication readiness.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
-| Building identity/name | 769 | 0 | 769 |
-| Architect | 648 | 121 | 769 |
-| Numerical completion year | 482 | 287 | 769 |
-| Year investigated, unavailable (—) | 89 | — | 769 |
-| Year pending | 198 | — | 769 |
-| Building type | 695 | 74 | 769 |
-| Location more specific than Singapore (research field) | 591 | 178 | 769 |
-| Coordinates (both; legacy metric) | 69 | 700 | 769 |
-| Collection tags | 761 | 8 | 769 |
-| Perspectives | 0 | 769 | 769 |
-| Research references | 733 | 36 | 769 |
-| Public location label (provisional) | 352 | 417 | 769 |
-| Disclosure default assigned (exact/approximate) | 489 | 280 | 769 |
-| Disclosure-aware field coverage (not publication approval) | 137 | 632 | 769 |
-| App-listed | 60 | 709 | 769 |
+| Building identity/name | 770 | 0 | 770 |
+| Architect | 649 | 121 | 770 |
+| Numerical completion year | 483 | 287 | 770 |
+| Year investigated, unavailable (—) | 89 | — | 770 |
+| Year pending | 198 | — | 770 |
+| Building type | 696 | 74 | 770 |
+| Location more specific than Singapore (research field) | 592 | 178 | 770 |
+| Coordinates (both; legacy metric) | 69 | 701 | 770 |
+| Collection tags | 762 | 8 | 770 |
+| Perspectives | 0 | 770 | 770 |
+| Research references | 734 | 36 | 770 |
+| Public location label (provisional) | 353 | 417 | 770 |
+| Disclosure default assigned (exact/approximate) | 490 | 280 | 770 |
+| Disclosure-aware field coverage (not publication approval) | 137 | 633 | 770 |
+| App-listed | 60 | 710 | 770 |
 
-Disclosure defaults: 331 exact, 158 approximate, 280 review. Basic five-field count using research location and numerical year: 356. Approximate records require a safe public area label, not dwelling coordinates.
+Disclosure defaults: 332 exact, 158 approximate, 280 review. Basic five-field count using research location and numerical year: 357. Approximate records require a safe public area label, not dwelling coordinates.
 
 ### Operational queue
 
@@ -379,3 +379,8 @@ Ten new candidates, one duplicate excluded (not deleted), one existing consolida
 Four new candidates and four existing records updated. TANGE indexed works: Hwa Chong boarding school 2003 (school confirms Kenzo Tange, operations began 2002, official opening 2003; practice project-year proxy used), Maybank Kim Eng Building 2011 official project year, North Canal Road inferred at street level from current Maybank Securities office contact, exact same-building identity pending. International Building held: TANGE page gives 2007, 22 floors, 4,398 sqm site, whereas owner Hong Fok lists 1966 completion, 12 floors, 2,066 sqm site at 360 Orchard Road; do not assume same building or completed intervention (https://www.tangeweb.com/works/works_no-230/ ; https://www.hongfok.com.sg/corporate-profile.html ; https://www.hongfok.com.sg/our-portfolio.html). Former Comcentre 1986 TANGE entry not added because site under redevelopment, confirmed new project groundbreaking July 2025 (https://www.tangeweb.com/works/works_no-70/ ; https://www.singtel.com/about-us/media-centre/news-releases/singtel-and-lendlease-break-ground-on-new-comcentre). Existing six official TANGE indexed projects previously recorded include OUB, UOB, Indoor Stadium, One Raffles Place 2, Linear, orchardgateway; NTU separate. Selected portfolio not entire oeuvre.
 
 PCF official country index normally inaccessible; public alternative PCF site copy https://pcf-prod.typeco.de/projects/country/singapore/ returned nine entries: OCBC Centre, Gateway Towers, Raffles City (existing); OCBC Centre East and Tomlinson (added); Suntec City (existing DP/Tsao credit, PCF role ambiguous, source added, no PCF tag or credit until design scope confirmed); United Engineers/Robertson Quay Development Concept, Marina South Development Plan, Raffles International Centre Development Plan (standalone concepts/plans not counted). OCBC East 1996 derived from practice explicitly stating completed 20 years after 1976 original; current OCBC official office locator confirms separate building. Tomlinson 2003 and local architect from CVU/CTBUH professional building register; not inferred from media; practice's own country list confirms involvement. This is professional-institution evidence supplementing official architectural practice information; developer detail not independently established. Camden 1999 and DP co-credit from same professional building register, owner confirms Richard Meier; DP tag added. d'Leedon 2014 TOP proxy from developer, Nouvel 18 2014 explicit developer completion. Developer/owner records used narrowly as primary realization/date corroboration; no media deep dive. Jean Nouvel Aviation Academy held: practice lists under construction and CAAS contact page indicates upgrading, planned 2026 completion not proof (https://www.jeannouvel.com/en/projects/aviation-academy/ ; https://www.caas.gov.sg/about-us/contact-us/). Bounded searches for David Chipperfield, Renzo Piano, SANAA, Tadao Ando and Foster did not produce new verified works in this pass; not exhaustive. No new coordinates or production changes. 769 candidates, 356 basic fields; 46 provisional Pritzker tags including earlier SOM provisional boundary. Next: remaining A portfolio checks (Maki/Toyo Ito, Foster, ZHA), then consolidate remaining core data gaps.
+
+
+### Increment: Maki, Toyo Ito, Foster and ZHA bounded reconciliation
+
+Maki official four indexed Singapore works already recorded: Republic Polytechnic, Mediacorp, Skyline, Singapore Land Tower. Toyo Ito old official index search snippets accessible, direct list unavailable. NTU official campus trail and history confirm Gaia renamed Wee Cho Yaw Plaza in 2025; Gaia row was already excluded_duplicate, so no new exclusion; added corroborating sources to SGM-0090. Existing 2022 completion field retained pending separate confirmation vs 2023 launch. Foster Expo EWL station added, BCA identifies architect, duration ending Jan 2001, and Changi South Avenue 1; SMRT confirms attribution. Both PDF screenshot attempts failed; extracted official text used. Foster direct project index unavailable; no exhaustive portfolio claim. ZHA d'Leedon RSP official award and personnel records support project involvement; added sources only, exact role pending, no architectural credit or collection change. One new candidate, two existing references updated, 770 active. No coordinates or production changes. Next: prioritize existing award/heritage basic information gaps rather than repeat inaccessible portfolio searches; whole A coverage remains uncertified.
