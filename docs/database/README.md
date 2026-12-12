@@ -100,27 +100,27 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-Active domestic candidates: 476. Five excluded rows (two overseas, three duplicates). Field presence is not verified publication readiness.
+Active domestic candidates: 478. Five excluded rows (two overseas, three duplicates). Field presence is not verified publication readiness.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
-| Building identity/name | 476 | 0 | 476 |
-| Architect | 333 | 143 | 476 |
-| Numerical completion year | 140 | 336 | 476 |
-| Year investigated, unavailable (—) | 30 | — | 476 |
-| Year pending | 306 | — | 476 |
-| Building type | 359 | 117 | 476 |
-| Location more specific than Singapore (research field) | 316 | 160 | 476 |
-| Coordinates (both; legacy metric) | 69 | 407 | 476 |
-| Collection tags | 468 | 8 | 476 |
-| Perspectives | 0 | 476 | 476 |
-| Research references | 427 | 49 | 476 |
-| Public location label (provisional) | 175 | 301 | 476 |
-| Disclosure default assigned (exact/approximate) | 297 | 179 | 476 |
-| Disclosure-aware field coverage (not publication approval) | 63 | 413 | 476 |
-| App-listed | 60 | 416 | 476 |
+| Building identity/name | 478 | 0 | 478 |
+| Architect | 335 | 143 | 478 |
+| Numerical completion year | 152 | 326 | 478 |
+| Year investigated, unavailable (—) | 30 | — | 478 |
+| Year pending | 296 | — | 478 |
+| Building type | 361 | 117 | 478 |
+| Location more specific than Singapore (research field) | 317 | 161 | 478 |
+| Coordinates (both; legacy metric) | 69 | 409 | 478 |
+| Collection tags | 470 | 8 | 478 |
+| Perspectives | 0 | 478 | 478 |
+| Research references | 439 | 39 | 478 |
+| Public location label (provisional) | 175 | 303 | 478 |
+| Disclosure default assigned (exact/approximate) | 297 | 181 | 478 |
+| Disclosure-aware field coverage (not publication approval) | 63 | 415 | 478 |
+| App-listed | 60 | 418 | 478 |
 
-Disclosure defaults: 248 exact, 49 approximate, 179 review. Approximate records require a safe public area label, not dwelling coordinates. Basic five-field count using research location and numerical year: 118.
+Disclosure defaults: 248 exact, 49 approximate, 181 review. Approximate records require a safe public area label, not dwelling coordinates. Basic five-field count using research location and numerical year: 129.
 
 ### Operational queue
 
@@ -211,3 +211,7 @@ Processed 15 pending years using official practice sources only: seven numeric, 
 ### Increment: DP typology lists, RT+Q and LAUD
 
 Processed ten existing blank years (three numerical, seven investigated unavailable); added five distinct completed Singapore DP portfolio projects with explicit years from official typology pages. DP tag count 93. Sunray address refined from official project page; coverage counts unchanged because previous location already nonempty. RT+Q six and LAUD one reviewed; Kampung House and My First Skool remain pending, not claimed complete. Two DP typology pages returned access errors; do not mark all DP unknown. Active 476, numerical years 140, unknown 30, pending 306, basic numeric-year records 118. No new coordinates or production changes. Continue accessible official lists, then remaining award and heritage records. Sources: https://www.dpaconsultants.in/typologies/theme-parks/ ; https://www.dpaconsultants.in/typologies/industrial/ ; https://www.dpaconsultants.in/typologies/Residential/ ; https://dpaconsultants.in/typologies/mixeduse/ ; https://www.rtnq.com/projects-house.html ; https://www.laudarchitects.com/philips .
+
+### Increment: DP individual project pages
+
+Ten existing blank years filled with official DP regional project dates, ten addresses refined, two new candidates (Four Acres Singapore and Freemasons' Hall) added. DP tag count 95. Wisma Atria 2012 refers to alteration project; Mandarin Gallery 2009 likewise. SIA tags added for Wisma Atria and Four Acres from DP award credits. Existing campus disclosure review preserved; new candidates conservatively review. Freemasons' Hall address not established. RT+Q Kampung House and LAUD My First Skool remain pending: exact matching official project results not obtained, no unknown-year designation yet. 478 active, 152 numerical, 30 unknown, 296 pending, 129 basic numeric-year records. No new coordinates or production changes. Official DP award index also supplies older SIA and heritage leads; use as next batch for collection reconciliation, without treating award year as completion. Some direct URL opens fail although indexed official page text is retrievable. Retain references per row.
