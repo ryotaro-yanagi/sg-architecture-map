@@ -102,27 +102,27 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-Active domestic candidates: 756. Ten excluded rows (two overseas, seven duplicates, one unbuilt). Field presence is not verified publication readiness.
+Active domestic candidates: 765. Eleven excluded rows (two overseas, eight duplicates, one unbuilt). Field presence is not verified publication readiness.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
-| Building identity/name | 756 | 0 | 756 |
-| Architect | 635 | 121 | 756 |
-| Numerical completion year | 467 | 289 | 756 |
-| Year investigated, unavailable (—) | 88 | — | 756 |
-| Year pending | 201 | — | 756 |
-| Building type | 682 | 74 | 756 |
-| Location more specific than Singapore (research field) | 580 | 176 | 756 |
-| Coordinates (both; legacy metric) | 69 | 687 | 756 |
-| Collection tags | 748 | 8 | 756 |
-| Perspectives | 0 | 756 | 756 |
-| Research references | 720 | 36 | 756 |
-| Public location label (provisional) | 348 | 408 | 756 |
-| Disclosure default assigned (exact/approximate) | 484 | 272 | 756 |
-| Disclosure-aware field coverage (not publication approval) | 137 | 619 | 756 |
-| App-listed | 60 | 696 | 756 |
+| Building identity/name | 765 | 0 | 765 |
+| Architect | 644 | 121 | 765 |
+| Numerical completion year | 475 | 290 | 765 |
+| Year investigated, unavailable (—) | 89 | — | 765 |
+| Year pending | 201 | — | 765 |
+| Building type | 691 | 74 | 765 |
+| Location more specific than Singapore (research field) | 587 | 178 | 765 |
+| Coordinates (both; legacy metric) | 69 | 696 | 765 |
+| Collection tags | 757 | 8 | 765 |
+| Perspectives | 0 | 765 | 765 |
+| Research references | 729 | 36 | 765 |
+| Public location label (provisional) | 352 | 413 | 765 |
+| Disclosure default assigned (exact/approximate) | 489 | 276 | 765 |
+| Disclosure-aware field coverage (not publication approval) | 137 | 628 | 765 |
+| App-listed | 60 | 705 | 765 |
 
-Disclosure defaults: 327 exact, 157 approximate, 272 review. Basic five-field count using research location and numerical year: 343. Approximate records require a safe public area label, not dwelling coordinates.
+Disclosure defaults: 331 exact, 158 approximate, 276 review. Basic five-field count using research location and numerical year: 349. Approximate records require a safe public area label, not dwelling coordinates.
 
 ### Operational queue
 
@@ -367,3 +367,8 @@ ipli official work index 30/30 enumerated (https://eelin-lee-fj2j.squarespace.co
 ARC: main index dynamic; linked detail sidebar yielded 11 residential + 9 community entries. Added seven provisional records: Foresque, L'VIV, One Balmoral, The Siena, LIV@MB, An-Nur upgrading and Tampines West CC upgrading. Four older condominiums rely on official practice descriptions (Siena additionally SG Mark); no year inferred. LIV@MB TOP March 2025 from developer annual report page 5, screenshot verified, used as completion proxy. Tembusu existing 2016 explicit PDA profile. URA 2026 profile corroborates An-Nur and Tampines West. Remaining residential sidebar: Pinnacle/Tembusu existing, Setia Sky overseas, 8@BT/Hillhaven completion unconfirmed, Camden Park scope/status hold; community: National Art Gallery/Punggol Waterway proposals not added, St Joseph's Home held due built design attribution to another firm, Catholic Hub/Nee Soon East/Pasir Ris Church/Wesley scope/status pending. Other categories not enumerated; no full portfolio claim. ARC 9 tags.
 
 CSYA site inaccessible; PDA 2011 profile nine entries enumerated (four domestic added, one domestic held Nassim Hill due exact identity/type, four overseas). Years are official project caption years (provisional proxies, not certified completion). 45 Emerald Hill existing AHA project attribution supplied by 2012 PDA juror profile; treated as private house provisionally, actual use/scope and date remain unresolved, public label generalized. Official 2013 profile confirms Chan Sau Yan Associates incorporated as CSYA in 2011, same practice; historical credit retained. CSYA 5 tags. No new precise coordinates or production changes. 28 new, 8 existing updated; 756 active, 343 basic five fields. Next: finish bounded ARC community/mixed-use/house list where actual realization can be established, then remaining A practice and award gaps. No repeated attempts at inaccessible CSYA website.
+
+
+### Increment: ARC community and Pritzker practice scan, orchardgateway reconciliation
+
+Ten new candidates, one duplicate excluded (not deleted), one existing consolidated. ARC: Nee Soon East CC practice design and PA annual report FY15/16 p.10 (PDF page 12 screenshot verified) support upgrade reopening 1 Aug 2015; NSTC confirms location. Wesley practice documents sanctuary refurbishment and church official timeline documents multiple interventions; exact phase/year not proven, dash; later alteration/current scope review. Pasir Ris Church remains held because realisation not established; house index image-only, no full coverage assertion. OMA: AIR completed 2024 per official project; Scotts Tower 2006 design development not included; temporary NDC exhibition and Samsung store current existence/scope held; Interlace already recorded. RSHP: official dated 2005–2010 private residence, three related houses treated as one compound, Singapore-only location, no private address. Buona Vista masterplan excluded. Herzog & de Meuron Project Monroe 2010 competition not included; Shigeru Ban Singapore archive temporary biennale projects not included without current existence. Pritzker list 1979–2026 reviewed for names, not full portfolio coverage. A remains practice-based (no B award-time rule applied to A); Gordon Bunshaft was SOM partner/lead designer, retired 1979, prize 1988; six SOM domestic projects entered provisionally under A, no individual Bunshaft attribution. Explicit decision to review A practice boundary for large firms before publication; if narrower policy adopted these remain candidates only. SOM official pages explicit completion years; Guoco Tower 2018 is whole complex, T3 2007 construction year rather than opening, rail terminal 2001 as firm reports. Guoco and One George local architectural collaborators recorded; other co-credit detail pending. Skywaters under construction with expected 2028 excluded. No other prize eligibility inferred from unrelated architects. Sources https://www.pritzkerprize.com/laureates ; https://www.pritzkerprize.com/biography-gordon-bunshaft ; https://www.som.com/news/spotlight-on-gordon-bunshaft/ ; https://www.herzogdemeuron.com/projects/371-project-monroe/ ; https://shigerubanarchitects.com/sb_location/singapore/ . Orchardgateway duplicate confirmed by AWP official history explicitly crediting joint TANGE project, merged credits and tags into earlier row; duplicate retained excluded, no IDs lost. 765 active, 349 basic fields; 11 excluded. Next: continue A practice-country audit, with explicit distinction of completed vs planned and office identity, then core award gaps. No coordinates or production changes.
