@@ -106,19 +106,19 @@ Active domestic candidates: 471. Five excluded rows (two overseas, three duplica
 |---|---:|---:|---:|
 | Building identity/name | 471 | 0 | 471 |
 | Architect | 328 | 143 | 471 |
-| Completion year | 111 | 360 | 471 |
+| Completion year | 119 | 352 | 471 |
 | Building type | 354 | 117 | 471 |
-| Location more specific than Singapore (research field) | 293 | 178 | 471 |
+| Location more specific than Singapore (research field) | 301 | 170 | 471 |
 | Coordinates (both; legacy metric) | 69 | 402 | 471 |
 | Collection tags | 463 | 8 | 471 |
 | Perspectives | 0 | 471 | 471 |
 | Research references | 420 | 51 | 471 |
-| Public location label (provisional) | 154 | 317 | 471 |
+| Public location label (provisional) | 162 | 309 | 471 |
 | Disclosure default assigned (exact/approximate) | 292 | 179 | 471 |
 | Disclosure-aware field coverage (not publication approval) | 63 | 408 | 471 |
 | App-listed | 60 | 411 | 471 |
 
-Disclosure defaults: 243 exact, 49 approximate, 179 review. Approximate records require a safe public area label, not dwelling coordinates. Disclosure-aware coverage counts name, architect, year, type, public label and coordinates only for exact records. Basic five-field count using research location: 99. No new coordinates.
+Disclosure defaults: 243 exact, 49 approximate, 179 review. Approximate records require a safe public area label, not dwelling coordinates. Disclosure-aware coverage counts name, architect, year, type, public label and coordinates only for exact records. Basic five-field count using research location: 107. No new coordinates.
 
 ### Operational queue
 
@@ -177,3 +177,7 @@ Filled ten missing years across Pei Cobb Freed, WOHA, OMA, RSP and Foster-design
 ### Increment: RSP, WOHA and Foster source reconciliation
 
 Five new completion-year fields, five location updates, three architect credit updates. PDD December 2024 follows WOHA district project page, not broader masterplan phase 2025. SIT Campus Heart 2024 follows WOHA year-end 2025 statement, with student occupancy 2025; record date provisionally. Capella credits Foster and DP; Supreme Court credits Foster and CPG; Wilmar credits Eric Parry and RSP, completion year still open. BCA SLEB explicitly identifies Academic Building South, Gaia and Wee Cho Yaw Plaza as aliases; merged collection tags and references into SGM-0090, excluded third record. RSP news gives February 2023 completion while project page gives Q4 2022; retained 2022 pending milestone clarification. No production changes. Next prioritize source batches for remaining years, especially MKPL and heritage records; avoid private-house precise addresses.
+
+### Increment: MKPL primary-source batch
+
+Eight completion years and eight street-level locations added from MKPL project pages and practice awards/press index. SIA tags reconciled for SMU Prinsep, HortPark, Glentrees, Botannia and SkyPark (existing tags retained); active SIA tag count 125. Active total 471, years 119, specific locations 301, public labels 162, basic five fields 107, disclosure-aware coverage 63. Seven Crescent official pages disagree (2013 versus 2014); NUS Ventus official pages disagree (2012 versus 2014); both years left blank pending corroboration. SCDA portfolio Year is not reliably completion year (National Design Centre 2011 vs completion 2014), so do not bulk import those years. MKPL old index links sometimes return errors; search direct project slugs instead. Formwerkz portfolio reviewed for source structure but no new verified years in this batch. No coordinates, new candidates or production changes.
