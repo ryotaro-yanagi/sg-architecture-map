@@ -49,3 +49,7 @@ Use Collections.csv to track completed, partial and unstarted surveys. Do not cl
 ## Research increment — 2026-12-12
 
 Current register: 144 provisional rows (60 application records, 69 legacy-only records, 15 newly researched candidates). GoodLife! Makan was already present and received PDA/DP membership. New candidates are checking/unlisted; blank app and legacy IDs are deliberate until identity reconciliation. Years and exact locations remain blank or approximate where not verified. Pei practice, OMA, ZHA, Jean Nouvel and PDA award sources were surveyed in part only. CapitaSpring credit includes BIG, CRA and RSP. No award or practice is marked complete. Next: complete PDA by edition and survey Pritzker practices systematically; reconcile aliases before ID assignment. No app changes.
+
+## PDA survey — 2026-12-12
+
+Reviewed the 15 official edition index pages: 2006–2016, 2018, 2020, 2023, 2025. Register now 172 provisional records, 60 listed in app, 112 unlisted; 58 carry provisional PDA membership. Added 28 spatial candidates, tagged existing Sunray, corrected award references and removed unsupported SIA tag from LASALLE pending SIA verification. Not yet complete: check boundary cases (interiors, temporary works, demolished or renamed buildings, complexes), verify practice credits and basic facts. The Fullerton Hotel & One Fullerton is a combined candidate distinct from Fullerton Bay Hotel, pending identity review. No app changes. Next: resolve PDA boundary cases and begin SIA edition survey. Source: https://pda.designsingapore.org/award-recipients/.
