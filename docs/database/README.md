@@ -106,14 +106,14 @@ Active domestic candidates: 472. Four excluded rows (two overseas, two duplicate
 |---|---:|---:|---:|
 | Building identity/name | 472 | 0 | 472 |
 | Architect | 329 | 143 | 472 |
-| Completion year | 96 | 376 | 472 |
+| Completion year | 106 | 366 | 472 |
 | Building type | 355 | 117 | 472 |
-| Location more specific than Singapore (research field) | 285 | 187 | 472 |
+| Location more specific than Singapore (research field) | 288 | 184 | 472 |
 | Coordinates (both; legacy metric) | 69 | 403 | 472 |
 | Collection tags | 464 | 8 | 472 |
 | Perspectives | 0 | 472 | 472 |
 | Research references | 421 | 51 | 472 |
-| Public location label (provisional) | 148 | 324 | 472 |
+| Public location label (provisional) | 150 | 322 | 472 |
 | Disclosure default assigned (exact/approximate) | 292 | 180 | 472 |
 | Disclosure-aware field coverage (not publication approval) | 63 | 409 | 472 |
 | App-listed | 60 | 412 | 472 |
@@ -169,3 +169,7 @@ Provisionally classified or corrected 70 uses, including obvious named instituti
 ### Increment: DP completion years and export logic check
 
 Filled nine previously blank completion years, including YOTEL 2018 and Hotel Fort Canning 2011 as stated by DP's regional site (opening dates may differ). Fullerton Bay Hotel remains 2010 provisionally; DP regional hospitality page gives 2009, so phase/date conflict requires review. Current 472 active candidates, 96 years, 421 references, 89 legacy five-field records, 63 disclosure-aware field-coverage records. Actual CSV fetched and checked using the same parser and filter logic as export-preview.mjs in a JS execution environment: 476 physical rows, 32 preview records, unique IDs, no private-house or excluded records, no raw address/reference fields in output. 28 listed records intentionally withheld by the narrow preview allowlist (11 mixed-use, 10 collective housing, six education, one healthcare). This is a logic-equivalence check, not a direct Node invocation of the stored module. Node execution and deployment integration still pending; do not replace production data with preview. No new coordinates, private-house area labels or production changes. Next: continue primary-source year batches, review dates with conflicting phase definitions, and broaden preview only after disclosure review.
+
+### Increment: targeted practice batch
+
+Filled ten missing years across Pei Cobb Freed, WOHA, OMA, RSP and Foster-designed Apple stores; Apple dates are documented opening-year proxies. RSP Pinnacle project page gives 2009 (anniversary article says 2010); retain project-page date provisionally. RSP Wee Cho Yaw Plaza explicitly confirms Q4 2022, retained existing year. Five addresses refined, three previously Singapore-only. Current active 472, years 106, specific research locations 288, provisional public labels 150, five basic fields 94, disclosure-aware field coverage 63, coordinates 69, references 421. Prioritize source-level batches: 366 missing years, of which 143 also lack architect. No new coordinates or production changes. PCF Singapore index also identifies The Tomlinson, OCBC East and Suntec convention centre; reconcile scope and aliases before adding. RSP Singapore archive has paginated project records with completion fields; WOHA project index has structured completion/location fields. Use these as next batch entry points.
