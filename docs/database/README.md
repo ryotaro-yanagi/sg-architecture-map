@@ -100,25 +100,25 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-Active domestic candidates: 472. Four excluded rows (two overseas, two duplicate). Field presence and provisional disclosure classification are not verified publication readiness.
+Active domestic candidates: 471. Five excluded rows (two overseas, three duplicates). Field presence is not verified publication readiness.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
-| Building identity/name | 472 | 0 | 472 |
-| Architect | 329 | 143 | 472 |
-| Completion year | 106 | 366 | 472 |
-| Building type | 355 | 117 | 472 |
-| Location more specific than Singapore (research field) | 288 | 184 | 472 |
-| Coordinates (both; legacy metric) | 69 | 403 | 472 |
-| Collection tags | 464 | 8 | 472 |
-| Perspectives | 0 | 472 | 472 |
-| Research references | 421 | 51 | 472 |
-| Public location label (provisional) | 150 | 322 | 472 |
-| Disclosure default assigned (exact/approximate) | 292 | 180 | 472 |
-| Disclosure-aware field coverage (not publication approval) | 63 | 409 | 472 |
-| App-listed | 60 | 412 | 472 |
+| Building identity/name | 471 | 0 | 471 |
+| Architect | 328 | 143 | 471 |
+| Completion year | 111 | 360 | 471 |
+| Building type | 354 | 117 | 471 |
+| Location more specific than Singapore (research field) | 293 | 178 | 471 |
+| Coordinates (both; legacy metric) | 69 | 402 | 471 |
+| Collection tags | 463 | 8 | 471 |
+| Perspectives | 0 | 471 | 471 |
+| Research references | 420 | 51 | 471 |
+| Public location label (provisional) | 154 | 317 | 471 |
+| Disclosure default assigned (exact/approximate) | 292 | 179 | 471 |
+| Disclosure-aware field coverage (not publication approval) | 63 | 408 | 471 |
+| App-listed | 60 | 411 | 471 |
 
-Disclosure defaults: 243 exact, 49 approximate, 180 review. Approximate records require a safe public area label, not dwelling coordinates. For the disclosure-aware field coverage metric, count a record with name, architect, year, type and public label, plus coordinates only for exact records. This does not certify safe publication or map geometry; withheld records will need a separate non-map readiness rule. Legacy basic-field-plus-coordinate count: 69.
+Disclosure defaults: 243 exact, 49 approximate, 179 review. Approximate records require a safe public area label, not dwelling coordinates. Disclosure-aware coverage counts name, architect, year, type, public label and coordinates only for exact records. Basic five-field count using research location: 99. No new coordinates.
 
 ### Operational queue
 
@@ -173,3 +173,7 @@ Filled nine previously blank completion years, including YOTEL 2018 and Hotel Fo
 ### Increment: targeted practice batch
 
 Filled ten missing years across Pei Cobb Freed, WOHA, OMA, RSP and Foster-designed Apple stores; Apple dates are documented opening-year proxies. RSP Pinnacle project page gives 2009 (anniversary article says 2010); retain project-page date provisionally. RSP Wee Cho Yaw Plaza explicitly confirms Q4 2022, retained existing year. Five addresses refined, three previously Singapore-only. Current active 472, years 106, specific research locations 288, provisional public labels 150, five basic fields 94, disclosure-aware field coverage 63, coordinates 69, references 421. Prioritize source-level batches: 366 missing years, of which 143 also lack architect. No new coordinates or production changes. PCF Singapore index also identifies The Tomlinson, OCBC East and Suntec convention centre; reconcile scope and aliases before adding. RSP Singapore archive has paginated project records with completion fields; WOHA project index has structured completion/location fields. Use these as next batch entry points.
+
+### Increment: RSP, WOHA and Foster source reconciliation
+
+Five new completion-year fields, five location updates, three architect credit updates. PDD December 2024 follows WOHA district project page, not broader masterplan phase 2025. SIT Campus Heart 2024 follows WOHA year-end 2025 statement, with student occupancy 2025; record date provisionally. Capella credits Foster and DP; Supreme Court credits Foster and CPG; Wilmar credits Eric Parry and RSP, completion year still open. BCA SLEB explicitly identifies Academic Building South, Gaia and Wee Cho Yaw Plaza as aliases; merged collection tags and references into SGM-0090, excluded third record. RSP news gives February 2023 completion while project page gives Q4 2022; retained 2022 pending milestone clarification. No production changes. Next prioritize source batches for remaining years, especially MKPL and heritage records; avoid private-house precise addresses.
