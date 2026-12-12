@@ -102,27 +102,27 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-Active domestic candidates: 728. Ten excluded rows (two overseas, seven duplicates, one unbuilt). Field presence is not verified publication readiness.
+Active domestic candidates: 756. Ten excluded rows (two overseas, seven duplicates, one unbuilt). Field presence is not verified publication readiness.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
-| Building identity/name | 728 | 0 | 728 |
-| Architect | 606 | 122 | 728 |
-| Numerical completion year | 461 | 267 | 728 |
-| Year investigated, unavailable (—) | 59 | — | 728 |
-| Year pending | 208 | — | 728 |
-| Building type | 653 | 75 | 728 |
-| Location more specific than Singapore (research field) | 557 | 171 | 728 |
-| Coordinates (both; legacy metric) | 69 | 659 | 728 |
-| Collection tags | 720 | 8 | 728 |
-| Perspectives | 0 | 728 | 728 |
-| Research references | 692 | 36 | 728 |
-| Public location label (provisional) | 329 | 399 | 728 |
-| Disclosure default assigned (exact/approximate) | 465 | 263 | 728 |
-| Disclosure-aware field coverage (not publication approval) | 116 | 612 | 728 |
-| App-listed | 60 | 668 | 728 |
+| Building identity/name | 756 | 0 | 756 |
+| Architect | 635 | 121 | 756 |
+| Numerical completion year | 467 | 289 | 756 |
+| Year investigated, unavailable (—) | 88 | — | 756 |
+| Year pending | 201 | — | 756 |
+| Building type | 682 | 74 | 756 |
+| Location more specific than Singapore (research field) | 580 | 176 | 756 |
+| Coordinates (both; legacy metric) | 69 | 687 | 756 |
+| Collection tags | 748 | 8 | 756 |
+| Perspectives | 0 | 756 | 756 |
+| Research references | 720 | 36 | 756 |
+| Public location label (provisional) | 348 | 408 | 756 |
+| Disclosure default assigned (exact/approximate) | 484 | 272 | 756 |
+| Disclosure-aware field coverage (not publication approval) | 137 | 619 | 756 |
+| App-listed | 60 | 696 | 756 |
 
-Disclosure defaults: 326 exact, 139 approximate, 263 review. Basic five-field count using research location and numerical year: 340. Approximate records require a safe public area label, not dwelling coordinates.
+Disclosure defaults: 327 exact, 157 approximate, 272 review. Basic five-field count using research location and numerical year: 343. Approximate records require a safe public area label, not dwelling coordinates.
 
 ### Operational queue
 
@@ -358,3 +358,12 @@ Reviewed PDA's 15 published editions (2006, 2007, 2008, 2009, 2010, 2011, 2012, 
 | Akitek Tenggara | Tay Kheng Soon | SIA 2010 | https://sia.org.sg/awards/sia-gold-medalists/fifth-gold-medal-recipient-tay-kheng-soon-2010/ |
 
 SIA exceptions: Alan Choe 2004 profile documents HDB/URA and civic roles, but award-time design practice not established; no broad public agency/firm imports. Lim Chong Keat retired 1995 before 2015 award; William Lim retired 2002 before 2017 award; neither former employer qualifies automatically. See https://sia.org.sg/awards/sia-gold-medalists/seventh-gold-medal-recipient-lim-chong-keat-2015/ ; https://www.esplanade.com/offstage/series/tributesg/arts-management-and-patronage/william-lim ; https://sia.org.sg/awards/sia-gold-medalists/third-gold-medal-recipient-alan-choe-fook-cheong-2004/. Kerry Hill posthumous SIA 2023 is not needed because PDA 2010 provides award-time practice. Tangguanbee SIA 2006 biography confirms founded 1984; PDA 2011 chronology describes retirement; SIA basis retained. Malayan Architects Co-partnership's existing Conference Hall is independently a National Monument; preserve row. MORROW remains blocked as prior decision. William Lim Associates is historical W practice identity, not independently eligible via William Lim's award. Added three missing practice collection entries CSYA, ipli and ARC Studio; tagged 6 existing ipli and 2 existing ARC award rows by existing official design credit, no new records. CSYA zero matched. No building facts, coordinates, publication status or production edits. 728 active / 340 basic fields unchanged. Next: survey official project lists of ARC Studio, ipli and CSYA, then resume outstanding A/B and award record work. No arbitrary representative-work filters or Other/C imports.
+
+
+### Increment: ARC Studio, ipli and CSYA — official-source batch
+
+ipli official work index 30/30 enumerated (https://eelin-lee-fj2j.squarespace.com/): 6 existing, 20 domestic new entries grouped into 17 provisional records (4 King Albert Park houses combined as one development; see studio News May 2015), 2 overseas (Ubud and Jalan Ampang KL), 2 scope holds (Spring Court restaurant and Seaview penthouse). Individual project galleries checked for all 20 new entries; dates generally not provided. Years marked dash after bounded official work/award-source review, not award dates; potential subsequent official completion evidence remains possible. Existing six year gaps marked unavailable after work/award index review; 19 Sunset SIA tag added; seven new SIA tags from studio awards (including honourable mention in existing SIA scope), no award years adopted as completion. Private-house names generalized to street/area and practice, no precise address, no address-bearing individual source links in new records. Current extant state and exact aliases not certified; Jalan Senang/Victoria Park/Watten/Dalvey near-name records with different architects require site reconciliation if evidence arises. Tisch School of Arts in PDA profile held for intervention identity/current existence. ipli 23 tags.
+
+ARC: main index dynamic; linked detail sidebar yielded 11 residential + 9 community entries. Added seven provisional records: Foresque, L'VIV, One Balmoral, The Siena, LIV@MB, An-Nur upgrading and Tampines West CC upgrading. Four older condominiums rely on official practice descriptions (Siena additionally SG Mark); no year inferred. LIV@MB TOP March 2025 from developer annual report page 5, screenshot verified, used as completion proxy. Tembusu existing 2016 explicit PDA profile. URA 2026 profile corroborates An-Nur and Tampines West. Remaining residential sidebar: Pinnacle/Tembusu existing, Setia Sky overseas, 8@BT/Hillhaven completion unconfirmed, Camden Park scope/status hold; community: National Art Gallery/Punggol Waterway proposals not added, St Joseph's Home held due built design attribution to another firm, Catholic Hub/Nee Soon East/Pasir Ris Church/Wesley scope/status pending. Other categories not enumerated; no full portfolio claim. ARC 9 tags.
+
+CSYA site inaccessible; PDA 2011 profile nine entries enumerated (four domestic added, one domestic held Nassim Hill due exact identity/type, four overseas). Years are official project caption years (provisional proxies, not certified completion). 45 Emerald Hill existing AHA project attribution supplied by 2012 PDA juror profile; treated as private house provisionally, actual use/scope and date remain unresolved, public label generalized. Official 2013 profile confirms Chan Sau Yan Associates incorporated as CSYA in 2011, same practice; historical credit retained. CSYA 5 tags. No new precise coordinates or production changes. 28 new, 8 existing updated; 756 active, 343 basic five fields. Next: finish bounded ARC community/mixed-use/house list where actual realization can be established, then remaining A practice and award gaps. No repeated attempts at inaccessible CSYA website.
