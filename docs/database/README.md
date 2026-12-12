@@ -100,23 +100,25 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-Counts exclude two overseas records and one confirmed duplicate. Input counts are not verified counts.
+Active domestic candidates: 472. Four excluded rows (two overseas, two duplicate). Field presence and provisional disclosure classification are not verified publication readiness.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
-| Domestic candidates | 473 | — | 473 |
-| Building identity/name | 473 | 0 | 473 |
-| Architect | 329 | 144 | 473 |
-| Completion year | 87 | 386 | 473 |
-| Building type | 292 | 181 | 473 |
-| Location more specific than Singapore | 284 | 189 | 473 |
-| Coordinates (both) | 69 | 404 | 473 |
-| Collection tags | 465 | 8 | 473 |
-| Perspectives | 0 | 473 | 473 |
-| Research references | 411 | 62 | 473 |
-| Five basic fields present | 79 | 394 | 473 |
-| Five basic fields plus coordinates | 69 | 404 | 473 |
-| App-listed | 60 | 413 | 473 |
+| Building identity/name | 472 | 0 | 472 |
+| Architect | 329 | 143 | 472 |
+| Completion year | 87 | 385 | 472 |
+| Building type | 355 | 117 | 472 |
+| Location more specific than Singapore (research field) | 285 | 187 | 472 |
+| Coordinates (both; legacy metric) | 69 | 403 | 472 |
+| Collection tags | 464 | 8 | 472 |
+| Perspectives | 0 | 472 | 472 |
+| Research references | 412 | 60 | 472 |
+| Public location label (provisional) | 148 | 324 | 472 |
+| Disclosure default assigned (exact/approximate) | 292 | 180 | 472 |
+| Disclosure-aware field coverage (not publication approval) | 63 | 409 | 472 |
+| App-listed | 60 | 412 | 472 |
+
+Disclosure defaults: 243 exact, 49 approximate, 180 review. Approximate records require a safe public area label, not dwelling coordinates. For the disclosure-aware field coverage metric, count a record with name, architect, year, type and public label, plus coordinates only for exact records. This does not certify safe publication or map geometry; withheld records will need a separate non-map readiness rule. Legacy basic-field-plus-coordinate count: 69.
 
 ### Operational queue
 
@@ -159,3 +161,7 @@ Use building type internally to determine the expected public-facing character a
 ### Increment: internal building-type and location-disclosure classification
 
 Architecture.csv now has location_disclosure and public_location columns. Among 473 active domestic candidates, 104 previously residential records are provisionally split into 49 private_house, 50 collective_housing and five unresolved residential. Disclosure defaults: 199 exact, 49 approximate, 225 review (including 181 blank building types). Eight private-house records have provisional street labels; 41 still require safe area labels or withholding. No precise private-house coordinates were acquired or present in those 49 records. Public_location is a staging field, not an approved publication export: 116 records have provisional labels, including eight street labels. Existing raw names, addresses and references remain in the research register; do not expose this CSV directly in the application. Review house-number-bearing titles, source links, street granularity and any other identifying fields before generating public data. If repository visibility is public, the research register itself must not be treated as private storage. Do not add precise private-house addresses to it. No production changes, no access claims. Next: review the 225 unresolved disclosure defaults, safely derive area labels, and implement disclosure-aware completeness reporting and sanitized export with tests. Existing basic-field/coordinate counts are legacy metrics until the revised readiness calculation is implemented.
+
+### Increment: building use and disclosure-aware dashboard
+
+Provisionally classified or corrected 70 uses, including obvious named institutions, commercial developments and heritage landmarks. Unspecified uses fell from 181 to 117. Confirmed Golden Bell Mansion is the same site as 10 Pender Road (URA/SLA records); excluded duplicate, retained audit row. Refined four records using DP project pages and VIIO management/property information. Existing source references preserved. Address-only heritage records remain in review rather than inferred to be public. No further private-house area labels or coordinates acquired; eight of 49 have provisional street labels. No production changes. The dashboard now uses a disclosure-aware field-presence metric rather than treating exact coordinates as necessary for all homes. Next: resolve remaining 117 missing uses, verify facility-level disclosure, obtain safe area labels for private houses and test a sanitized public export; do not publish the research CSV directly.
