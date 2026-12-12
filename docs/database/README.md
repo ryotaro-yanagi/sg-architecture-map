@@ -102,27 +102,27 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-Active domestic candidates: 765. Eleven excluded rows (two overseas, eight duplicates, one unbuilt). Field presence is not verified publication readiness.
+Active domestic candidates: 769. Eleven excluded rows (two overseas, eight duplicates, one unbuilt). Field presence is not verified publication readiness.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
-| Building identity/name | 765 | 0 | 765 |
-| Architect | 644 | 121 | 765 |
-| Numerical completion year | 475 | 290 | 765 |
-| Year investigated, unavailable (—) | 89 | — | 765 |
-| Year pending | 201 | — | 765 |
-| Building type | 691 | 74 | 765 |
-| Location more specific than Singapore (research field) | 587 | 178 | 765 |
-| Coordinates (both; legacy metric) | 69 | 696 | 765 |
-| Collection tags | 757 | 8 | 765 |
-| Perspectives | 0 | 765 | 765 |
-| Research references | 729 | 36 | 765 |
-| Public location label (provisional) | 352 | 413 | 765 |
-| Disclosure default assigned (exact/approximate) | 489 | 276 | 765 |
-| Disclosure-aware field coverage (not publication approval) | 137 | 628 | 765 |
-| App-listed | 60 | 705 | 765 |
+| Building identity/name | 769 | 0 | 769 |
+| Architect | 648 | 121 | 769 |
+| Numerical completion year | 482 | 287 | 769 |
+| Year investigated, unavailable (—) | 89 | — | 769 |
+| Year pending | 198 | — | 769 |
+| Building type | 695 | 74 | 769 |
+| Location more specific than Singapore (research field) | 591 | 178 | 769 |
+| Coordinates (both; legacy metric) | 69 | 700 | 769 |
+| Collection tags | 761 | 8 | 769 |
+| Perspectives | 0 | 769 | 769 |
+| Research references | 733 | 36 | 769 |
+| Public location label (provisional) | 352 | 417 | 769 |
+| Disclosure default assigned (exact/approximate) | 489 | 280 | 769 |
+| Disclosure-aware field coverage (not publication approval) | 137 | 632 | 769 |
+| App-listed | 60 | 709 | 769 |
 
-Disclosure defaults: 331 exact, 158 approximate, 276 review. Basic five-field count using research location and numerical year: 349. Approximate records require a safe public area label, not dwelling coordinates.
+Disclosure defaults: 331 exact, 158 approximate, 280 review. Basic five-field count using research location and numerical year: 356. Approximate records require a safe public area label, not dwelling coordinates.
 
 ### Operational queue
 
@@ -372,3 +372,10 @@ CSYA site inaccessible; PDA 2011 profile nine entries enumerated (four domestic 
 ### Increment: ARC community and Pritzker practice scan, orchardgateway reconciliation
 
 Ten new candidates, one duplicate excluded (not deleted), one existing consolidated. ARC: Nee Soon East CC practice design and PA annual report FY15/16 p.10 (PDF page 12 screenshot verified) support upgrade reopening 1 Aug 2015; NSTC confirms location. Wesley practice documents sanctuary refurbishment and church official timeline documents multiple interventions; exact phase/year not proven, dash; later alteration/current scope review. Pasir Ris Church remains held because realisation not established; house index image-only, no full coverage assertion. OMA: AIR completed 2024 per official project; Scotts Tower 2006 design development not included; temporary NDC exhibition and Samsung store current existence/scope held; Interlace already recorded. RSHP: official dated 2005–2010 private residence, three related houses treated as one compound, Singapore-only location, no private address. Buona Vista masterplan excluded. Herzog & de Meuron Project Monroe 2010 competition not included; Shigeru Ban Singapore archive temporary biennale projects not included without current existence. Pritzker list 1979–2026 reviewed for names, not full portfolio coverage. A remains practice-based (no B award-time rule applied to A); Gordon Bunshaft was SOM partner/lead designer, retired 1979, prize 1988; six SOM domestic projects entered provisionally under A, no individual Bunshaft attribution. Explicit decision to review A practice boundary for large firms before publication; if narrower policy adopted these remain candidates only. SOM official pages explicit completion years; Guoco Tower 2018 is whole complex, T3 2007 construction year rather than opening, rail terminal 2001 as firm reports. Guoco and One George local architectural collaborators recorded; other co-credit detail pending. Skywaters under construction with expected 2028 excluded. No other prize eligibility inferred from unrelated architects. Sources https://www.pritzkerprize.com/laureates ; https://www.pritzkerprize.com/biography-gordon-bunshaft ; https://www.som.com/news/spotlight-on-gordon-bunshaft/ ; https://www.herzogdemeuron.com/projects/371-project-monroe/ ; https://shigerubanarchitects.com/sb_location/singapore/ . Orchardgateway duplicate confirmed by AWP official history explicitly crediting joint TANGE project, merged credits and tags into earlier row; duplicate retained excluded, no IDs lost. 765 active, 349 basic fields; 11 excluded. Next: continue A practice-country audit, with explicit distinction of completed vs planned and office identity, then core award gaps. No coordinates or production changes.
+
+
+### Increment: TANGE and Pei Cobb Freed country-source reconciliation
+
+Four new candidates and four existing records updated. TANGE indexed works: Hwa Chong boarding school 2003 (school confirms Kenzo Tange, operations began 2002, official opening 2003; practice project-year proxy used), Maybank Kim Eng Building 2011 official project year, North Canal Road inferred at street level from current Maybank Securities office contact, exact same-building identity pending. International Building held: TANGE page gives 2007, 22 floors, 4,398 sqm site, whereas owner Hong Fok lists 1966 completion, 12 floors, 2,066 sqm site at 360 Orchard Road; do not assume same building or completed intervention (https://www.tangeweb.com/works/works_no-230/ ; https://www.hongfok.com.sg/corporate-profile.html ; https://www.hongfok.com.sg/our-portfolio.html). Former Comcentre 1986 TANGE entry not added because site under redevelopment, confirmed new project groundbreaking July 2025 (https://www.tangeweb.com/works/works_no-70/ ; https://www.singtel.com/about-us/media-centre/news-releases/singtel-and-lendlease-break-ground-on-new-comcentre). Existing six official TANGE indexed projects previously recorded include OUB, UOB, Indoor Stadium, One Raffles Place 2, Linear, orchardgateway; NTU separate. Selected portfolio not entire oeuvre.
+
+PCF official country index normally inaccessible; public alternative PCF site copy https://pcf-prod.typeco.de/projects/country/singapore/ returned nine entries: OCBC Centre, Gateway Towers, Raffles City (existing); OCBC Centre East and Tomlinson (added); Suntec City (existing DP/Tsao credit, PCF role ambiguous, source added, no PCF tag or credit until design scope confirmed); United Engineers/Robertson Quay Development Concept, Marina South Development Plan, Raffles International Centre Development Plan (standalone concepts/plans not counted). OCBC East 1996 derived from practice explicitly stating completed 20 years after 1976 original; current OCBC official office locator confirms separate building. Tomlinson 2003 and local architect from CVU/CTBUH professional building register; not inferred from media; practice's own country list confirms involvement. This is professional-institution evidence supplementing official architectural practice information; developer detail not independently established. Camden 1999 and DP co-credit from same professional building register, owner confirms Richard Meier; DP tag added. d'Leedon 2014 TOP proxy from developer, Nouvel 18 2014 explicit developer completion. Developer/owner records used narrowly as primary realization/date corroboration; no media deep dive. Jean Nouvel Aviation Academy held: practice lists under construction and CAAS contact page indicates upgrading, planned 2026 completion not proof (https://www.jeannouvel.com/en/projects/aviation-academy/ ; https://www.caas.gov.sg/about-us/contact-us/). Bounded searches for David Chipperfield, Renzo Piano, SANAA, Tadao Ando and Foster did not produce new verified works in this pass; not exhaustive. No new coordinates or production changes. 769 candidates, 356 basic fields; 46 provisional Pritzker tags including earlier SOM provisional boundary. Next: remaining A portfolio checks (Maki/Toyo Ito, Foster, ZHA), then consolidate remaining core data gaps.
