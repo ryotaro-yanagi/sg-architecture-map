@@ -100,27 +100,27 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-Active domestic candidates: 490. Eight excluded rows (two overseas, five duplicates, one unbuilt). Field presence is not verified publication readiness.
+Active domestic candidates: 504. Eight excluded rows (two overseas, five duplicates, one unbuilt). Field presence is not verified publication readiness.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
-| Building identity/name | 490 | 0 | 490 |
-| Architect | 359 | 131 | 490 |
-| Numerical completion year | 170 | 320 | 490 |
-| Year investigated, unavailable (—) | 36 | — | 490 |
-| Year pending | 284 | — | 490 |
-| Building type | 380 | 110 | 490 |
-| Location more specific than Singapore (research field) | 334 | 156 | 490 |
-| Coordinates (both; legacy metric) | 69 | 421 | 490 |
-| Collection tags | 482 | 8 | 490 |
-| Perspectives | 0 | 490 | 490 |
-| Research references | 453 | 37 | 490 |
-| Public location label (provisional) | 188 | 302 | 490 |
-| Disclosure default assigned (exact/approximate) | 307 | 183 | 490 |
-| Disclosure-aware field coverage (not publication approval) | 66 | 424 | 490 |
-| App-listed | 60 | 430 | 490 |
+| Building identity/name | 504 | 0 | 504 |
+| Architect | 375 | 129 | 504 |
+| Numerical completion year | 186 | 318 | 504 |
+| Year investigated, unavailable (—) | 38 | — | 504 |
+| Year pending | 280 | — | 504 |
+| Building type | 398 | 106 | 504 |
+| Location more specific than Singapore (research field) | 348 | 156 | 504 |
+| Coordinates (both; legacy metric) | 69 | 435 | 504 |
+| Collection tags | 496 | 8 | 504 |
+| Perspectives | 0 | 504 | 504 |
+| Research references | 467 | 37 | 504 |
+| Public location label (provisional) | 206 | 298 | 504 |
+| Disclosure default assigned (exact/approximate) | 325 | 179 | 504 |
+| Disclosure-aware field coverage (not publication approval) | 73 | 431 | 504 |
+| App-listed | 60 | 444 | 504 |
 
-Disclosure defaults: 253 exact, 54 approximate, 183 review. Basic five-field count using research location and numerical year: 147. Approximate records require a safe public area label, not dwelling coordinates.
+Disclosure defaults: 264 exact, 61 approximate, 179 review. Basic five-field count using research location and numerical year: 165. Approximate records require a safe public area label, not dwelling coordinates.
 
 ### Operational queue
 
@@ -239,3 +239,7 @@ Pilot changed the active register from 487 to 487 (+1 new, -1 unbuilt); 165 nume
 ### Increment: MKPL selected-index closure
 
 All 31 entries in https://mkpl.sg/projects/ accounted for (21 domestic built records, four overseas, three standalone masterplans, two not built/competition proposal, one symposium). Detail links using /projects/ failed in reader; root slugs worked for domestic architecture entries. Event detail inaccessible but index identifies symposium, outside scope. Added three private-house works with official completion years and broad street/area only. Confirmed previously registered years against detail pages. HDB 2026 Bidadari annex confirms Woodleigh Village 2022 and Alkaff LakeView 2019/CourtView 2020; retained grouped project with final completion year 2020. HDB 2022 award annex confirms Bedok Beacon was completed by award but not exact year; retain dash. Screenshot verified Bidadari annex page 1; HDB award annex screenshot unavailable, text retrieved. MKPL index coverage complete, not entire practice oeuvre; location detail and coordinates remain incomplete. Standalone masterplans excluded from separate building records to avoid duplicating campus/building scopes; separately realized architecture remains eligible. Current active 490, years 170 numerical/36 unknown/284 pending, MKPL 21 (20 numerical/1 unknown), 147 numeric-year basic records, 66 disclosure-aware field coverage. No production edits. Next source: WOHA accessible index/official links.
+
+### Increment: WOHA accessible source batch
+
+Official Projects filter/sitemap/API reader access failed; https://woha.net/awards/ exposes an alternative project-name selector, used together with indexed official project pages. Added 14 realized projects, matched existing AHA records at 48 North Canal Road (2012) and 9 Tan Quee Lan Street (2005), completed use/disclosure for Cairnhill and former Telok Ayer office, added SIA to Enabling Village. Genexis and Space Furniture marked investigated-unavailable after bounded official-source checks. Emerald Hill explicit Completion 1998 preferred to narrative 1999; private house addresses not collected beyond safe street/area. Crowne Plaza extension (2016) and Odeon Towers Extension (2003) are distinct interventions, not aliases of other phases. WOHA now 40 tagged, 38 years, two unknown, zero blank years in existing candidates. Full portfolio not closed: The Tre Ver and Faber House official pages still say under construction despite dated completion fields; do not infer realization from a target date. Other unresolved index entries require accessible official evidence; do not claim full coverage. No coordinates or production changes. Current 504 active; 186 numerical, 38 unknown, 280 pending, 165 basic numeric-year records. Next use RSP or accessible official source batches, rather than repeatedly retrying inaccessible WOHA filter.
