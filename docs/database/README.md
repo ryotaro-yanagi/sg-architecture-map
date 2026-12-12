@@ -105,22 +105,22 @@ Active domestic candidates: 728. Ten excluded rows (two overseas, seven duplicat
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
 | Building identity/name | 728 | 0 | 728 |
-| Architect | 603 | 125 | 728 |
-| Numerical completion year | 446 | 282 | 728 |
-| Year investigated, unavailable (—) | 58 | — | 728 |
-| Year pending | 224 | — | 728 |
+| Architect | 606 | 122 | 728 |
+| Numerical completion year | 460 | 268 | 728 |
+| Year investigated, unavailable (—) | 59 | — | 728 |
+| Year pending | 209 | — | 728 |
 | Building type | 653 | 75 | 728 |
-| Location more specific than Singapore (research field) | 541 | 187 | 728 |
+| Location more specific than Singapore (research field) | 553 | 175 | 728 |
 | Coordinates (both; legacy metric) | 69 | 659 | 728 |
 | Collection tags | 720 | 8 | 728 |
 | Perspectives | 0 | 728 | 728 |
 | Research references | 692 | 36 | 728 |
-| Public location label (provisional) | 321 | 407 | 728 |
-| Disclosure default assigned (exact/approximate) | 467 | 261 | 728 |
+| Public location label (provisional) | 326 | 402 | 728 |
+| Disclosure default assigned (exact/approximate) | 465 | 263 | 728 |
 | Disclosure-aware field coverage (not publication approval) | 116 | 612 | 728 |
 | App-listed | 60 | 668 | 728 |
 
-Disclosure defaults: 328 exact, 139 approximate, 261 review. Basic five-field count using research location and numerical year: 321. Approximate records require a safe public area label, not dwelling coordinates.
+Disclosure defaults: 326 exact, 139 approximate, 263 review. Basic five-field count using research location and numerical year: 335. Approximate records require a safe public area label, not dwelling coordinates.
 
 ### Operational queue
 
@@ -304,3 +304,8 @@ Official AWP history confirms continuity from Alfred Wong Partnership (1957) to 
 ### Increment: selection audit and MORROW architecture index
 
 User questioned register size. Pre-batch audit of 722 active candidates: 339 award/reference-tagged (PDA/SIA/AHA/AEP), 45 National Monuments without award tags, 330 other practice-tagged candidates, eight untagged; 137 private houses; only 60 app-listed. Groups disjoint by priority, not independent totals. Existing rule A/B/C remains unchanged; candidate inclusion is not public approval. Recheck independent architectural scope, actual realization, practice attribution and same-site phase duplication before publication; avoid routine equipment works and incidental fit-outs without architectural significance. No retrospective deletion without evidence. Prioritize filling gaps in existing award/heritage records and primary-source coverage before expanding uncertain practice-only scope. MORROW architecture index 22 entries checked; three RSP records added and one existing matched, two MORROW works added; nine overseas and seven excluded/held. MORROW founded in 2017, prior RSP team works not credited to MORROW. China Cultural Centre on Queen Street distinct from DP's Singapore Chinese Cultural Centre at Straits Boulevard. Lion City actual opening confirmed MCCY August 2022. LOGOS architect official Completion March 2024. JES official 2025 date but building design scope unclear, held. Architecture index precise accounting: 9 overseas entries (Weifang, Huafa, Guilin, Yong Chun, Tian You, China bank concept, Shopee Indonesia, Bhutan, Pu Zu), 4 RSP prior works, 2 realised MORROW, 7 excluded/held (Floating Leaf, MES, Peace Centre, JES, Ten-League Tuas, Ten-League Benoi, 3M). Archurban: PDA 2012 profile supports Pandan Valley; credit Tan Cheng Siong directly, exact historical firm credit and year unresolved; URA article confirms extant example, year left dash after bounded check. Pearl Bank demolished, not added; Regency Park caption insufficient phase/location, held. Confirmed practice eligibility Formwerkz (Alan Tay 2025), MKPL (Siew Man Kok 2015), Forum (Tan Kok Hiang 2014) from PDA official profiles. Sources: https://morrow.sg/tag/architecture/ ; https://morrow.sg/about/our-company/ ; https://pda.designsingapore.org/award-recipients/2012/tan-cheng-siong/. Current 728 active, 321 basic fields. Next: prioritize award/heritage gaps and remaining architect eligibility roster; do not maximize count. No coordinates or production changes.
+
+
+### Increment: existing award candidates — missing basic fields
+
+No new candidates. 16 existing PDA/SIA records updated from official practice, award and public body pages. Added 14 numerical years, 1 investigated-unavailable years, 3 architect fields and 12 specific research locations. Gardens by the Bay Bay South uses Grant Associates (landscape lead), Wilkinson Eyre (design consultant), CPG (architect), 2012 explicit completion; do not conflate with separately recorded garden structures. T4 credits SAA and Benoy (concept/interior) from PDA and Japanese MLIT award record; 2017 operating year proxy. State Courts 2019 explicit CPG date, not 2023 ceremony; SDE1 & 3 grouped retrofit 2021/2023 uses final year 2023; Mandai North 2025 explicit CPG completion. Aedas renamed Sandcrawler to Eclipse, same project, 2013. Bishan Park 2012; Jurong Eco-Garden 2014 opening proxy and later refurbishment noted. library@orchard 2014 opening proxy; NLB announced closure for revamp in 2024 and expected full reopening second half 2026, current state and retention of award-winning interior must be checked before publication. Future of Us 2015 and AirMesh 2019, both retain candidates but temporary/exhibition scope and current existence unresolved (SUTD explicitly calls AirMesh temporary). New Majestic 2006 built date, survival of original intervention unverified. Stephen Riady Centre 2013 annual report text, screenshot attempted but inaccessible. The Kallang 2014 project-year proxy, Arup Associates sports venue architecture credit supplemented. Lucky Shophouse architect confirmed by PDA; official year unavailable after bounded check, no nonofficial date or private address adopted. No new coordinates, no production edits, no verification of current visitability. Next: remaining PDA/SIA year gaps, prioritize official CPG/architects61 and other structured practice pages; keep count stable unless new independently qualifying works identified.
