@@ -100,27 +100,27 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-Active domestic candidates: 471. Five excluded rows (two overseas, three duplicates). Field presence is not verified publication readiness.
+Active domestic candidates: 476. Five excluded rows (two overseas, three duplicates). Field presence is not verified publication readiness.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
-| Building identity/name | 471 | 0 | 471 |
-| Architect | 328 | 143 | 471 |
-| Numerical completion year | 132 | 339 | 471 |
-| Year investigated, unavailable (—) | 23 | — | 471 |
-| Year pending | 316 | — | 471 |
-| Building type | 354 | 117 | 471 |
-| Location more specific than Singapore (research field) | 316 | 155 | 471 |
-| Coordinates (both; legacy metric) | 69 | 402 | 471 |
-| Collection tags | 463 | 8 | 471 |
-| Perspectives | 0 | 471 | 471 |
-| Research references | 420 | 51 | 471 |
-| Public location label (provisional) | 175 | 296 | 471 |
-| Disclosure default assigned (exact/approximate) | 292 | 179 | 471 |
-| Disclosure-aware field coverage (not publication approval) | 63 | 408 | 471 |
-| App-listed | 60 | 411 | 471 |
+| Building identity/name | 476 | 0 | 476 |
+| Architect | 333 | 143 | 476 |
+| Numerical completion year | 140 | 336 | 476 |
+| Year investigated, unavailable (—) | 30 | — | 476 |
+| Year pending | 306 | — | 476 |
+| Building type | 359 | 117 | 476 |
+| Location more specific than Singapore (research field) | 316 | 160 | 476 |
+| Coordinates (both; legacy metric) | 69 | 407 | 476 |
+| Collection tags | 468 | 8 | 476 |
+| Perspectives | 0 | 476 | 476 |
+| Research references | 427 | 49 | 476 |
+| Public location label (provisional) | 175 | 301 | 476 |
+| Disclosure default assigned (exact/approximate) | 297 | 179 | 476 |
+| Disclosure-aware field coverage (not publication approval) | 63 | 413 | 476 |
+| App-listed | 60 | 416 | 476 |
 
-Disclosure defaults: 243 exact, 49 approximate, 179 review. Approximate records require a safe public area label, not dwelling coordinates. Disclosure-aware coverage counts name, architect, year, type, public label and coordinates only for exact records. Basic five-field count using research location and numerical year: 115. No new coordinates.
+Disclosure defaults: 248 exact, 49 approximate, 179 review. Approximate records require a safe public area label, not dwelling coordinates. Basic five-field count using research location and numerical year: 118.
 
 ### Operational queue
 
@@ -207,3 +207,7 @@ Processed all 13 remaining blank years for existing SCDA/Formwerkz candidates: f
 ### Increment: MKPL, Park + Associates and LAUD
 
 Processed 15 pending years using official practice sources only: seven numeric, eight investigated-unavailable. Park + Associates project years used as realized-project proxies, not independently certified completion dates. Added 11 research location labels (nine public labels) and two SIA tags; SIA active count 127. MKPL and Park + Associates existing year queues now cleared; LAUD has two pending, RT+Q seven pending (not processed in this batch). MKPL awards index supplies area labels but award years were not substituted for completion. NTU Faculty Housing area label provisionally reconciled with Nanyang Grove, identity review remains. Current 471 active; 132 numeric years, 23 unknown, 316 pending; 115 numeric-year five-field records, 316 research locations, 175 public labels. No new coordinates or production changes.
+
+### Increment: DP typology lists, RT+Q and LAUD
+
+Processed ten existing blank years (three numerical, seven investigated unavailable); added five distinct completed Singapore DP portfolio projects with explicit years from official typology pages. DP tag count 93. Sunray address refined from official project page; coverage counts unchanged because previous location already nonempty. RT+Q six and LAUD one reviewed; Kampung House and My First Skool remain pending, not claimed complete. Two DP typology pages returned access errors; do not mark all DP unknown. Active 476, numerical years 140, unknown 30, pending 306, basic numeric-year records 118. No new coordinates or production changes. Continue accessible official lists, then remaining award and heritage records. Sources: https://www.dpaconsultants.in/typologies/theme-parks/ ; https://www.dpaconsultants.in/typologies/industrial/ ; https://www.dpaconsultants.in/typologies/Residential/ ; https://dpaconsultants.in/typologies/mixeduse/ ; https://www.rtnq.com/projects-house.html ; https://www.laudarchitects.com/philips .
