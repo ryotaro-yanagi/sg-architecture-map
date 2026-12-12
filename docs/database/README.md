@@ -100,27 +100,27 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-Active domestic candidates: 570. Ten excluded rows (two overseas, seven duplicates, one unbuilt). Field presence is not verified publication readiness.
+Active domestic candidates: 586. Ten excluded rows (two overseas, seven duplicates, one unbuilt). Field presence is not verified publication readiness.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
-| Building identity/name | 570 | 0 | 570 |
-| Architect | 464 | 106 | 570 |
-| Numerical completion year | 273 | 297 | 570 |
-| Year investigated, unavailable (—) | 51 | — | 570 |
-| Year pending | 246 | — | 570 |
-| Building type | 486 | 84 | 570 |
-| Location more specific than Singapore (research field) | 409 | 161 | 570 |
-| Coordinates (both; legacy metric) | 69 | 501 | 570 |
-| Collection tags | 562 | 8 | 570 |
-| Perspectives | 0 | 570 | 570 |
-| Research references | 534 | 36 | 570 |
-| Public location label (provisional) | 274 | 296 | 570 |
-| Disclosure default assigned (exact/approximate) | 394 | 176 | 570 |
-| Disclosure-aware field coverage (not publication approval) | 105 | 465 | 570 |
-| App-listed | 60 | 510 | 570 |
+| Building identity/name | 586 | 0 | 586 |
+| Architect | 480 | 106 | 586 |
+| Numerical completion year | 283 | 303 | 586 |
+| Year investigated, unavailable (—) | 58 | — | 586 |
+| Year pending | 245 | — | 586 |
+| Building type | 502 | 84 | 586 |
+| Location more specific than Singapore (research field) | 427 | 159 | 586 |
+| Coordinates (both; legacy metric) | 69 | 517 | 586 |
+| Collection tags | 578 | 8 | 586 |
+| Perspectives | 0 | 586 | 586 |
+| Research references | 550 | 36 | 586 |
+| Public location label (provisional) | 277 | 309 | 586 |
+| Disclosure default assigned (exact/approximate) | 397 | 189 | 586 |
+| Disclosure-aware field coverage (not publication approval) | 105 | 481 | 586 |
+| App-listed | 60 | 526 | 586 |
 
-Disclosure defaults: 297 exact, 97 approximate, 176 review. Basic five-field count using research location and numerical year: 236. Approximate records require a safe public area label, not dwelling coordinates.
+Disclosure defaults: 300 exact, 97 approximate, 189 review. Basic five-field count using research location and numerical year: 247. Approximate records require a safe public area label, not dwelling coordinates.
 
 ### Operational queue
 
@@ -264,3 +264,8 @@ Official works index https://richardhoarchitects.com/works contains 46 project e
 ### Increment: LOOK Architects first official-index batch
 
 Architecture index enumerated 27 named entries: 11 new domestic candidates with explicit completion dates, one existing Bishan record matched, one overseas (Country Heights KL), 14 held pending direct detail/date/scope checks (St George's Tower, Three Balmoral, Bliss @ Kovan, Place 8, Pasir Ris and Toa Payoh libraries, LKC School of Medicine, Balcon East, Hor Kew, House @ Sixth Avenue, Wine Bar @ Sentosa, DUET, Gemmill Lane, A Pair House). LKC school not merged with DP Novena Campus until phase is resolved. Urban Design index enumerated 16: two domestic realized projects added (Alexandra Arch & Forest Walk; Punggol Promenade), 13 overseas, HDB TC & NC intervention scope/realization held. Proposal list not reviewed in this increment. The indexed official results and homepage expose explicit Completion fields; expected dates not adopted. SUTD awards index identifies LOOK as lead designer in association with SIC for housing and sports, acronym retained without speculative expansion. Bishan 2006 retained because NLB records establish 2006 opening and PDA 2007 documents the completed project; LOOK webpage lists 2008, conflicting date logged rather than replacing earlier credible value. Private houses use only broad road/area labels and no project-specific house links; no new precise residential addresses. School campuses/locations and current access still to check. Direct index reader failed; indexed results worked. No new coordinates or production changes. Sources: https://www.lookarchitects.com/en/works/architecture.html ; https://www.lookarchitects.com/en/works/urban-design.html ; https://www.lookarchitects.com/en/home.html ; https://www.lookarchitects.com/en/news/awards.html. Current 570 active; 273 numerical, 51 unknown, 246 pending; 236 basic numerical-year records, 105 disclosure-aware field coverage; LOOK 14 tagged. Next: finish accessible LOOK details in one bounded pass, then Forum category indexes.
+
+
+### Increment: LOOK bounded follow-up and Forum first source batch
+
+LOOK: two previously held records added: Gemmill Lane 2000 from official Vietnamese-language project page; Pasir Ris Library 2015 interior renovation from LOOK expected date plus NLB reopening record (PDF page 1 screenshot verified). Architecture index 27 entries now 13 newly added domestic across both increments, one prior match, one overseas, 12 held; Urban Design unchanged. LOOK 16 tagged. Other detail links not recovered by indexed search; no repeated attempts. Toa Payoh 2015 scope, LKC campus phase, and remaining realization/detail uncertainties held; do not infer actual year from expected metadata. Proposal list not audited. Forum: seven category pages attempted, direct text empty, indexed Healthcare list six and Upcoming six recovered; official project pages plus firm's Publications index and public-body records used as bounded alternatives. 14 new provisional records, four existing rows updated (Yale-NUS co-credit and 2015; Assumption location; Jurong Town Hall restoration 2017; 61 Robinson source). Jurong original construction 1974 by Architects Team 3, distinct from 2017 Forum/WSP restoration; existing AHA row refers to restoration. URA Skyline text retrieved, screenshot inaccessible. Eunos service opening late 2021 supported by 2023 MOH statement; later 2025 speech gives June 2022, possible ceremony/date distinction unresolved; 2021 provisional proxy. KTP-NUCMI and Assyafaah use opening/service-year proxies. 2017 6 Derbyshire is official project year; not independently certified. Publication list supports provisional project attribution, not completion dates: no publication years substituted for construction years; eight Forum new rows use em dash after bounded source review. Later alterations, current survival, geographic precision and phase for publication-list projects require review. Forum's Kwong Wai Shiu nursing home not merged with historic hospital; Alexandra facility, Pasir Ris nursing home, other category and residential entries remain pending. No contractor/media follow-up, no coordinates or production changes. Current 586 active; 283 numerical, 58 unknown, 245 pending; 247 basic numerical-year, 105 disclosure-aware field coverage. Forum 21. Next: move to another accessible structured practice index (SCDA or other eligible practice); no repeated retries of LOOK/Forum category URLs.
