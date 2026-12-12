@@ -100,31 +100,31 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-Active domestic candidates: 557. Ten excluded rows (two overseas, seven duplicates, one unbuilt). Field presence is not verified publication readiness.
+Active domestic candidates: 570. Ten excluded rows (two overseas, seven duplicates, one unbuilt). Field presence is not verified publication readiness.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
-| Building identity/name | 557 | 0 | 557 |
-| Architect | 451 | 106 | 557 |
-| Numerical completion year | 260 | 297 | 557 |
-| Year investigated, unavailable (—) | 51 | — | 557 |
-| Year pending | 246 | — | 557 |
-| Building type | 473 | 84 | 557 |
-| Location more specific than Singapore (research field) | 400 | 157 | 557 |
-| Coordinates (both; legacy metric) | 69 | 488 | 557 |
-| Collection tags | 549 | 8 | 557 |
-| Perspectives | 0 | 557 | 557 |
-| Research references | 521 | 36 | 557 |
-| Public location label (provisional) | 269 | 288 | 557 |
-| Disclosure default assigned (exact/approximate) | 389 | 168 | 557 |
-| Disclosure-aware field coverage (not publication approval) | 103 | 454 | 557 |
-| App-listed | 60 | 497 | 557 |
+| Building identity/name | 570 | 0 | 570 |
+| Architect | 464 | 106 | 570 |
+| Numerical completion year | 273 | 297 | 570 |
+| Year investigated, unavailable (—) | 51 | — | 570 |
+| Year pending | 246 | — | 570 |
+| Building type | 486 | 84 | 570 |
+| Location more specific than Singapore (research field) | 409 | 161 | 570 |
+| Coordinates (both; legacy metric) | 69 | 501 | 570 |
+| Collection tags | 562 | 8 | 570 |
+| Perspectives | 0 | 570 | 570 |
+| Research references | 534 | 36 | 570 |
+| Public location label (provisional) | 274 | 296 | 570 |
+| Disclosure default assigned (exact/approximate) | 394 | 176 | 570 |
+| Disclosure-aware field coverage (not publication approval) | 105 | 465 | 570 |
+| App-listed | 60 | 510 | 570 |
 
-Disclosure defaults: 294 exact, 95 approximate, 168 review. Basic five-field count using research location and numerical year: 227. Approximate records require a safe public area label, not dwelling coordinates.
+Disclosure defaults: 297 exact, 97 approximate, 176 review. Basic five-field count using research location and numerical year: 236. Approximate records require a safe public area label, not dwelling coordinates.
 
 ### Operational queue
 
-1. Complete basic facts using architect project pages: prioritize 414 unlisted domestic candidates, group by practice/source, never guess missing years or exact coordinates.
+1. Complete basic facts using architect project pages: prioritize unlisted domestic candidates, group by practice/source, never guess missing years or exact coordinates.
 2. Acquire coordinates from a suitable authorized geocoding source; check building identity and pin location before publishing.
 3. Continue outstanding collection surveys separately in Collections.csv; no global collection-completion percentage until denominators are known.
 4. Resolve duplicated sites, scope, historic/renovation credits; classify Perspectives and integrate reviewed records.
@@ -259,3 +259,8 @@ All 20 award-list entries enumerated, individual files attempted in batches for 
 ### Increment: RichardHO Architects structured works index
 
 Official works index https://richardhoarchitects.com/works contains 46 project entries with name, project year, expertise and occasional award credits. Practice eligible via PDA Designer of the Year 2013 (https://pda.designsingapore.org/award-recipients/2013/richard-ho/). Accounted for all 46: 33 provisional domestic architectural records (29 added, four existing AHA matched), four overseas entries, five explicit proposals/competition-only entries, four held for realization or architectural-scope uncertainty (Carpmael, Shelford apartment, Raiffeisen bank, Majestic Theatre Hotel). Domestic candidates use official listed project years as proxies, not independently confirmed completion dates. Residential/interiors tags do not establish construction scope for every entry; retain checking status. Grouped or similar street names preserved as separate projects with non-numbered labels, year and A/B suffix where required. No new precise private residential addresses or coordinates; private-house source references use the general official works index. SPCA and NUSS Guild House confirmed realized despite competition tag using official detail pages; NUSS matches 1F Cluny Road. Other AHA matches: 2011 Cairnhill award, Chapel Road, Spottiswoode Park Road. Official index award labels supply AHA/SIA tags. Majestic Theatre not conflated with New Majestic Hotel. Also matched 32 Maxwell Road to Maxwell Chambers (Forum Architects, 2009) from https://forum-architects.com/maxwellchambers/. Updated five existing and added 29 candidates. RichardHO 33, AHA 158, SIA 153, Forum 7. LOOK architecture index direct reader failed; searchable listing available, use as next source without repeated access attempts. Forum home direct reader empty, category/detail pages indexed. Total 557, 260 numerical years, 51 unknown, 246 pending, 227 basic numeric-year records. No production edits or new coordinates.
+
+
+### Increment: LOOK Architects first official-index batch
+
+Architecture index enumerated 27 named entries: 11 new domestic candidates with explicit completion dates, one existing Bishan record matched, one overseas (Country Heights KL), 14 held pending direct detail/date/scope checks (St George's Tower, Three Balmoral, Bliss @ Kovan, Place 8, Pasir Ris and Toa Payoh libraries, LKC School of Medicine, Balcon East, Hor Kew, House @ Sixth Avenue, Wine Bar @ Sentosa, DUET, Gemmill Lane, A Pair House). LKC school not merged with DP Novena Campus until phase is resolved. Urban Design index enumerated 16: two domestic realized projects added (Alexandra Arch & Forest Walk; Punggol Promenade), 13 overseas, HDB TC & NC intervention scope/realization held. Proposal list not reviewed in this increment. The indexed official results and homepage expose explicit Completion fields; expected dates not adopted. SUTD awards index identifies LOOK as lead designer in association with SIC for housing and sports, acronym retained without speculative expansion. Bishan 2006 retained because NLB records establish 2006 opening and PDA 2007 documents the completed project; LOOK webpage lists 2008, conflicting date logged rather than replacing earlier credible value. Private houses use only broad road/area labels and no project-specific house links; no new precise residential addresses. School campuses/locations and current access still to check. Direct index reader failed; indexed results worked. No new coordinates or production changes. Sources: https://www.lookarchitects.com/en/works/architecture.html ; https://www.lookarchitects.com/en/works/urban-design.html ; https://www.lookarchitects.com/en/home.html ; https://www.lookarchitects.com/en/news/awards.html. Current 570 active; 273 numerical, 51 unknown, 246 pending; 236 basic numerical-year records, 105 disclosure-aware field coverage; LOOK 14 tagged. Next: finish accessible LOOK details in one bounded pass, then Forum category indexes.
