@@ -100,27 +100,27 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-Active domestic candidates: 642. Ten excluded rows (two overseas, seven duplicates, one unbuilt). Field presence is not verified publication readiness.
+Active domestic candidates: 686. Ten excluded rows (two overseas, seven duplicates, one unbuilt). Field presence is not verified publication readiness.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
-| Building identity/name | 642 | 0 | 642 |
-| Architect | 538 | 104 | 642 |
-| Numerical completion year | 345 | 297 | 642 |
-| Year investigated, unavailable (—) | 57 | — | 642 |
-| Year pending | 240 | — | 642 |
-| Building type | 559 | 83 | 642 |
-| Location more specific than Singapore (research field) | 453 | 189 | 642 |
-| Coordinates (both; legacy metric) | 69 | 573 | 642 |
-| Collection tags | 634 | 8 | 642 |
-| Perspectives | 0 | 642 | 642 |
-| Research references | 606 | 36 | 642 |
-| Public location label (provisional) | 296 | 346 | 642 |
-| Disclosure default assigned (exact/approximate) | 442 | 200 | 642 |
-| Disclosure-aware field coverage (not publication approval) | 116 | 526 | 642 |
-| App-listed | 60 | 582 | 642 |
+| Building identity/name | 686 | 0 | 686 |
+| Architect | 547 | 139 | 686 |
+| Numerical completion year | 397 | 289 | 686 |
+| Year investigated, unavailable (—) | 57 | — | 686 |
+| Year pending | 232 | — | 686 |
+| Building type | 611 | 75 | 686 |
+| Location more specific than Singapore (research field) | 507 | 179 | 686 |
+| Coordinates (both; legacy metric) | 69 | 617 | 686 |
+| Collection tags | 678 | 8 | 686 |
+| Perspectives | 0 | 686 | 686 |
+| Research references | 650 | 36 | 686 |
+| Public location label (provisional) | 313 | 373 | 686 |
+| Disclosure default assigned (exact/approximate) | 459 | 227 | 686 |
+| Disclosure-aware field coverage (not publication approval) | 116 | 570 | 686 |
+| App-listed | 60 | 626 | 686 |
 
-Disclosure defaults: 303 exact, 139 approximate, 200 review. Basic five-field count using research location and numerical year: 265. Approximate records require a safe public area label, not dwelling coordinates.
+Disclosure defaults: 320 exact, 139 approximate, 227 review. Basic five-field count using research location and numerical year: 275. Approximate records require a safe public area label, not dwelling coordinates.
 
 ### Operational queue
 
@@ -284,3 +284,8 @@ Found accessible official category indexes https://rtnq.com/projects-house.html 
 ### Increment: Kay Ngee Tan and W Architects source batch
 
 KNTA homepage navigation links directly to structured project pages with Status / Completed in. Added ten domestic candidates, matched three existing AHA/SIA rows. Gallop Extension remains grouped (Atbara, Inverturret, Orangery, Canopy Link) to avoid duplicate award/complex records; official status 2021 preferred over 2022 heading; component co-credit to be reviewed if split. Bukit Timah station retained 2022; 101 Jalan Sultan reconciled to The Sultan Hotel via URA, 2011. Select Group explicit status 2015 preferred over 2017 heading; conflict logged. SMU city campus includes Edward Cullinan Architects, not duplicate of MKPL's later buildings. Private houses use broad areas and index references only. Les Amis and Kinokuniya fit-outs retained as checking; current survival not verified. Page One VivoCity and Kinokuniya JEM held for current existence/phase check; no claim of exhaustive portfolio. Overseas/concepts excluded. River cycle route confirmed realized in official profile, year unavailable. KNTA 13 tags. W Architects: official NLB/URA archive and PDA profile consulted; URA 19-project annex inaccessible, not claimed complete. Added four domestic candidates or reconciled existing Maxwell Suites row if found; original Maxwell Chambers (Forum) remains separate. Maxwell Suites 2019 opening proxy supported by MinLaw. National Museum 2006 from SAC date range, Victoria 2014 NLB explicit restoration completion, Lee Kong Chian museum 2015 opening proxy. Three early residential projects use historical practice umbrella credit pending phase-specific official credit, unknown dates after bounded check. Paterson Edge year unknown. W 10 tags. No production changes or coordinates. Current 642 active, 345 numeric, 57 unavailable, 240 pending, 265 basic fields. Next: prioritize an accessible official National Monuments list or other structured eligible practice rather than repeatedly retrying W archive annex.
+
+
+### Increment: National Monuments official statutory list
+
+URA Master Plan 2025 Written Statement Table 2 (76 entries as at 1 October 2025), plus MCCY/NHB designation of the 77th site on 12 December 2025, enumerated. Sources: https://www.ura.gov.sg/-/media/Corporate/Planning/Master-Plan/MP25WrittenStatement.pdf ; https://www.nhb.gov.sg/-/media/nhb/files/media/releases/2025/media-release--the-former-kkh-gazetted-as-singapores-76th-national-monument.pdf ; https://www.mccy.gov.sg/about-us/news-and-resources/the-site-at-38-oxley-road-to-be-gazetted-as-a-national-monument/. PDF text obtained; page screenshot attempts failed. 74 designations provisionally represented; Padang held as landscape/site outside current building scope, Oxley Road designated site held for scope/public access review, Fullerton Building held for reconciliation against existing Fullerton Hotel & One Fullerton and Fullerton Heritage records. Two designations (City Hall and former Supreme Court) linked to one National Gallery record; Esplanade Park memorials and Singapore River bridges split into three records each. 44 new and 33 existing rows touched; 77 tagged records. Sri Temasek represents the grouped Istana designation provisionally; CHIJMES and SAM tags apply only to gazetted components. Existing modern renovation years and credits not overwritten with original building dates. For new historical rows, use official construction dates or end of range as provisional years; leave conflicting or multi-phase dates blank (St Andrew's Cathedral, Tan Si Chong Su, Sri Srinivasa Perumal, Shuang Lin, former Raffles College, former Keng Teck Whay, Nanyang University group, former KKH). Architect credits only where directly supported; no fabricated attribution. Street-level labels not exact geocoding; public-access permissions not inferred. Historic/modern phase distinction and address-based alias checks still needed (including former St James and nearby heritage entries). No production edits or coordinates. Current 686 domestic, 397 numeric, 57 unavailable, 232 pending, 275 basic fields. Next: reconcile Fullerton, check Roots official individual monument pages in batches for architect/date credits, then remaining practice collections.
