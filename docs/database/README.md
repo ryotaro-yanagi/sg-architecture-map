@@ -100,27 +100,27 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-Active domestic candidates: 628. Ten excluded rows (two overseas, seven duplicates, one unbuilt). Field presence is not verified publication readiness.
+Active domestic candidates: 642. Ten excluded rows (two overseas, seven duplicates, one unbuilt). Field presence is not verified publication readiness.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
-| Building identity/name | 628 | 0 | 628 |
-| Architect | 523 | 105 | 628 |
-| Numerical completion year | 331 | 297 | 628 |
-| Year investigated, unavailable (—) | 53 | — | 628 |
-| Year pending | 244 | — | 628 |
-| Building type | 544 | 84 | 628 |
-| Location more specific than Singapore (research field) | 440 | 188 | 628 |
-| Coordinates (both; legacy metric) | 69 | 559 | 628 |
-| Collection tags | 620 | 8 | 628 |
-| Perspectives | 0 | 628 | 628 |
-| Research references | 592 | 36 | 628 |
-| Public location label (provisional) | 288 | 340 | 628 |
-| Disclosure default assigned (exact/approximate) | 434 | 194 | 628 |
-| Disclosure-aware field coverage (not publication approval) | 111 | 517 | 628 |
-| App-listed | 60 | 568 | 628 |
+| Building identity/name | 642 | 0 | 642 |
+| Architect | 538 | 104 | 642 |
+| Numerical completion year | 345 | 297 | 642 |
+| Year investigated, unavailable (—) | 57 | — | 642 |
+| Year pending | 240 | — | 642 |
+| Building type | 559 | 83 | 642 |
+| Location more specific than Singapore (research field) | 453 | 189 | 642 |
+| Coordinates (both; legacy metric) | 69 | 573 | 642 |
+| Collection tags | 634 | 8 | 642 |
+| Perspectives | 0 | 642 | 642 |
+| Research references | 606 | 36 | 642 |
+| Public location label (provisional) | 296 | 346 | 642 |
+| Disclosure default assigned (exact/approximate) | 442 | 200 | 642 |
+| Disclosure-aware field coverage (not publication approval) | 116 | 526 | 642 |
+| App-listed | 60 | 582 | 642 |
 
-Disclosure defaults: 300 exact, 134 approximate, 194 review. Basic five-field count using research location and numerical year: 255. Approximate records require a safe public area label, not dwelling coordinates.
+Disclosure defaults: 303 exact, 139 approximate, 200 review. Basic five-field count using research location and numerical year: 265. Approximate records require a safe public area label, not dwelling coordinates.
 
 ### Operational queue
 
@@ -279,3 +279,8 @@ SCDA: official architecture index exposes only seven cards in reader, two overse
 ### Increment: RT+Q official house and housing index closure
 
 Found accessible official category indexes https://rtnq.com/projects-house.html (40 entries) and https://rtnq.com/projects-housing.html (8 entries). House index: 38 domestic realised candidates (21 new, 16 existing practice records, one existing AHA Cable Road 2011 award matched), two overseas. Housing index: three domestic (Petit Jervois and Green Collection existing, Houses with Cuts new), five overseas. Added one further domestic house, Oei Tiong Ham Park, from indexed official detail outside current house list. Total 23 new, three existing rows updated; all new entries carry explicit Completion Year. House of Gables alias matched to House with Gables using the 2021 SIA Merit Award; Petit Jervois 2022 confirmed by practice; Cable Road 2009 restoration matches URA 2011 award (award date not used as completion). SIA tags added for three official award/mention records; PDA honourable mentions not treated as wins. Cairnhill/Cable private records use generic category links rather than address-bearing detail slugs; broad locations only, no private coordinates. Exact location for most houses remains unavailable and public location intentionally blank. House and housing listed scopes processed, not full oeuvre; commercial index inaccessible, interior and other scope not reviewed. Kampung House and House with Layers remain unresolved. Source-first improvement: search exact category index, batch click linked detail pages, match current register, aggregate updates once. Current 628 active, 331 numeric, 53 unknown, 244 pending, 255 basic numeric-year records, RT+Q 47. Next: Kay Ngee Tan Architects official category navigation (common project links available), then W Architects public archive. No production changes or coordinates.
+
+
+### Increment: Kay Ngee Tan and W Architects source batch
+
+KNTA homepage navigation links directly to structured project pages with Status / Completed in. Added ten domestic candidates, matched three existing AHA/SIA rows. Gallop Extension remains grouped (Atbara, Inverturret, Orangery, Canopy Link) to avoid duplicate award/complex records; official status 2021 preferred over 2022 heading; component co-credit to be reviewed if split. Bukit Timah station retained 2022; 101 Jalan Sultan reconciled to The Sultan Hotel via URA, 2011. Select Group explicit status 2015 preferred over 2017 heading; conflict logged. SMU city campus includes Edward Cullinan Architects, not duplicate of MKPL's later buildings. Private houses use broad areas and index references only. Les Amis and Kinokuniya fit-outs retained as checking; current survival not verified. Page One VivoCity and Kinokuniya JEM held for current existence/phase check; no claim of exhaustive portfolio. Overseas/concepts excluded. River cycle route confirmed realized in official profile, year unavailable. KNTA 13 tags. W Architects: official NLB/URA archive and PDA profile consulted; URA 19-project annex inaccessible, not claimed complete. Added four domestic candidates or reconciled existing Maxwell Suites row if found; original Maxwell Chambers (Forum) remains separate. Maxwell Suites 2019 opening proxy supported by MinLaw. National Museum 2006 from SAC date range, Victoria 2014 NLB explicit restoration completion, Lee Kong Chian museum 2015 opening proxy. Three early residential projects use historical practice umbrella credit pending phase-specific official credit, unknown dates after bounded check. Paterson Edge year unknown. W 10 tags. No production changes or coordinates. Current 642 active, 345 numeric, 57 unavailable, 240 pending, 265 basic fields. Next: prioritize an accessible official National Monuments list or other structured eligible practice rather than repeatedly retrying W archive annex.
