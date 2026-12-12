@@ -100,27 +100,27 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-Active domestic candidates: 605. Ten excluded rows (two overseas, seven duplicates, one unbuilt). Field presence is not verified publication readiness.
+Active domestic candidates: 628. Ten excluded rows (two overseas, seven duplicates, one unbuilt). Field presence is not verified publication readiness.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
-| Building identity/name | 605 | 0 | 605 |
-| Architect | 499 | 106 | 605 |
-| Numerical completion year | 305 | 300 | 605 |
-| Year investigated, unavailable (—) | 55 | — | 605 |
-| Year pending | 245 | — | 605 |
-| Building type | 521 | 84 | 605 |
-| Location more specific than Singapore (research field) | 437 | 168 | 605 |
-| Coordinates (both; legacy metric) | 69 | 536 | 605 |
-| Collection tags | 597 | 8 | 605 |
-| Perspectives | 0 | 605 | 605 |
-| Research references | 569 | 36 | 605 |
-| Public location label (provisional) | 285 | 320 | 605 |
-| Disclosure default assigned (exact/approximate) | 412 | 193 | 605 |
-| Disclosure-aware field coverage (not publication approval) | 107 | 498 | 605 |
-| App-listed | 60 | 545 | 605 |
+| Building identity/name | 628 | 0 | 628 |
+| Architect | 523 | 105 | 628 |
+| Numerical completion year | 331 | 297 | 628 |
+| Year investigated, unavailable (—) | 53 | — | 628 |
+| Year pending | 244 | — | 628 |
+| Building type | 544 | 84 | 628 |
+| Location more specific than Singapore (research field) | 440 | 188 | 628 |
+| Coordinates (both; legacy metric) | 69 | 559 | 628 |
+| Collection tags | 620 | 8 | 628 |
+| Perspectives | 0 | 628 | 628 |
+| Research references | 592 | 36 | 628 |
+| Public location label (provisional) | 288 | 340 | 628 |
+| Disclosure default assigned (exact/approximate) | 434 | 194 | 628 |
+| Disclosure-aware field coverage (not publication approval) | 111 | 517 | 628 |
+| App-listed | 60 | 568 | 628 |
 
-Disclosure defaults: 300 exact, 112 approximate, 193 review. Basic five-field count using research location and numerical year: 251. Approximate records require a safe public area label, not dwelling coordinates.
+Disclosure defaults: 300 exact, 134 approximate, 194 review. Basic five-field count using research location and numerical year: 255. Approximate records require a safe public area label, not dwelling coordinates.
 
 ### Operational queue
 
@@ -274,3 +274,8 @@ LOOK: two previously held records added: Gemmill Lane 2000 from official Vietnam
 ### Increment: SCDA and RT+Q source-first batch
 
 SCDA: official architecture index exposes only seven cards in reader, two overseas and one temporary Cuscaden show gallery; homepage and indexed project detail pages provide more works but Year is not explicit completion (NDC 2011 vs existing 2014; SkyTerrace 2009 vs 2015). Retain seven investigated-unavailable years rather than use design years. BCA QHP confirms realized Amber Park, 19 Nassim and Cuscaden Reserve, but Year is not explicitly TOP/completion so not adopted. Six existing broad locations supplemented (not verified exact addresses); seven references checked. PDA 2006 profile gives three built works with dates: Andrew Road 2002, Dalvey Estate 2004, Lincoln Modern 2003, adopted as provisional project years. Dalvey Estate award-address identities not merged without evidence; no precise private address added. TwentyOne Angullia Park and SAM redesign scope/realization still pending, no numerical years adopted. SCDA 14 tagged. Sources: https://scdaarchitects.com/architecture ; https://pda.designsingapore.org/award-recipients/2006/chan-soo-khian/. RT+Q: official indexed project pages expose consistent Location / Completion Year / Awards fields. Added 16 domestic realized candidates (13 individual houses, three collective/mixed-use developments), filled three existing years and applied practice tag to all seven existing RT+Q rows; three new SIA design-award tags, shortlist not counted. New private houses have Singapore only, no exact addresses or coordinates; public labels blank. No search for private locations. Commercial/interior prototype and overseas entries not added; category coverage partial. Source: https://www.rtnq.com/. Current 605 active, 305 numeric, 55 unknown, 245 pending, 251 basic five fields, 107 disclosure-aware coverage. Efficiency decision: prioritize sources with explicit completion/status and extract multiple fields from search batches; once a source's date semantics are unreliable, switch to bounded alternative or next practice rather than repeat searches. Next: RT+Q remaining indexed pages, including housing/commercial and unresolved earlier records, then next structured practice. No production changes or coordinates.
+
+
+### Increment: RT+Q official house and housing index closure
+
+Found accessible official category indexes https://rtnq.com/projects-house.html (40 entries) and https://rtnq.com/projects-housing.html (8 entries). House index: 38 domestic realised candidates (21 new, 16 existing practice records, one existing AHA Cable Road 2011 award matched), two overseas. Housing index: three domestic (Petit Jervois and Green Collection existing, Houses with Cuts new), five overseas. Added one further domestic house, Oei Tiong Ham Park, from indexed official detail outside current house list. Total 23 new, three existing rows updated; all new entries carry explicit Completion Year. House of Gables alias matched to House with Gables using the 2021 SIA Merit Award; Petit Jervois 2022 confirmed by practice; Cable Road 2009 restoration matches URA 2011 award (award date not used as completion). SIA tags added for three official award/mention records; PDA honourable mentions not treated as wins. Cairnhill/Cable private records use generic category links rather than address-bearing detail slugs; broad locations only, no private coordinates. Exact location for most houses remains unavailable and public location intentionally blank. House and housing listed scopes processed, not full oeuvre; commercial index inaccessible, interior and other scope not reviewed. Kampung House and House with Layers remain unresolved. Source-first improvement: search exact category index, batch click linked detail pages, match current register, aggregate updates once. Current 628 active, 331 numeric, 53 unknown, 244 pending, 255 basic numeric-year records, RT+Q 47. Next: Kay Ngee Tan Architects official category navigation (common project links available), then W Architects public archive. No production changes or coordinates.
