@@ -100,27 +100,27 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-Active domestic candidates: 488. Six excluded rows (two overseas, four duplicates). Field presence is not verified publication readiness.
+Active domestic candidates: 487. Seven excluded rows (two overseas, five duplicates). Field presence is not verified publication readiness.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
-| Building identity/name | 488 | 0 | 488 |
-| Architect | 347 | 141 | 488 |
-| Numerical completion year | 157 | 331 | 488 |
-| Year investigated, unavailable (—) | 31 | — | 488 |
-| Year pending | 300 | — | 488 |
-| Building type | 373 | 115 | 488 |
-| Location more specific than Singapore (research field) | 322 | 166 | 488 |
-| Coordinates (both; legacy metric) | 69 | 419 | 488 |
-| Collection tags | 480 | 8 | 488 |
-| Perspectives | 0 | 488 | 488 |
-| Research references | 451 | 37 | 488 |
-| Public location label (provisional) | 178 | 310 | 488 |
-| Disclosure default assigned (exact/approximate) | 302 | 186 | 488 |
-| Disclosure-aware field coverage (not publication approval) | 63 | 425 | 488 |
-| App-listed | 60 | 428 | 488 |
+| Building identity/name | 487 | 0 | 487 |
+| Architect | 356 | 131 | 487 |
+| Numerical completion year | 163 | 324 | 487 |
+| Year investigated, unavailable (—) | 40 | — | 487 |
+| Year pending | 284 | — | 487 |
+| Building type | 377 | 110 | 487 |
+| Location more specific than Singapore (research field) | 331 | 156 | 487 |
+| Coordinates (both; legacy metric) | 69 | 418 | 487 |
+| Collection tags | 479 | 8 | 487 |
+| Perspectives | 0 | 487 | 487 |
+| Research references | 450 | 37 | 487 |
+| Public location label (provisional) | 186 | 301 | 487 |
+| Disclosure default assigned (exact/approximate) | 305 | 182 | 487 |
+| Disclosure-aware field coverage (not publication approval) | 63 | 424 | 487 |
+| App-listed | 60 | 427 | 487 |
 
-Disclosure defaults: 252 exact, 50 approximate, 186 review. Approximate records require a safe public area label, not dwelling coordinates. Basic five-field count using research location and numerical year: 134.
+Disclosure defaults: 254 exact, 51 approximate, 182 review. Basic five-field count using research location and numerical year: 140. Approximate records require a safe public area label, not dwelling coordinates. No new coordinates.
 
 ### Operational queue
 
@@ -219,3 +219,7 @@ Ten existing blank years filled with official DP regional project dates, ten add
 ### Increment: DP historic award and project index reconciliation
 
 Added 11 provisional Singapore candidates, including four with explicit project years, Heartware Network with unknown year, and six historic SIA ADA projects awaiting basic facts. One existing year filled (Zhongshan Park 2013); seven existing SIA tags added, seven new SIA-tagged records. SIA 143, DP 108, AHA 154, PDA 57. New Majestic Hotel merges the Bukit Pasoh AHA record, retains DP architectural and Ministry of Design interior credit per PDA; Citylights conserved townhouses credited to DP per URA 2008 brochure (PDF page image checked), street-level disclosure due to townhouse use. Award year not substituted for completion. Singapore-only filter on regional award list was inaccessible; reviewed selected entries in global index, excluded unverified overseas/competition entries, and did not tag separate SIA micro/façade awards as SIA ADA. Full historic index not exhausted. Active 488; 157 numeric years, 31 unknown, 300 pending; no new coordinates or production changes. Next: remaining award-list entries and URA individual AHA documents to resolve missing architects. Sources: https://www.dpaconsultants.in/awards/listing/ ; https://pda.designsingapore.org/award-recipients/2006/new-majestic-hotel/ ; https://www.dpa.com.sg/projects/heartware-network/ .
+
+### Increment: URA AHA 2022, 2024 and 2026 project teams
+
+Reviewed URA 2022 and 2024 annexes and 2026 HTML team credits, plus architect and NParks official project pages. Nine previously blank architect fields filled, six numerical years and nine investigated-unknown years recorded. Year refers to the selected restoration, not original construction or award year. Raffles 2019, St James 2018, Gallop Extension 2021, Bukit Timah Railway Station 2022, St Joseph's Church 2022, Parochial House 2024. Temasek Shophouse merged with 28 Orchard Road AHA alias; phase-specific year remains pending due to 2019 and later works. Jiak Kim House warehouses kept distinct from Riviere residential towers. Emerald Hill private residence marked approximate with neighbourhood-only public label; existing raw identity still requires sanitized export review. Added AHA memberships to St Joseph's, Blessed Sacrament and Temasek Shophouse; AHA total 156 after merging alias. SIA 144, SCDA 11. Active 487, 163 numeric years, 40 unknown, 284 pending. PDF annex text accessible, screenshot attempts failed; no image verification claimed. First write failed; retry succeeded. No new coordinates or production changes. Next: use older URA award annexes to fill architect and use gaps in batches, retain unknown when official sources omit details.
