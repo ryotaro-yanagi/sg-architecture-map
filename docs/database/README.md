@@ -106,13 +106,13 @@ Active domestic candidates: 472. Four excluded rows (two overseas, two duplicate
 |---|---:|---:|---:|
 | Building identity/name | 472 | 0 | 472 |
 | Architect | 329 | 143 | 472 |
-| Completion year | 87 | 385 | 472 |
+| Completion year | 96 | 376 | 472 |
 | Building type | 355 | 117 | 472 |
 | Location more specific than Singapore (research field) | 285 | 187 | 472 |
 | Coordinates (both; legacy metric) | 69 | 403 | 472 |
 | Collection tags | 464 | 8 | 472 |
 | Perspectives | 0 | 472 | 472 |
-| Research references | 412 | 60 | 472 |
+| Research references | 421 | 51 | 472 |
 | Public location label (provisional) | 148 | 324 | 472 |
 | Disclosure default assigned (exact/approximate) | 292 | 180 | 472 |
 | Disclosure-aware field coverage (not publication approval) | 63 | 409 | 472 |
@@ -165,3 +165,7 @@ Architecture.csv now has location_disclosure and public_location columns. Among 
 ### Increment: building use and disclosure-aware dashboard
 
 Provisionally classified or corrected 70 uses, including obvious named institutions, commercial developments and heritage landmarks. Unspecified uses fell from 181 to 117. Confirmed Golden Bell Mansion is the same site as 10 Pender Road (URA/SLA records); excluded duplicate, retained audit row. Refined four records using DP project pages and VIIO management/property information. Existing source references preserved. Address-only heritage records remain in review rather than inferred to be public. No further private-house area labels or coordinates acquired; eight of 49 have provisional street labels. No production changes. The dashboard now uses a disclosure-aware field-presence metric rather than treating exact coordinates as necessary for all homes. Next: resolve remaining 117 missing uses, verify facility-level disclosure, obtain safe area labels for private houses and test a sanitized public export; do not publish the research CSV directly.
+
+### Increment: DP completion years and export logic check
+
+Filled nine previously blank completion years, including YOTEL 2018 and Hotel Fort Canning 2011 as stated by DP's regional site (opening dates may differ). Fullerton Bay Hotel remains 2010 provisionally; DP regional hospitality page gives 2009, so phase/date conflict requires review. Current 472 active candidates, 96 years, 421 references, 89 legacy five-field records, 63 disclosure-aware field-coverage records. Actual CSV fetched and checked using the same parser and filter logic as export-preview.mjs in a JS execution environment: 476 physical rows, 32 preview records, unique IDs, no private-house or excluded records, no raw address/reference fields in output. 28 listed records intentionally withheld by the narrow preview allowlist (11 mixed-use, 10 collective housing, six education, one healthcare). This is a logic-equivalence check, not a direct Node invocation of the stored module. Node execution and deployment integration still pending; do not replace production data with preview. No new coordinates, private-house area labels or production changes. Next: continue primary-source year batches, review dates with conflicting phase definitions, and broaden preview only after disclosure review.
