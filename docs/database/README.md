@@ -100,27 +100,27 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-Active domestic candidates: 586. Ten excluded rows (two overseas, seven duplicates, one unbuilt). Field presence is not verified publication readiness.
+Active domestic candidates: 605. Ten excluded rows (two overseas, seven duplicates, one unbuilt). Field presence is not verified publication readiness.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
-| Building identity/name | 586 | 0 | 586 |
-| Architect | 480 | 106 | 586 |
-| Numerical completion year | 283 | 303 | 586 |
-| Year investigated, unavailable (—) | 58 | — | 586 |
-| Year pending | 245 | — | 586 |
-| Building type | 502 | 84 | 586 |
-| Location more specific than Singapore (research field) | 427 | 159 | 586 |
-| Coordinates (both; legacy metric) | 69 | 517 | 586 |
-| Collection tags | 578 | 8 | 586 |
-| Perspectives | 0 | 586 | 586 |
-| Research references | 550 | 36 | 586 |
-| Public location label (provisional) | 277 | 309 | 586 |
-| Disclosure default assigned (exact/approximate) | 397 | 189 | 586 |
-| Disclosure-aware field coverage (not publication approval) | 105 | 481 | 586 |
-| App-listed | 60 | 526 | 586 |
+| Building identity/name | 605 | 0 | 605 |
+| Architect | 499 | 106 | 605 |
+| Numerical completion year | 305 | 300 | 605 |
+| Year investigated, unavailable (—) | 55 | — | 605 |
+| Year pending | 245 | — | 605 |
+| Building type | 521 | 84 | 605 |
+| Location more specific than Singapore (research field) | 437 | 168 | 605 |
+| Coordinates (both; legacy metric) | 69 | 536 | 605 |
+| Collection tags | 597 | 8 | 605 |
+| Perspectives | 0 | 605 | 605 |
+| Research references | 569 | 36 | 605 |
+| Public location label (provisional) | 285 | 320 | 605 |
+| Disclosure default assigned (exact/approximate) | 412 | 193 | 605 |
+| Disclosure-aware field coverage (not publication approval) | 107 | 498 | 605 |
+| App-listed | 60 | 545 | 605 |
 
-Disclosure defaults: 300 exact, 97 approximate, 189 review. Basic five-field count using research location and numerical year: 247. Approximate records require a safe public area label, not dwelling coordinates.
+Disclosure defaults: 300 exact, 112 approximate, 193 review. Basic five-field count using research location and numerical year: 251. Approximate records require a safe public area label, not dwelling coordinates.
 
 ### Operational queue
 
@@ -269,3 +269,8 @@ Architecture index enumerated 27 named entries: 11 new domestic candidates with 
 ### Increment: LOOK bounded follow-up and Forum first source batch
 
 LOOK: two previously held records added: Gemmill Lane 2000 from official Vietnamese-language project page; Pasir Ris Library 2015 interior renovation from LOOK expected date plus NLB reopening record (PDF page 1 screenshot verified). Architecture index 27 entries now 13 newly added domestic across both increments, one prior match, one overseas, 12 held; Urban Design unchanged. LOOK 16 tagged. Other detail links not recovered by indexed search; no repeated attempts. Toa Payoh 2015 scope, LKC campus phase, and remaining realization/detail uncertainties held; do not infer actual year from expected metadata. Proposal list not audited. Forum: seven category pages attempted, direct text empty, indexed Healthcare list six and Upcoming six recovered; official project pages plus firm's Publications index and public-body records used as bounded alternatives. 14 new provisional records, four existing rows updated (Yale-NUS co-credit and 2015; Assumption location; Jurong Town Hall restoration 2017; 61 Robinson source). Jurong original construction 1974 by Architects Team 3, distinct from 2017 Forum/WSP restoration; existing AHA row refers to restoration. URA Skyline text retrieved, screenshot inaccessible. Eunos service opening late 2021 supported by 2023 MOH statement; later 2025 speech gives June 2022, possible ceremony/date distinction unresolved; 2021 provisional proxy. KTP-NUCMI and Assyafaah use opening/service-year proxies. 2017 6 Derbyshire is official project year; not independently certified. Publication list supports provisional project attribution, not completion dates: no publication years substituted for construction years; seven Forum new rows use em dash after bounded source review. Later alterations, current survival, geographic precision and phase for publication-list projects require review. Forum's Kwong Wai Shiu nursing home not merged with historic hospital; Alexandra facility, Pasir Ris nursing home, other category and residential entries remain pending. No contractor/media follow-up, no coordinates or production changes. Current 586 active; 283 numerical, 58 unknown, 245 pending; 247 basic numerical-year, 105 disclosure-aware field coverage. Forum 21. Next: move to another accessible structured practice index (SCDA or other eligible practice); no repeated retries of LOOK/Forum category URLs.
+
+
+### Increment: SCDA and RT+Q source-first batch
+
+SCDA: official architecture index exposes only seven cards in reader, two overseas and one temporary Cuscaden show gallery; homepage and indexed project detail pages provide more works but Year is not explicit completion (NDC 2011 vs existing 2014; SkyTerrace 2009 vs 2015). Retain seven investigated-unavailable years rather than use design years. BCA QHP confirms realized Amber Park, 19 Nassim and Cuscaden Reserve, but Year is not explicitly TOP/completion so not adopted. Six existing broad locations supplemented (not verified exact addresses); seven references checked. PDA 2006 profile gives three built works with dates: Andrew Road 2002, Dalvey Estate 2004, Lincoln Modern 2003, adopted as provisional project years. Dalvey Estate award-address identities not merged without evidence; no precise private address added. TwentyOne Angullia Park and SAM redesign scope/realization still pending, no numerical years adopted. SCDA 14 tagged. Sources: https://scdaarchitects.com/architecture ; https://pda.designsingapore.org/award-recipients/2006/chan-soo-khian/. RT+Q: official indexed project pages expose consistent Location / Completion Year / Awards fields. Added 16 domestic realized candidates (13 individual houses, three collective/mixed-use developments), filled three existing years and applied practice tag to all seven existing RT+Q rows; three new SIA design-award tags, shortlist not counted. New private houses have Singapore only, no exact addresses or coordinates; public labels blank. No search for private locations. Commercial/interior prototype and overseas entries not added; category coverage partial. Source: https://www.rtnq.com/. Current 605 active, 305 numeric, 55 unknown, 245 pending, 251 basic five fields, 107 disclosure-aware coverage. Efficiency decision: prioritize sources with explicit completion/status and extract multiple fields from search batches; once a source's date semantics are unreliable, switch to bounded alternative or next practice rather than repeat searches. Next: RT+Q remaining indexed pages, including housing/commercial and unresolved earlier records, then next structured practice. No production changes or coordinates.
