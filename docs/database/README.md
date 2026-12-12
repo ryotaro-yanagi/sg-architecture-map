@@ -45,3 +45,7 @@ Award years, images, jury statements and detailed prize classifications are not 
 5. Review changes before integrating into the application. Eventually generate app data and overview from a single authoritative register; until then this CSV is a staging register, not a second independently maintained master.
 
 Use Collections.csv to track completed, partial and unstarted surveys. Do not claim completeness unless the scope and all entries have been checked.
+
+## Research increment — 2026-12-12
+
+Current register: 144 provisional rows (60 application records, 69 legacy-only records, 15 newly researched candidates). GoodLife! Makan was already present and received PDA/DP membership. New candidates are checking/unlisted; blank app and legacy IDs are deliberate until identity reconciliation. Years and exact locations remain blank or approximate where not verified. Pei practice, OMA, ZHA, Jean Nouvel and PDA award sources were surveyed in part only. CapitaSpring credit includes BIG, CRA and RSP. No award or practice is marked complete. Next: complete PDA by edition and survey Pritzker practices systematically; reconcile aliases before ID assignment. No app changes.
