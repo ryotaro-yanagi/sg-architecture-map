@@ -100,27 +100,27 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-Active domestic candidates: 478. Five excluded rows (two overseas, three duplicates). Field presence is not verified publication readiness.
+Active domestic candidates: 488. Six excluded rows (two overseas, four duplicates). Field presence is not verified publication readiness.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
-| Building identity/name | 478 | 0 | 478 |
-| Architect | 335 | 143 | 478 |
-| Numerical completion year | 152 | 326 | 478 |
-| Year investigated, unavailable (—) | 30 | — | 478 |
-| Year pending | 296 | — | 478 |
-| Building type | 361 | 117 | 478 |
-| Location more specific than Singapore (research field) | 317 | 161 | 478 |
-| Coordinates (both; legacy metric) | 69 | 409 | 478 |
-| Collection tags | 470 | 8 | 478 |
-| Perspectives | 0 | 478 | 478 |
-| Research references | 439 | 39 | 478 |
-| Public location label (provisional) | 175 | 303 | 478 |
-| Disclosure default assigned (exact/approximate) | 297 | 181 | 478 |
-| Disclosure-aware field coverage (not publication approval) | 63 | 415 | 478 |
-| App-listed | 60 | 418 | 478 |
+| Building identity/name | 488 | 0 | 488 |
+| Architect | 347 | 141 | 488 |
+| Numerical completion year | 157 | 331 | 488 |
+| Year investigated, unavailable (—) | 31 | — | 488 |
+| Year pending | 300 | — | 488 |
+| Building type | 373 | 115 | 488 |
+| Location more specific than Singapore (research field) | 322 | 166 | 488 |
+| Coordinates (both; legacy metric) | 69 | 419 | 488 |
+| Collection tags | 480 | 8 | 488 |
+| Perspectives | 0 | 488 | 488 |
+| Research references | 451 | 37 | 488 |
+| Public location label (provisional) | 178 | 310 | 488 |
+| Disclosure default assigned (exact/approximate) | 302 | 186 | 488 |
+| Disclosure-aware field coverage (not publication approval) | 63 | 425 | 488 |
+| App-listed | 60 | 428 | 488 |
 
-Disclosure defaults: 248 exact, 49 approximate, 181 review. Approximate records require a safe public area label, not dwelling coordinates. Basic five-field count using research location and numerical year: 129.
+Disclosure defaults: 252 exact, 50 approximate, 186 review. Approximate records require a safe public area label, not dwelling coordinates. Basic five-field count using research location and numerical year: 134.
 
 ### Operational queue
 
@@ -215,3 +215,7 @@ Processed ten existing blank years (three numerical, seven investigated unavaila
 ### Increment: DP individual project pages
 
 Ten existing blank years filled with official DP regional project dates, ten addresses refined, two new candidates (Four Acres Singapore and Freemasons' Hall) added. DP tag count 95. Wisma Atria 2012 refers to alteration project; Mandarin Gallery 2009 likewise. SIA tags added for Wisma Atria and Four Acres from DP award credits. Existing campus disclosure review preserved; new candidates conservatively review. Freemasons' Hall address not established. RT+Q Kampung House and LAUD My First Skool remain pending: exact matching official project results not obtained, no unknown-year designation yet. 478 active, 152 numerical, 30 unknown, 296 pending, 129 basic numeric-year records. No new coordinates or production changes. Official DP award index also supplies older SIA and heritage leads; use as next batch for collection reconciliation, without treating award year as completion. Some direct URL opens fail although indexed official page text is retrievable. Retain references per row.
+
+### Increment: DP historic award and project index reconciliation
+
+Added 11 provisional Singapore candidates, including four with explicit project years, Heartware Network with unknown year, and six historic SIA ADA projects awaiting basic facts. One existing year filled (Zhongshan Park 2013); seven existing SIA tags added, seven new SIA-tagged records. SIA 143, DP 108, AHA 154, PDA 57. New Majestic Hotel merges the Bukit Pasoh AHA record, retains DP architectural and Ministry of Design interior credit per PDA; Citylights conserved townhouses credited to DP per URA 2008 brochure (PDF page image checked), street-level disclosure due to townhouse use. Award year not substituted for completion. Singapore-only filter on regional award list was inaccessible; reviewed selected entries in global index, excluded unverified overseas/competition entries, and did not tag separate SIA micro/façade awards as SIA ADA. Full historic index not exhausted. Active 488; 157 numeric years, 31 unknown, 300 pending; no new coordinates or production changes. Next: remaining award-list entries and URA individual AHA documents to resolve missing architects. Sources: https://www.dpaconsultants.in/awards/listing/ ; https://pda.designsingapore.org/award-recipients/2006/new-majestic-hotel/ ; https://www.dpa.com.sg/projects/heartware-network/ .
