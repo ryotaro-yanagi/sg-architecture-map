@@ -57,3 +57,7 @@ Reviewed the 15 official edition index pages: 2006–2016, 2018, 2020, 2023, 202
 ## SIA survey — 2026-12-12
 
 Reviewed official 2023, 2024 and 2025 results (Design and Merit awards). Added 42 candidates and tagged four existing records; register now 214 provisional rows, 60 app-listed, 154 unlisted, 46 SIA-tagged. Excluded overseas and travelling exhibition entries from this pass. Cloister House (HYLA in 2024 SIA versus existing Formwerkz record) requires identity check; Wanderlust Hotel has different renovation credit (FARM), retained existing credit pending review. No exact coordinates or completion years invented; new rows are checking. Earlier SIA editions and 2026 results status outstanding. Sources: https://sia.org.sg/awards/siaada2023/ ; https://sia.org.sg/awards/siaada2024/ ; https://sia.org.sg/sia-design-awards-2025-annoucement-of-results/ . No changes to app data or IDs.
+
+## SIA historical survey increment
+
+2019 official annual report pp. 14–15 consulted; added 11 candidates and tagged existing Formwerkz Cloister House and Kampung Admiralty. Jewel Changi Airport tagged from official 2020 award account on 2021 page. Register 225 provisional rows, 60 SIA-tagged. 2019 remains partial: verify Sparkletots identity, Void Deck Pavilion and interior works, and full results. HYLA Cloister House remains a separate unresolved identity. No application changes. Sources: https://apex.sia.org.sg/xshare/SIA_Annual_Report_2019-2020.pdf ; https://sia.org.sg/awards/siaada2021/ .
