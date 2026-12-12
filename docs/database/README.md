@@ -100,14 +100,14 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-Active domestic candidates: 487. Seven excluded rows (two overseas, five duplicates). Field presence is not verified publication readiness.
+Active domestic candidates: 487. Eight excluded rows (two overseas, five duplicates, one unbuilt). Field presence is not verified publication readiness.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
 | Building identity/name | 487 | 0 | 487 |
 | Architect | 356 | 131 | 487 |
-| Numerical completion year | 163 | 324 | 487 |
-| Year investigated, unavailable (—) | 40 | — | 487 |
+| Numerical completion year | 165 | 322 | 487 |
+| Year investigated, unavailable (—) | 38 | — | 487 |
 | Year pending | 284 | — | 487 |
 | Building type | 377 | 110 | 487 |
 | Location more specific than Singapore (research field) | 331 | 156 | 487 |
@@ -115,12 +115,12 @@ Active domestic candidates: 487. Seven excluded rows (two overseas, five duplica
 | Collection tags | 479 | 8 | 487 |
 | Perspectives | 0 | 487 | 487 |
 | Research references | 450 | 37 | 487 |
-| Public location label (provisional) | 186 | 301 | 487 |
-| Disclosure default assigned (exact/approximate) | 305 | 182 | 487 |
+| Public location label (provisional) | 185 | 302 | 487 |
+| Disclosure default assigned (exact/approximate) | 304 | 183 | 487 |
 | Disclosure-aware field coverage (not publication approval) | 63 | 424 | 487 |
 | App-listed | 60 | 427 | 487 |
 
-Disclosure defaults: 254 exact, 51 approximate, 182 review. Basic five-field count using research location and numerical year: 140. Approximate records require a safe public area label, not dwelling coordinates. No new coordinates.
+Disclosure defaults: 253 exact, 51 approximate, 183 review. Basic five-field count using research location and numerical year: 142. Approximate records require a safe public area label, not dwelling coordinates.
 
 ### Operational queue
 
@@ -223,3 +223,15 @@ Added 11 provisional Singapore candidates, including four with explicit project 
 ### Increment: URA AHA 2022, 2024 and 2026 project teams
 
 Reviewed URA 2022 and 2024 annexes and 2026 HTML team credits, plus architect and NParks official project pages. Nine previously blank architect fields filled, six numerical years and nine investigated-unknown years recorded. Year refers to the selected restoration, not original construction or award year. Raffles 2019, St James 2018, Gallop Extension 2021, Bukit Timah Railway Station 2022, St Joseph's Church 2022, Parochial House 2024. Temasek Shophouse merged with 28 Orchard Road AHA alias; phase-specific year remains pending due to 2019 and later works. Jiak Kim House warehouses kept distinct from Riviere residential towers. Emerald Hill private residence marked approximate with neighbourhood-only public label; existing raw identity still requires sanitized export review. Added AHA memberships to St Joseph's, Blessed Sacrament and Temasek Shophouse; AHA total 156 after merging alias. SIA 144, SCDA 11. Active 487, 163 numeric years, 40 unknown, 284 pending. PDF annex text accessible, screenshot attempts failed; no image verification claimed. First write failed; retry succeeded. No new coordinates or production changes. Next: use older URA award annexes to fill architect and use gaps in batches, retain unknown when official sources omit details.
+
+## Source-first batch workflow
+
+Replace repeated project-name searches with an official source inventory and one extraction rule per source. Enumerate the official index first; compare its project names/aliases to Architecture.csv; fetch the accessible detail pages in batches; collect all available core fields at once. Reuse the source pattern across all listed entries. Do not collect photos or descriptive text. Exclude explicitly unbuilt and overseas works, keep uncertain realization pending. Use only official practice, award and public-body sources. Stop after one bounded fallback when the source omits an item; use — for investigated unavailable years and leave access failures pending. Mark the specific published index checked only when all of its accessible entries and exceptions are accounted for; do not claim the entire practice's oeuvre is exhaustive. Keep source coverage distinct from field coverage. Batch writes and regenerate counts once per source, not once per building.
+
+Pilot source patterns:
+- MKPL: https://mkpl.sg/projects/ lists 31 selected entries; detail links under /projects/ failed in the web reader, but the same slugs at the root worked for all six pages tested. Extract Status (Completed/Completion YYYY), Location, title, and project scope. Completion due on YYYY is not actual completion; Not built excludes the work. Six-page pilot added Pool by the Woods (2010), corrected NTU Faculty Housing to 2016, excluded Orchard Suites (Not built), and recorded direct sources for the three housing projects whose years are stated only as forecasts. The three existing unknown-year values remain unknown. Remaining index entries still need coverage checks, so MKPL source is not closed.
+- WOHA: https://woha.net/projects/ exposes 84 projects and Singapore/Built filters, but most project cards were not accessible in the text reader. Use accessible filtered index or official project links; individual pages expose completion and location. No full filtered count verified.
+- RSP: https://rsp.design/office/singapore/ direct access failed in the reader; indexed official project pages expose Completion and Location. Use accessible index/pagination if available, otherwise bounded domain-search batch; no claim of complete coverage.
+- URA: https://www.ura.gov.sg/conservation/architectural-heritage-awards/past-aha-winners/ provides year-grouped links to official award project PDFs. Extract project names and architect credits; do not infer completion from award year. Batch by year. Preserve location disclosure restrictions.
+
+Pilot changed the active register from 487 to 487 (+1 new, -1 unbuilt); 165 numerical years, 38 investigated unknown, 284 pending; 142 numeric-year basic-field records. No new coordinates or production changes. This was a parallel web-reader batch, not a fully automated crawler; no measured throughput claim. Next: complete the accessible MKPL index, then apply the same method to other source structures rather than reopening individual records repeatedly.
