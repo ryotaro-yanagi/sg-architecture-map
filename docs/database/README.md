@@ -100,27 +100,27 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-Active domestic candidates: 530. Eight excluded rows (two overseas, five duplicates, one unbuilt). Field presence is not verified publication readiness.
+Active domestic candidates: 529. Nine excluded rows (two overseas, six duplicates, one unbuilt). Field presence is not verified publication readiness.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
-| Building identity/name | 530 | 0 | 530 |
-| Architect | 401 | 129 | 530 |
-| Numerical completion year | 213 | 317 | 530 |
-| Year investigated, unavailable (—) | 40 | — | 530 |
-| Year pending | 277 | — | 530 |
-| Building type | 424 | 106 | 530 |
-| Location more specific than Singapore (research field) | 367 | 163 | 530 |
-| Coordinates (both; legacy metric) | 69 | 461 | 530 |
-| Collection tags | 522 | 8 | 530 |
-| Perspectives | 0 | 530 | 530 |
-| Research references | 494 | 36 | 530 |
-| Public location label (provisional) | 222 | 308 | 530 |
-| Disclosure default assigned (exact/approximate) | 346 | 184 | 530 |
-| Disclosure-aware field coverage (not publication approval) | 73 | 457 | 530 |
-| App-listed | 60 | 470 | 530 |
+| Building identity/name | 529 | 0 | 529 |
+| Architect | 413 | 116 | 529 |
+| Numerical completion year | 218 | 311 | 529 |
+| Year investigated, unavailable (—) | 50 | — | 529 |
+| Year pending | 261 | — | 529 |
+| Building type | 431 | 98 | 529 |
+| Location more specific than Singapore (research field) | 369 | 160 | 529 |
+| Coordinates (both; legacy metric) | 69 | 460 | 529 |
+| Collection tags | 521 | 8 | 529 |
+| Perspectives | 0 | 529 | 529 |
+| Research references | 493 | 36 | 529 |
+| Public location label (provisional) | 228 | 301 | 529 |
+| Disclosure default assigned (exact/approximate) | 350 | 179 | 529 |
+| Disclosure-aware field coverage (not publication approval) | 73 | 456 | 529 |
+| App-listed | 60 | 469 | 529 |
 
-Disclosure defaults: 285 exact, 61 approximate, 184 review. Basic five-field count using research location and numerical year: 185. Approximate records require a safe public area label, not dwelling coordinates.
+Disclosure defaults: 289 exact, 61 approximate, 179 review. Basic five-field count using research location and numerical year: 190. Approximate records require a safe public area label, not dwelling coordinates.
 
 ### Operational queue
 
@@ -247,3 +247,7 @@ Official Projects filter/sitemap/API reader access failed; https://woha.net/awar
 ### Increment: RSP official indexed portfolio batch
 
 RSP projects index and indexed Singapore office archives (pages 1, 3, 4, 5) exposed project names; direct opens of all five archive pages failed and page 2 was not recovered, so full coverage remains partial. Batch retrieved official individual project records with Completion, Location, Services and collaborator fields; 26 domestic candidates added. Excluded UWCSEA Tengah (2032 future), overseas/concepts, Pacific Integrated Logistics (engineering only), and did not use inconsistent Clarke Quay duplicate page containing Dubai metadata. T1 retail west 2022 not added separately from T1 expansion pending scope reconciliation. Added RSP credit to CapitaGreen, retained 2014 from Toyo Ito explicit completion list over RSP 2015. CapitaSpring existing 2022 retained provisionally, RSP 2021 conflict logged. i12 Katong legacy DP-only credit not supported for selected 2021 AEI; use RSP official credit, retain legacy reconciliation flag for possible earlier scope. SIA tags added to ION and Pinnacle. Wilmar and 28 Ayer Rajah Crescent marked investigated unknown after bounded official-source checks; award year or original construction year not used for retrofit. Co-design practices retained where identified by official pages. Some sources specify Singapore only; no invented addresses. RSP 43 tagged (41 numerical, 2 unknown, zero pending); DP 107; SIA 147. Current total 530; 213 numeric, 40 unknown, 277 pending, 185 basic numeric-year records, 73 disclosure-aware field coverage. No coordinates or production edits. Next source: URA older award records to resolve missing architect/use fields, or DP remaining accessible project lists; do not repeat inaccessible RSP archive requests.
+
+### Increment: URA 2015–2018 award documents
+
+2016–2018 listed projects have architect credits accounted for (13 award entries); 2018 five and 2017 three are available in annual annexes. 2015 three of four have architect credits already known or newly obtained; Alkaff Upper Serangoon Mosque named but architect/year pending due to inaccessible individual PDF. 2019 105 Onan Road PDF inaccessible, Temasek Shophouse year/phase remains pending. Updated 17 rows including one duplicate exclusion (320 Havelock Road merged into The Warehouse Hotel with Zarch architectural and Asylum interior credit). Net +12 known architect records, +7 known types, +5 numerical years, +10 unknown years. Numerical year sources: FARM Great Madras 2018 explicit completion, GreenhilLi ACM wings 2015 project year, Architects 61 Cathedral 2016 and Capitol Piazza 2015 completed index, Zarch Warehouse Hotel 2016 project-year tag (not award/opening year). Other years not given in inspected award documents marked — under bounded source rule, no claim of exhaustive investigation. PDF page screenshot attempts failed; extracted text used. 72 Club Street use remains uncertain. South Beach conservation remains distinct from Foster new development. No new coordinates or production changes. AHA 156, Forum 6, W Architects 6. Next: URA 2011–2014 source groups; avoid repeatedly requesting inaccessible PDF links. Architects 61 project index is also a reusable source for future credit/year reconciliation.
