@@ -15,7 +15,7 @@ Collect realised architecture in Singapore.
   - B — Design practices of SIA Gold Medal or PDA Designer of the Year recipients (architecture).
   - C — Practices documented as practices by the Singapore Architecture Collection.
 - Heritage: publicly designated or documented historic architecture.
-- Other: independent editorial discoveries.
+- Other: deferred; do not create new editorial records for now. Potential user-submitted additions are a future design question, not part of the current register workflow.
 
 Use official practice credits, not a forensic reconstruction of individual authorship. Enumerate all qualifying practices under the same rules. Confirm scope before declaring coverage complete.
 
@@ -106,21 +106,21 @@ Active domestic candidates: 728. Ten excluded rows (two overseas, seven duplicat
 |---|---:|---:|---:|
 | Building identity/name | 728 | 0 | 728 |
 | Architect | 606 | 122 | 728 |
-| Numerical completion year | 460 | 268 | 728 |
+| Numerical completion year | 461 | 267 | 728 |
 | Year investigated, unavailable (—) | 59 | — | 728 |
-| Year pending | 209 | — | 728 |
+| Year pending | 208 | — | 728 |
 | Building type | 653 | 75 | 728 |
-| Location more specific than Singapore (research field) | 553 | 175 | 728 |
+| Location more specific than Singapore (research field) | 557 | 171 | 728 |
 | Coordinates (both; legacy metric) | 69 | 659 | 728 |
 | Collection tags | 720 | 8 | 728 |
 | Perspectives | 0 | 728 | 728 |
 | Research references | 692 | 36 | 728 |
-| Public location label (provisional) | 326 | 402 | 728 |
+| Public location label (provisional) | 329 | 399 | 728 |
 | Disclosure default assigned (exact/approximate) | 465 | 263 | 728 |
 | Disclosure-aware field coverage (not publication approval) | 116 | 612 | 728 |
 | App-listed | 60 | 668 | 728 |
 
-Disclosure defaults: 326 exact, 139 approximate, 263 review. Basic five-field count using research location and numerical year: 335. Approximate records require a safe public area label, not dwelling coordinates.
+Disclosure defaults: 326 exact, 139 approximate, 263 review. Basic five-field count using research location and numerical year: 340. Approximate records require a safe public area label, not dwelling coordinates.
 
 ### Operational queue
 
@@ -309,3 +309,14 @@ User questioned register size. Pre-batch audit of 722 active candidates: 339 awa
 ### Increment: existing award candidates — missing basic fields
 
 No new candidates. 16 existing PDA/SIA records updated from official practice, award and public body pages. Added 14 numerical years, 1 investigated-unavailable years, 3 architect fields and 12 specific research locations. Gardens by the Bay Bay South uses Grant Associates (landscape lead), Wilkinson Eyre (design consultant), CPG (architect), 2012 explicit completion; do not conflate with separately recorded garden structures. T4 credits SAA and Benoy (concept/interior) from PDA and Japanese MLIT award record; 2017 operating year proxy. State Courts 2019 explicit CPG date, not 2023 ceremony; SDE1 & 3 grouped retrofit 2021/2023 uses final year 2023; Mandai North 2025 explicit CPG completion. Aedas renamed Sandcrawler to Eclipse, same project, 2013. Bishan Park 2012; Jurong Eco-Garden 2014 opening proxy and later refurbishment noted. library@orchard 2014 opening proxy; NLB announced closure for revamp in 2024 and expected full reopening second half 2026, current state and retention of award-winning interior must be checked before publication. Future of Us 2015 and AirMesh 2019, both retain candidates but temporary/exhibition scope and current existence unresolved (SUTD explicitly calls AirMesh temporary). New Majestic 2006 built date, survival of original intervention unverified. Stephen Riady Centre 2013 annual report text, screenshot attempted but inaccessible. The Kallang 2014 project-year proxy, Arup Associates sports venue architecture credit supplemented. Lucky Shophouse architect confirmed by PDA; official year unavailable after bounded check, no nonofficial date or private address adopted. No new coordinates, no production edits, no verification of current visitability. Next: remaining PDA/SIA year gaps, prioritize official CPG/architects61 and other structured practice pages; keep count stable unless new independently qualifying works identified.
+
+
+### Increment: ABC selection audit and bounded existing-record updates
+
+Audit of all 728 active rows, based on provisional collection tags (not fresh individual eligibility verification): award/AEP/National Monuments union 384; A-tagged 34; B-associated practice-tagged 433; C-associated practice-tagged 144. A includes Pritzker and known laureate practice tags; B includes the current recognized-practice roster including DP (Angelene Chan), RSP (Liu Thai Ker historical affiliation, boundary provisional), WOHA, LOOK, SCDA, Kerry Hill, W, MKPL, RT+Q, Formwerkz, KNTA, Forum, RichardHO, Tangguanbee, Akitek Tenggara, MAC, AWP, Raymond Woo, MORROW, Archurban. C = W, RSP, SCDA, RT+Q, AWP (documented in SAC, all also provisionally B-associated). Disjoint priority core/A/B/C/unassigned: 384/29/307/0/8. Removing C alone under this mapping changes zero records; if RSP's historical affiliation is not accepted as blanket B eligibility, C is not redundant for all RSP works. 137 private houses, 62 core-tagged, 75 non-core; RT+Q and RichardHO together 52 non-core private houses. DP 107 total / 82 non-core; RSP 46/35; RT+Q 47/33; AWP 27/25; RichardHO 33/24. Tags and project phases may contain errors; not a verified unique map-site count. Source availability and firm size bias the result.
+
+Institutional distinction: Pritzker rewards architects' body of built work, not firms or each building (https://www.pritzkerprize.com/nominate); SIA Gold Medal recognizes career contribution and professional service (https://sia.org.sg/awards/sia-gold-medal-award/); PDA distinguishes Designer of the Year from Design of the Year (https://pda.designsingapore.org/about/about-the-award/). SAC is archival preservation and public access, not a prize (https://www.ura.gov.sg/get-involved/programmes-and-showcases/singapore-architecture-collection-sac/). RT+Q itself selected 29 out of over 170 built works for its monograph (https://www.ura.gov.sg/news/articles/unearthing-old-records-opens-new-possibilities/); illustration of representative selection, not a numerical quota. Docomomo Singapore Modernist 100 (https://www.docomomo.sg/modernist-100) illustrates work-level documentation and everyday architecture; do not add this as a new automatic collection without a scope decision.
+
+Proposed policy for user review (not yet adopted): keep building-level awards/heritage independent; A and B remain discovery routes, but require a work-specific representative selection by award institution, public architectural archive/exhibition, or an explicitly curated practice monograph/selected works (not generic full portfolio); document source and preserve practice credit/era. C becomes a work-level archival selection route or reference rather than blanket eligibility through archive participation. Same realization, architectural scope, current existence, site deduplication and disclosure checks across routes. No subjective quality score, numeric quota, or automatic exclusion by typology. All existing candidates retained; map publication subset not decided. Interim: pause broad practice-only imports and prioritize existing award/heritage gaps; Other deferred by user request. User submissions are future discussion only.
+
+Continued six existing records: JTC CleanTech Three 2022 from JTC annex p.2 (page screenshot verified); four previously Singapore-only locations refined (Singtel Waterfront Theatre, NUS E7, Raffles City, Marina One) and Fullerton original building address refined using URA. Keppel South Central completion source requires an accepted practice/public-body source or explicit exception; Fullerton combined intervention completion not inferred from award year. No new records, coordinates or production changes. Current 728 active, 340 basic fields, 461 numerical years, 59 unknown, 208 pending.
