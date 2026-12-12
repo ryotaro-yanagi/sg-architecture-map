@@ -97,3 +97,35 @@ Added 28 candidates and applied 21 existing practice tags. Register now 472 rows
 ## Data completeness audit and DP/RSP increment
 
 Added four candidates and reconciled DP/RSP tags using existing credited practice fields (60 DP, five RSP tag additions to existing rows), corrected RSP collaboration on Interlace and Funan. Register now 476 rows, two excluded overseas, 474 domestic candidates, 60 app-listed. Input coverage: name 474, architects 330, completion year 50, type 293, address more specific than Singapore 280, coordinates 60, collections 466, perspectives 0, reference 411. Input presence does not imply fact verification. Before increment 31 rows had all basic fields and coordinates; none marked verified. DP 87, RSP 17, Pritzker 35 provisional tags. Sources: https://www.dpa.com.sg/projects/tagore-substation/ ; https://rsp.design/project/ite-headquarters-ite-college-central/ ; https://rsp.design/exporting-design-seah-chee-kien-and-beh-swee-chiew/ ; https://rsp.design/28-ayer-rajah-crescent/ ; https://rsp.design/70-years-of-rsp-where-design-meets-humanity/ . Full portfolios remain partial. Prioritize basic fact and coordinate completion in batches; no production changes.
+
+## Current dashboard (2026-12-12)
+
+This dashboard separates collection coverage from record completeness and map publication. Counts exclude two overseas records. Input counts are not verified counts.
+
+| Metric | Present | Missing | Total |
+|---|---:|---:|---:|
+| Domestic candidates | 474 | — | 474 |
+| Building identity/name | 474 | 0 | 474 |
+| Architect | 330 | 144 | 474 |
+| Completion year | 59 | 415 | 474 |
+| Building type | 293 | 181 | 474 |
+| Location more specific than Singapore | 285 | 189 | 474 |
+| Coordinates (both) | 60 | 414 | 474 |
+| Collection tags | 466 | 8 | 474 |
+| Perspectives | 0 | 474 | 474 |
+| Research references | 411 | 63 | 474 |
+| Five basic fields present | 52 | 422 | 474 |
+| Five basic fields plus coordinates | 32 | 442 | 474 |
+| App-listed | 60 | 414 | 474 |
+
+### Operational queue
+
+1. Complete basic facts using architect project pages: prioritize 414 unlisted domestic candidates, group by practice/source, never guess missing years or exact coordinates.
+2. Acquire coordinates from a suitable authorized geocoding source; check building identity and pin location before publishing.
+3. Continue outstanding collection surveys separately in Collections.csv; no global collection-completion percentage until denominators are known.
+4. Resolve duplicated sites, scope, historic/renovation credits; classify Perspectives and integrate reviewed records.
+5. At each increment regenerate dashboard counts from Architecture.csv and log the actual changes. Do not treat a nonempty field as verified. A location more specific than Singapore is not necessarily an exact address.
+
+### Latest increment
+
+Ten existing WOHA records checked against official project pages. Nine previously blank completion years populated, Newton Suites corrected from 2007 to 2008, nine project locations checked and five previously Singapore-only locations refined. Two SIA memberships added from official WOHA award records (Bras Basah and Newton Suites). Kampung Admiralty 2018 follows WOHA's completion date, not opening. Station completion year follows WOHA rather than revenue service opening date. No coordinates acquired or production changes; no record promoted to verified status. Next: remaining WOHA pages, primary-source year/address batches for DP, RSP and Pritzker practices; Heritage names/credits separate. 
