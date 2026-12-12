@@ -327,3 +327,34 @@ Continued six existing records: JTC CleanTech Three 2022 from JTC annex p.2 (pag
 ### Decision: selection policy revision — user direction
 
 Supersedes the preceding ABC audit's proposed representative-work restriction. Preserve comprehensive A/B coverage, with B limited to the documented award-time affiliated practice, not all employers or later firms. No completion-year restriction based on award year. C is removed as an eligibility route; SAC remains a research reference. Other is abolished, not deferred; future user submission forms are outside the current scope. Existing 728 candidates preserved, no eligibility counts represented as reverified and no production changes. RSP confirmed by NLB: Liu Thai Ker SIA Gold Medal 2001, RSP director 1992–2017 (https://www.nlb.gov.sg/main/article-detail?cmsuuid=d2eec681-d8e4-46b4-8e77-41c6de8657b3). MORROW founded 2017 (https://rsp.design/a-tribute-to-dr-liu-thai-ker-1938-2026/); its two practice-only candidates held for independent eligibility review, no new MORROW practice imports based on Liu's 2001 award. DP confirmed PDA 2018 Angelene Chan CEO (https://pda.designsingapore.org/award-recipients/2018/); AWP confirmed Alfred Wong SIA Gold Medal 1998 (https://sia.org.sg/about-sia/historical-timeline/); SCDA confirmed Chan Soo Khian PDA 2006 (https://pda.designsingapore.org/award-recipients/2006/); Formwerkz confirmed Alan Tay PDA 2025 (https://pda.designsingapore.org/award-recipients/2025/). Award criteria https://sia.org.sg/awards/sia-gold-medal-award/ ; https://pda.designsingapore.org/about/about-the-award/. Next: audit remaining B roster and practice continuity in one source-first pass, retain independently eligible works, then resume missing field completion and qualifying portfolio surveys. No Architecture.csv changes in this increment.
+
+
+### Increment: B award-time affiliation roster audit
+
+Reviewed PDA's 15 published editions (2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2018, 2020, 2023, 2025) using official year pages and the 2025 chronology; PDF screenshots failed, HTML year pages were used to cross-check. 18 distinct architecture practices named in PDA lists, including Tangguanbee (retired at 2011 PDA per chronology, qualifying independently via 2006 SIA). SIA lists ten recipients; three additional practices supported by SIA/profile evidence (AWP, RSP, Akitek Tenggara). 21 practice identities supported in this roster (historical affiliations inferred from career chronology for AWP/Tang/Akitek, not employment contracts; no implication that every work qualifies). Joint recipients count as one practice. Roster follows, with official source links:
+
+| Practice | Recipient | Evidence | Source |
+|---|---|---|---|
+| SCDA Architects | Chan Soo Khian | PDA 2006 | https://pda.designsingapore.org/award-recipients/2006/ |
+| W Architects | Mok Wei Wei | PDA 2007 | https://pda.designsingapore.org/award-recipients/2007/ |
+| WOHA | Wong Mun Summ; Richard Hassell | PDA 2008 | https://pda.designsingapore.org/award-recipients/2008/ |
+| LOOK Architects | Look Boon Gee | PDA 2009 | https://pda.designsingapore.org/award-recipients/2009/ |
+| Kerry Hill Architects | Kerry Hill | PDA 2010 | https://pda.designsingapore.org/award-recipients/2010/ |
+| CSYA | Chan Sau Yan Sonny | PDA 2011 | https://pda.designsingapore.org/award-recipients/2011/ |
+| Tangguanbee Architects | Tang Guan Bee | SIA 2006; PDA 2011 (retired in chronology) | https://sia.org.sg/awards/sia-gold-medalists/fourth-gold-medal-recipient-tang-guan-bee-2006/ |
+| Archurban Architects Planners | Tan Cheng Siong | PDA 2012 | https://pda.designsingapore.org/award-recipients/2012/ |
+| RichardHO Architects | Richard K F Ho | PDA 2013 | https://pda.designsingapore.org/award-recipients/2013/ |
+| ipli Architects | Yip Yuen Hong | PDA 2013 | https://pda.designsingapore.org/award-recipients/2013/ |
+| Forum Architects | Tan Kok Hiang | PDA 2014 | https://pda.designsingapore.org/award-recipients/2014/ |
+| MKPL Architects | Siew Man Kok | PDA 2015 | https://pda.designsingapore.org/award-recipients/2015/ |
+| RT+Q Architects | Rene Tan | PDA 2016 | https://pda.designsingapore.org/award-recipients/2016/ |
+| Raymond Woo & Associates Architects | Raymond Woo | PDA 2016 | https://pda.designsingapore.org/award-recipients/2016/ |
+| DP Architects | Angelene Chan | PDA 2018 | https://pda.designsingapore.org/award-recipients/2018/ |
+| ARC Studio Architecture + Urbanism | Khoo Peng Beng; Belinda Huang | PDA 2020 | https://pda.designsingapore.org/award-recipients/2020/ |
+| Kay Ngee Tan Architects | Tan Kay Ngee | PDA 2023 | https://pda.designsingapore.org/award-recipients/2023/ |
+| Formwerkz Architects | Alan Tay | PDA 2025 | https://pda.designsingapore.org/award-recipients/2025/ |
+| Alfred Wong Partnership | Alfred Wong | SIA 1998 | https://awparchitects.com/about/our-history/ |
+| RSP Architects | Liu Thai Ker | SIA 2001 | https://www.nlb.gov.sg/main/article-detail?cmsuuid=d2eec681-d8e4-46b4-8e77-41c6de8657b3 |
+| Akitek Tenggara | Tay Kheng Soon | SIA 2010 | https://sia.org.sg/awards/sia-gold-medalists/fifth-gold-medal-recipient-tay-kheng-soon-2010/ |
+
+SIA exceptions: Alan Choe 2004 profile documents HDB/URA and civic roles, but award-time design practice not established; no broad public agency/firm imports. Lim Chong Keat retired 1995 before 2015 award; William Lim retired 2002 before 2017 award; neither former employer qualifies automatically. See https://sia.org.sg/awards/sia-gold-medalists/seventh-gold-medal-recipient-lim-chong-keat-2015/ ; https://www.esplanade.com/offstage/series/tributesg/arts-management-and-patronage/william-lim ; https://sia.org.sg/awards/sia-gold-medalists/third-gold-medal-recipient-alan-choe-fook-cheong-2004/. Kerry Hill posthumous SIA 2023 is not needed because PDA 2010 provides award-time practice. Tangguanbee SIA 2006 biography confirms founded 1984; PDA 2011 chronology describes retirement; SIA basis retained. Malayan Architects Co-partnership's existing Conference Hall is independently a National Monument; preserve row. MORROW remains blocked as prior decision. William Lim Associates is historical W practice identity, not independently eligible via William Lim's award. Added three missing practice collection entries CSYA, ipli and ARC Studio; tagged 6 existing ipli and 2 existing ARC award rows by existing official design credit, no new records. CSYA zero matched. No building facts, coordinates, publication status or production edits. 728 active / 340 basic fields unchanged. Next: survey official project lists of ARC Studio, ipli and CSYA, then resume outstanding A/B and award record work. No arbitrary representative-work filters or Other/C imports.
