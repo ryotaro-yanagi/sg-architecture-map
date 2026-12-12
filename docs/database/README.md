@@ -100,27 +100,27 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-Active domestic candidates: 487. Eight excluded rows (two overseas, five duplicates, one unbuilt). Field presence is not verified publication readiness.
+Active domestic candidates: 490. Eight excluded rows (two overseas, five duplicates, one unbuilt). Field presence is not verified publication readiness.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
-| Building identity/name | 487 | 0 | 487 |
-| Architect | 356 | 131 | 487 |
-| Numerical completion year | 165 | 322 | 487 |
-| Year investigated, unavailable (—) | 38 | — | 487 |
-| Year pending | 284 | — | 487 |
-| Building type | 377 | 110 | 487 |
-| Location more specific than Singapore (research field) | 331 | 156 | 487 |
-| Coordinates (both; legacy metric) | 69 | 418 | 487 |
-| Collection tags | 479 | 8 | 487 |
-| Perspectives | 0 | 487 | 487 |
-| Research references | 450 | 37 | 487 |
-| Public location label (provisional) | 185 | 302 | 487 |
-| Disclosure default assigned (exact/approximate) | 304 | 183 | 487 |
-| Disclosure-aware field coverage (not publication approval) | 63 | 424 | 487 |
-| App-listed | 60 | 427 | 487 |
+| Building identity/name | 490 | 0 | 490 |
+| Architect | 359 | 131 | 490 |
+| Numerical completion year | 170 | 320 | 490 |
+| Year investigated, unavailable (—) | 36 | — | 490 |
+| Year pending | 284 | — | 490 |
+| Building type | 380 | 110 | 490 |
+| Location more specific than Singapore (research field) | 334 | 156 | 490 |
+| Coordinates (both; legacy metric) | 69 | 421 | 490 |
+| Collection tags | 482 | 8 | 490 |
+| Perspectives | 0 | 490 | 490 |
+| Research references | 453 | 37 | 490 |
+| Public location label (provisional) | 188 | 302 | 490 |
+| Disclosure default assigned (exact/approximate) | 307 | 183 | 490 |
+| Disclosure-aware field coverage (not publication approval) | 66 | 424 | 490 |
+| App-listed | 60 | 430 | 490 |
 
-Disclosure defaults: 253 exact, 51 approximate, 183 review. Basic five-field count using research location and numerical year: 142. Approximate records require a safe public area label, not dwelling coordinates.
+Disclosure defaults: 253 exact, 54 approximate, 183 review. Basic five-field count using research location and numerical year: 147. Approximate records require a safe public area label, not dwelling coordinates.
 
 ### Operational queue
 
@@ -235,3 +235,7 @@ Pilot source patterns:
 - URA: https://www.ura.gov.sg/conservation/architectural-heritage-awards/past-aha-winners/ provides year-grouped links to official award project PDFs. Extract project names and architect credits; do not infer completion from award year. Batch by year. Preserve location disclosure restrictions.
 
 Pilot changed the active register from 487 to 487 (+1 new, -1 unbuilt); 165 numerical years, 38 investigated unknown, 284 pending; 142 numeric-year basic-field records. No new coordinates or production changes. This was a parallel web-reader batch, not a fully automated crawler; no measured throughput claim. Next: complete the accessible MKPL index, then apply the same method to other source structures rather than reopening individual records repeatedly.
+
+### Increment: MKPL selected-index closure
+
+All 31 entries in https://mkpl.sg/projects/ accounted for (21 domestic built records, four overseas, three standalone masterplans, two not built/competition proposal, one symposium). Detail links using /projects/ failed in reader; root slugs worked for domestic architecture entries. Event detail inaccessible but index identifies symposium, outside scope. Added three private-house works with official completion years and broad street/area only. Confirmed previously registered years against detail pages. HDB 2026 Bidadari annex confirms Woodleigh Village 2022 and Alkaff LakeView 2019/CourtView 2020; retained grouped project with final completion year 2020. HDB 2022 award annex confirms Bedok Beacon was completed by award but not exact year; retain dash. Screenshot verified Bidadari annex page 1; HDB award annex screenshot unavailable, text retrieved. MKPL index coverage complete, not entire practice oeuvre; location detail and coordinates remain incomplete. Standalone masterplans excluded from separate building records to avoid duplicating campus/building scopes; separately realized architecture remains eligible. Current active 490, years 170 numerical/36 unknown/284 pending, MKPL 21 (20 numerical/1 unknown), 147 numeric-year basic records, 66 disclosure-aware field coverage. No production edits. Next source: WOHA accessible index/official links.
