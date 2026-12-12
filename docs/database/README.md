@@ -100,27 +100,27 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-Active domestic candidates: 722. Ten excluded rows (two overseas, seven duplicates, one unbuilt). Field presence is not verified publication readiness.
+Active domestic candidates: 728. Ten excluded rows (two overseas, seven duplicates, one unbuilt). Field presence is not verified publication readiness.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
-| Building identity/name | 722 | 0 | 722 |
-| Architect | 597 | 125 | 722 |
-| Numerical completion year | 441 | 281 | 722 |
-| Year investigated, unavailable (—) | 57 | — | 722 |
-| Year pending | 224 | — | 722 |
-| Building type | 647 | 75 | 722 |
-| Location more specific than Singapore (research field) | 535 | 187 | 722 |
-| Coordinates (both; legacy metric) | 69 | 653 | 722 |
-| Collection tags | 714 | 8 | 722 |
-| Perspectives | 0 | 722 | 722 |
-| Research references | 686 | 36 | 722 |
-| Public location label (provisional) | 320 | 402 | 722 |
-| Disclosure default assigned (exact/approximate) | 466 | 256 | 722 |
-| Disclosure-aware field coverage (not publication approval) | 116 | 606 | 722 |
-| App-listed | 60 | 662 | 722 |
+| Building identity/name | 728 | 0 | 728 |
+| Architect | 603 | 125 | 728 |
+| Numerical completion year | 446 | 282 | 728 |
+| Year investigated, unavailable (—) | 58 | — | 728 |
+| Year pending | 224 | — | 728 |
+| Building type | 653 | 75 | 728 |
+| Location more specific than Singapore (research field) | 541 | 187 | 728 |
+| Coordinates (both; legacy metric) | 69 | 659 | 728 |
+| Collection tags | 720 | 8 | 728 |
+| Perspectives | 0 | 728 | 728 |
+| Research references | 692 | 36 | 728 |
+| Public location label (provisional) | 321 | 407 | 728 |
+| Disclosure default assigned (exact/approximate) | 467 | 261 | 728 |
+| Disclosure-aware field coverage (not publication approval) | 116 | 612 | 728 |
+| App-listed | 60 | 668 | 728 |
 
-Disclosure defaults: 327 exact, 139 approximate, 256 review. Basic five-field count using research location and numerical year: 316. Approximate records require a safe public area label, not dwelling coordinates.
+Disclosure defaults: 328 exact, 139 approximate, 261 review. Basic five-field count using research location and numerical year: 321. Approximate records require a safe public area label, not dwelling coordinates.
 
 ### Operational queue
 
@@ -299,3 +299,8 @@ URA Master Plan 2025 Written Statement Table 2 (76 entries as at 1 October 2025)
 ### Increment: Alfred Wong Partnership / AWP and Raymond Woo
 
 Official AWP history confirms continuity from Alfred Wong Partnership (1957) to AWP; use one collection, historical and contemporary practice names in architect field. Eight category pages and linked/indexed project detail pages consulted; explicit Completion field used for 26 project candidates and official history for Singapore Polytechnic (1978). Orchard Gateway includes Hotel Jen as same development (same project year, site and GFA); not separately duplicated. Edwards 2014 represents final of 2009/2014 phases; Heritage Conservation Centre 2010 extension distinct from 1998 original. Raffles Marina detail 1993 preferred over history 1996, conflict recorded. JTC Summit and Singapore Polytechnic SIA tags based on practice explicit design award. Cleantech 2 competition-only, overseas and concept entries omitted. Dakota One 2024 held because project narrative still future-tense, actual completion not confirmed in checked source. HMI Balestier current existence, Yishun Community Hospital blank completion, SGH Hyperbaric Centre and NUS MD11 interior scope, Furama Riverfront inconsistent description, JTC Automation Hub inaccessible, and remaining nested hotel/marina/data-centre/interior entries held. Historical demolished National Theatre not added. No exact addresses or coordinates collected for restricted facilities; publication review required. AWP 27 provisional domestic candidates, portfolio partial. NLB official Raymond Woo biography has eight named works ordered by completion/opening; all eight added with opening proxies for Science Centre, SIA hangar, Omnimax, Ngee Ann City. The Exchange identity/renaming and survival need review. Original 78 Shenton Way, Science Centre and Ngee Ann City kept separate from existing later Forum or KNTA interventions; map sites to reconcile before public integration. Jurong Town Hall competition credited to Architects Team 3 in NLB, not Woo's own practice; existing restoration record unchanged. Raymond Woo eight tagged, selected NLB list 8/8; whole portfolio not exhaustive. Sources: https://awparchitects.com/projects/ ; https://awparchitects.com/about/our-history/ ; https://www.nlb.gov.sg/main/article-detail?cmsuuid=03d64f1e-098c-45cb-b035-aadc777d67c9 ; https://sia.org.sg/awards/sia-gold-medalists/ninth-gold-medal-recipient-raymond-woo-2023/. Current 722 active; 441 numeric, 57 unknown, 224 pending; 316 basic fields. Next: MORROW official architecture category, distinguish Liu's prior RSP practice credits from MORROW established 2017; then historical practice lists. No production changes or coordinates.
+
+
+### Increment: selection audit and MORROW architecture index
+
+User questioned register size. Pre-batch audit of 722 active candidates: 339 award/reference-tagged (PDA/SIA/AHA/AEP), 45 National Monuments without award tags, 330 other practice-tagged candidates, eight untagged; 137 private houses; only 60 app-listed. Groups disjoint by priority, not independent totals. Existing rule A/B/C remains unchanged; candidate inclusion is not public approval. Recheck independent architectural scope, actual realization, practice attribution and same-site phase duplication before publication; avoid routine equipment works and incidental fit-outs without architectural significance. No retrospective deletion without evidence. Prioritize filling gaps in existing award/heritage records and primary-source coverage before expanding uncertain practice-only scope. MORROW architecture index 22 entries checked; three RSP records added and one existing matched, two MORROW works added; nine overseas and seven excluded/held. MORROW founded in 2017, prior RSP team works not credited to MORROW. China Cultural Centre on Queen Street distinct from DP's Singapore Chinese Cultural Centre at Straits Boulevard. Lion City actual opening confirmed MCCY August 2022. LOGOS architect official Completion March 2024. JES official 2025 date but building design scope unclear, held. Architecture index precise accounting: 9 overseas entries (Weifang, Huafa, Guilin, Yong Chun, Tian You, China bank concept, Shopee Indonesia, Bhutan, Pu Zu), 4 RSP prior works, 2 realised MORROW, 7 excluded/held (Floating Leaf, MES, Peace Centre, JES, Ten-League Tuas, Ten-League Benoi, 3M). Archurban: PDA 2012 profile supports Pandan Valley; credit Tan Cheng Siong directly, exact historical firm credit and year unresolved; URA article confirms extant example, year left dash after bounded check. Pearl Bank demolished, not added; Regency Park caption insufficient phase/location, held. Confirmed practice eligibility Formwerkz (Alan Tay 2025), MKPL (Siew Man Kok 2015), Forum (Tan Kok Hiang 2014) from PDA official profiles. Sources: https://morrow.sg/tag/architecture/ ; https://morrow.sg/about/our-company/ ; https://pda.designsingapore.org/award-recipients/2012/tan-cheng-siong/. Current 728 active, 321 basic fields. Next: prioritize award/heritage gaps and remaining architect eligibility roster; do not maximize count. No coordinates or production changes.
