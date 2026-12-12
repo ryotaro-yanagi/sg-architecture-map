@@ -100,27 +100,27 @@ Added four candidates and reconciled DP/RSP tags using existing credited practic
 
 ## Current dashboard (2026-12-12)
 
-Active domestic candidates: 687. Ten excluded rows (two overseas, seven duplicates, one unbuilt). Field presence is not verified publication readiness.
+Active domestic candidates: 722. Ten excluded rows (two overseas, seven duplicates, one unbuilt). Field presence is not verified publication readiness.
 
 | Metric | Present | Missing | Total |
 |---|---:|---:|---:|
-| Building identity/name | 687 | 0 | 687 |
-| Architect | 562 | 125 | 687 |
-| Numerical completion year | 406 | 281 | 687 |
-| Year investigated, unavailable (—) | 57 | — | 687 |
-| Year pending | 224 | — | 687 |
-| Building type | 612 | 75 | 687 |
-| Location more specific than Singapore (research field) | 508 | 179 | 687 |
-| Coordinates (both; legacy metric) | 69 | 618 | 687 |
-| Collection tags | 679 | 8 | 687 |
-| Perspectives | 0 | 687 | 687 |
-| Research references | 651 | 36 | 687 |
-| Public location label (provisional) | 314 | 373 | 687 |
-| Disclosure default assigned (exact/approximate) | 460 | 227 | 687 |
-| Disclosure-aware field coverage (not publication approval) | 116 | 571 | 687 |
-| App-listed | 60 | 627 | 687 |
+| Building identity/name | 722 | 0 | 722 |
+| Architect | 597 | 125 | 722 |
+| Numerical completion year | 441 | 281 | 722 |
+| Year investigated, unavailable (—) | 57 | — | 722 |
+| Year pending | 224 | — | 722 |
+| Building type | 647 | 75 | 722 |
+| Location more specific than Singapore (research field) | 535 | 187 | 722 |
+| Coordinates (both; legacy metric) | 69 | 653 | 722 |
+| Collection tags | 714 | 8 | 722 |
+| Perspectives | 0 | 722 | 722 |
+| Research references | 686 | 36 | 722 |
+| Public location label (provisional) | 320 | 402 | 722 |
+| Disclosure default assigned (exact/approximate) | 466 | 256 | 722 |
+| Disclosure-aware field coverage (not publication approval) | 116 | 606 | 722 |
+| App-listed | 60 | 662 | 722 |
 
-Disclosure defaults: 321 exact, 139 approximate, 227 review. Basic five-field count using research location and numerical year: 289. Approximate records require a safe public area label, not dwelling coordinates.
+Disclosure defaults: 327 exact, 139 approximate, 256 review. Basic five-field count using research location and numerical year: 316. Approximate records require a safe public area label, not dwelling coordinates.
 
 ### Operational queue
 
@@ -294,3 +294,8 @@ URA Master Plan 2025 Written Statement Table 2 (76 entries as at 1 October 2025)
 ### Increment: National Monuments official historical credits and dates
 
 21 existing rows updated, one original-building record added (Former Fullerton Building, 1928, Keys & Dowdeswell); retain PDA Fullerton Hotel & One Fullerton intervention and broader Fullerton Heritage records, not identical project scopes; reconcile map display as one physical site before publication. 75 of the previously enumerated 77 designations represented provisionally in 78 records; Padang and Oxley site held. URA 1999 circular lists construction periods for early monuments in one table, reused for five year gaps (end of range for Tan Si Chong Su, Shuang Lin, Nanyang group and CHIJMES components; 1855 for Sri Perumal Temple, original phase only). NLB BiblioAsia corroborates James MacRitchie, Ronald MacPherson, Denis Santry of Swan & Maclaren, and MAC. St Andrew's Cathedral NLB 2021 explicit completion 1865 preferred to NLB 2014 construction range ending 1864 and 1862 consecration. NHB Goodwood credit Swan & Maclaren (Regent A. J. Bidwell); MacDonald Palmer & Turner (Reginald Eyre); Cenotaph Swan & Maclaren (Denis Santry). NHB Former Raffles College architects established, construction end not adopted from institutional founding. Former Admiralty 1939–40 uses 1940 end, architect explicitly unknown per NHB, left blank. KKH grouped Blocks 1–3 uses latest construction year 1955 (1933/1940/1955), PWD, Block 1 with Dr Benjamin Henry Sheares and K. A. Bundle; historic hospital type retained despite current offices. SAM AHA 1996 award documentation confirms PWD (Wong Hooe Wai), October 1995 conversion, not 1996 award/opening. Original building and intervention credits not combined in one phase. Direct Roots pages often returned bot challenge; indexed official results and NLB/URA alternatives used; five PDF screenshots attempted but unavailable, extracted PDF text used. Remaining blanks retained rather than unsupported attribution; no claim of full fact coverage. National Monuments architect coverage 38/78, numerical years 70/78. NHB open Monuments GEOJSON dataset discovered: https://data.gov.sg/datasets/d_b29c230ec6b609e29ed42f71ca9a8767/view ; use as a future bulk location/source index after checking licensing and geometry; no coordinates imported. No production edits. Next: batch remaining official practice portfolios or bulk public heritage dataset location audit rather than repeating blocked Roots URLs.
+
+
+### Increment: Alfred Wong Partnership / AWP and Raymond Woo
+
+Official AWP history confirms continuity from Alfred Wong Partnership (1957) to AWP; use one collection, historical and contemporary practice names in architect field. Eight category pages and linked/indexed project detail pages consulted; explicit Completion field used for 26 project candidates and official history for Singapore Polytechnic (1978). Orchard Gateway includes Hotel Jen as same development (same project year, site and GFA); not separately duplicated. Edwards 2014 represents final of 2009/2014 phases; Heritage Conservation Centre 2010 extension distinct from 1998 original. Raffles Marina detail 1993 preferred over history 1996, conflict recorded. JTC Summit and Singapore Polytechnic SIA tags based on practice explicit design award. Cleantech 2 competition-only, overseas and concept entries omitted. Dakota One 2024 held because project narrative still future-tense, actual completion not confirmed in checked source. HMI Balestier current existence, Yishun Community Hospital blank completion, SGH Hyperbaric Centre and NUS MD11 interior scope, Furama Riverfront inconsistent description, JTC Automation Hub inaccessible, and remaining nested hotel/marina/data-centre/interior entries held. Historical demolished National Theatre not added. No exact addresses or coordinates collected for restricted facilities; publication review required. AWP 27 provisional domestic candidates, portfolio partial. NLB official Raymond Woo biography has eight named works ordered by completion/opening; all eight added with opening proxies for Science Centre, SIA hangar, Omnimax, Ngee Ann City. The Exchange identity/renaming and survival need review. Original 78 Shenton Way, Science Centre and Ngee Ann City kept separate from existing later Forum or KNTA interventions; map sites to reconcile before public integration. Jurong Town Hall competition credited to Architects Team 3 in NLB, not Woo's own practice; existing restoration record unchanged. Raymond Woo eight tagged, selected NLB list 8/8; whole portfolio not exhaustive. Sources: https://awparchitects.com/projects/ ; https://awparchitects.com/about/our-history/ ; https://www.nlb.gov.sg/main/article-detail?cmsuuid=03d64f1e-098c-45cb-b035-aadc777d67c9 ; https://sia.org.sg/awards/sia-gold-medalists/ninth-gold-medal-recipient-raymond-woo-2023/. Current 722 active; 441 numeric, 57 unknown, 224 pending; 316 basic fields. Next: MORROW official architecture category, distinguish Liu's prior RSP practice credits from MORROW established 2017; then historical practice lists. No production changes or coordinates.
