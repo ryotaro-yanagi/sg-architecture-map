@@ -106,19 +106,21 @@ Active domestic candidates: 471. Five excluded rows (two overseas, three duplica
 |---|---:|---:|---:|
 | Building identity/name | 471 | 0 | 471 |
 | Architect | 328 | 143 | 471 |
-| Completion year | 119 | 352 | 471 |
+| Numerical completion year | 121 | 350 | 471 |
+| Year investigated, unavailable (—) | 6 | — | 471 |
+| Year pending | 344 | — | 471 |
 | Building type | 354 | 117 | 471 |
-| Location more specific than Singapore (research field) | 301 | 170 | 471 |
+| Location more specific than Singapore (research field) | 303 | 168 | 471 |
 | Coordinates (both; legacy metric) | 69 | 402 | 471 |
 | Collection tags | 463 | 8 | 471 |
 | Perspectives | 0 | 471 | 471 |
 | Research references | 420 | 51 | 471 |
-| Public location label (provisional) | 162 | 309 | 471 |
+| Public location label (provisional) | 164 | 307 | 471 |
 | Disclosure default assigned (exact/approximate) | 292 | 179 | 471 |
 | Disclosure-aware field coverage (not publication approval) | 63 | 408 | 471 |
 | App-listed | 60 | 411 | 471 |
 
-Disclosure defaults: 243 exact, 49 approximate, 179 review. Approximate records require a safe public area label, not dwelling coordinates. Disclosure-aware coverage counts name, architect, year, type, public label and coordinates only for exact records. Basic five-field count using research location: 107. No new coordinates.
+Disclosure defaults: 243 exact, 49 approximate, 179 review. Approximate records require a safe public area label, not dwelling coordinates. Disclosure-aware coverage counts name, architect, year, type, public label and coordinates only for exact records. Basic five-field count using research location and numerical year: 109. No new coordinates.
 
 ### Operational queue
 
@@ -186,10 +188,14 @@ Eight completion years and eight street-level locations added from MKPL project 
 
 Purpose: consistent, useful architectural discovery, not exhaustive scholarly cataloguing. Resolve ordinary source discrepancies using reusable defaults rather than repeated bespoke investigations.
 
-- Architect credit: prefer architect's official project credit, then award/public authority credit, then owner or reputable architecture publication. Include additional practices when credible evidence establishes an architectural design role; omit specialist consultants unless they are also architectural designers. Preserve historical practice names where appropriate. No requirement to enumerate every contributor.
-- Year: prefer explicit completion year, then construction completion/handover, then opening/occupation, then project year explicitly associated with a realized work. Within the same tier prefer the architect's project record. For renovation use the year of the selected intervention. Small ordinary discrepancies do not block progress; use the best supported value, with source retained. Do not treat award year or design-start year as completion without evidence. If equally authoritative sources conflict materially and no reasonable choice exists, use unknown.
+- Architect credit: prefer architect's official project credit, then award/public authority credit only. Do not routinely investigate owners, contractors or media. Include additional practices when credible evidence establishes an architectural design role; omit specialist consultants unless they are also architectural designers. Preserve historical practice names where appropriate. No requirement to enumerate every contributor.
+- Year: prefer explicit completion year, then construction completion/handover, then opening/occupation, then project year explicitly associated with a realized work. Within the same tier prefer the architect's project record; explicit Completed YYYY outranks an ambiguous Year label. For renovation use the year of the selected intervention. Small ordinary discrepancies do not block progress; use the best supported value, with source retained. Do not treat award year or design-start year as completion without evidence. If equally authoritative sources conflict materially and no reasonable choice exists, use unknown.
 - Year field convention: numeric year = available (including reasonable proxy); em dash (—) = investigated, unavailable; empty = pending. Public display for both missing states is —. Unknown year alone is not a publication blocker. Do not invent a year. Once suitable practice-level sources have been checked and do not provide a usable year, move on rather than repeatedly searching. Revisit only when new evidence becomes available.
 - Maintain separate metrics for numerical year coverage, investigated-unavailable years and pending years; unknown is resolved for workflow but not factual coverage. Location disclosure, building identity and safe publication checks remain independent and are not relaxed by this rule.
 - When a recurring ambiguity appears, add one short general rule here only if existing rules do not cover it. Avoid per-building policy proliferation.
 
 Implementation: update preview to accept investigated-unavailable year as null, not a fabricated number. Existing numeric records retained unless evidence warrants change. Historical dashboards count nonempty year fields and must be regenerated with the new distinction once dash values are introduced.
+
+### Increment: bounded source scope
+
+User-approved scope: architectural practice official information first, awards/public authorities second; no routine owner, contractor or media deep dives. Existing sources retained, not retroactively invalidated. Adopt explicit Completed dates for MKPL Seven Crescent (2013) and NUS Ventus (2012), over ambiguous Year metadata (2014). Six Formwerkz houses marked investigated-unavailable (—) after official portfolio and award index review; award dates not substituted for completion dates. This is a bounded research decision, not a claim that no year exists. Current active 471: 121 numeric years, six investigated unknown, 344 pending; 109 basic five-field records with numeric years, 303 specific research locations, 164 public labels. No new coordinates or production changes. Next: apply the same source cap to SCDA and other practices; move on after a reasonable official-source check.
