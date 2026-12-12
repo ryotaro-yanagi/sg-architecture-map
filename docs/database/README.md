@@ -106,21 +106,21 @@ Active domestic candidates: 471. Five excluded rows (two overseas, three duplica
 |---|---:|---:|---:|
 | Building identity/name | 471 | 0 | 471 |
 | Architect | 328 | 143 | 471 |
-| Numerical completion year | 125 | 346 | 471 |
-| Year investigated, unavailable (—) | 15 | — | 471 |
-| Year pending | 331 | — | 471 |
+| Numerical completion year | 132 | 339 | 471 |
+| Year investigated, unavailable (—) | 23 | — | 471 |
+| Year pending | 316 | — | 471 |
 | Building type | 354 | 117 | 471 |
-| Location more specific than Singapore (research field) | 305 | 166 | 471 |
+| Location more specific than Singapore (research field) | 316 | 155 | 471 |
 | Coordinates (both; legacy metric) | 69 | 402 | 471 |
 | Collection tags | 463 | 8 | 471 |
 | Perspectives | 0 | 471 | 471 |
 | Research references | 420 | 51 | 471 |
-| Public location label (provisional) | 166 | 305 | 471 |
+| Public location label (provisional) | 175 | 296 | 471 |
 | Disclosure default assigned (exact/approximate) | 292 | 179 | 471 |
 | Disclosure-aware field coverage (not publication approval) | 63 | 408 | 471 |
 | App-listed | 60 | 411 | 471 |
 
-Disclosure defaults: 243 exact, 49 approximate, 179 review. Approximate records require a safe public area label, not dwelling coordinates. Disclosure-aware coverage counts name, architect, year, type, public label and coordinates only for exact records. Basic five-field count using research location and numerical year: 111. No new coordinates.
+Disclosure defaults: 243 exact, 49 approximate, 179 review. Approximate records require a safe public area label, not dwelling coordinates. Disclosure-aware coverage counts name, architect, year, type, public label and coordinates only for exact records. Basic five-field count using research location and numerical year: 115. No new coordinates.
 
 ### Operational queue
 
@@ -203,3 +203,7 @@ User-approved scope: architectural practice official information first, awards/p
 ### Increment: SCDA and Formwerkz bounded year review
 
 Processed all 13 remaining blank years for existing SCDA/Formwerkz candidates: four numeric (SkyTerrace 2015, SCCCI renovation reopening 2022, Punggol Soka Centre 2022, Garden Curtain Wall 2021), nine investigated-unavailable. SCDA generic Year metadata is not reliably completion, so seven condominium years remain unknown after bounded review; two Formwerkz projects likewise. HDB and NHB text excerpts support SkyTerrace and SCCCI; PDF screenshot retrieval unavailable. Two area labels added. Existing portfolio coverage is not asserted exhaustive. Current 471 active, 125 numeric years, 15 investigated unknown, 331 pending, 305 specific research locations, 166 public labels, 111 basic five-field records with numeric years. No new coordinates or production changes. Continue next practice batches without reopening resolved unknown years.
+
+### Increment: MKPL, Park + Associates and LAUD
+
+Processed 15 pending years using official practice sources only: seven numeric, eight investigated-unavailable. Park + Associates project years used as realized-project proxies, not independently certified completion dates. Added 11 research location labels (nine public labels) and two SIA tags; SIA active count 127. MKPL and Park + Associates existing year queues now cleared; LAUD has two pending, RT+Q seven pending (not processed in this batch). MKPL awards index supplies area labels but award years were not substituted for completion. NTU Faculty Housing area label provisionally reconciled with Nanyang Grove, identity review remains. Current 471 active; 132 numeric years, 23 unknown, 316 pending; 115 numeric-year five-field records, 316 research locations, 175 public labels. No new coordinates or production changes.
