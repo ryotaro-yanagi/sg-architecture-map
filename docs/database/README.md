@@ -106,21 +106,21 @@ Active domestic candidates: 471. Five excluded rows (two overseas, three duplica
 |---|---:|---:|---:|
 | Building identity/name | 471 | 0 | 471 |
 | Architect | 328 | 143 | 471 |
-| Numerical completion year | 121 | 350 | 471 |
-| Year investigated, unavailable (—) | 6 | — | 471 |
-| Year pending | 344 | — | 471 |
+| Numerical completion year | 125 | 346 | 471 |
+| Year investigated, unavailable (—) | 15 | — | 471 |
+| Year pending | 331 | — | 471 |
 | Building type | 354 | 117 | 471 |
-| Location more specific than Singapore (research field) | 303 | 168 | 471 |
+| Location more specific than Singapore (research field) | 305 | 166 | 471 |
 | Coordinates (both; legacy metric) | 69 | 402 | 471 |
 | Collection tags | 463 | 8 | 471 |
 | Perspectives | 0 | 471 | 471 |
 | Research references | 420 | 51 | 471 |
-| Public location label (provisional) | 164 | 307 | 471 |
+| Public location label (provisional) | 166 | 305 | 471 |
 | Disclosure default assigned (exact/approximate) | 292 | 179 | 471 |
 | Disclosure-aware field coverage (not publication approval) | 63 | 408 | 471 |
 | App-listed | 60 | 411 | 471 |
 
-Disclosure defaults: 243 exact, 49 approximate, 179 review. Approximate records require a safe public area label, not dwelling coordinates. Disclosure-aware coverage counts name, architect, year, type, public label and coordinates only for exact records. Basic five-field count using research location and numerical year: 109. No new coordinates.
+Disclosure defaults: 243 exact, 49 approximate, 179 review. Approximate records require a safe public area label, not dwelling coordinates. Disclosure-aware coverage counts name, architect, year, type, public label and coordinates only for exact records. Basic five-field count using research location and numerical year: 111. No new coordinates.
 
 ### Operational queue
 
@@ -199,3 +199,7 @@ Implementation: update preview to accept investigated-unavailable year as null, 
 ### Increment: bounded source scope
 
 User-approved scope: architectural practice official information first, awards/public authorities second; no routine owner, contractor or media deep dives. Existing sources retained, not retroactively invalidated. Adopt explicit Completed dates for MKPL Seven Crescent (2013) and NUS Ventus (2012), over ambiguous Year metadata (2014). Six Formwerkz houses marked investigated-unavailable (—) after official portfolio and award index review; award dates not substituted for completion dates. This is a bounded research decision, not a claim that no year exists. Current active 471: 121 numeric years, six investigated unknown, 344 pending; 109 basic five-field records with numeric years, 303 specific research locations, 164 public labels. No new coordinates or production changes. Next: apply the same source cap to SCDA and other practices; move on after a reasonable official-source check.
+
+### Increment: SCDA and Formwerkz bounded year review
+
+Processed all 13 remaining blank years for existing SCDA/Formwerkz candidates: four numeric (SkyTerrace 2015, SCCCI renovation reopening 2022, Punggol Soka Centre 2022, Garden Curtain Wall 2021), nine investigated-unavailable. SCDA generic Year metadata is not reliably completion, so seven condominium years remain unknown after bounded review; two Formwerkz projects likewise. HDB and NHB text excerpts support SkyTerrace and SCCCI; PDF screenshot retrieval unavailable. Two area labels added. Existing portfolio coverage is not asserted exhaustive. Current 471 active, 125 numeric years, 15 investigated unknown, 331 pending, 305 specific research locations, 166 public labels, 111 basic five-field records with numeric years. No new coordinates or production changes. Continue next practice batches without reopening resolved unknown years.
