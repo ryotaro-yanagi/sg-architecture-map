@@ -1,0 +1,9 @@
+# Research history
+
+Historical evidence only; read [current rules](../README.md) and [checkpoint](../Progress.md) first.
+
+- [2026-12-12 to 13 — through batch 16](2026-12-12--13.md): original chronological increments, decisions and past dashboards.
+- [Batch 17 — OneMap address review](../OneMap-address-review-17.md): candidate staging, not canonical application.
+- [2026-12-14 — workflow refactor](2026-12-14-workflow.md): code-first processing and context mitigation.
+
+Append new short dated batch entries here or in a dated subfolder. Never interpret an archived proposal as current policy.

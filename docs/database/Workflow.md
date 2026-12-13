@@ -1,0 +1,36 @@
+# Research workflow — code first
+
+## Responsibilities
+
+ChatGPT owns the research process: plan each batch, interpret primary sources, resolve architectural identity/phase/credit, assess eligibility and disclosure, decide whether a coordinate is supported, and review exceptions. Code handles loading files, normalization, indexing, joins, duplicate detection, row-width/ID checks, metrics and export preview. GitHub is the durable state, not a chat history. No separate conversational agent is required. Do not assume background execution: each requested turn saves verified progress before reporting.
+
+## Bounded data access
+
+- Start with README, Progress.md and HEAD. Read historical evidence only for a recurring issue or a specific batch.
+- Read large CSVs, JSON or external snapshots inside a local execution environment (repository checkout, Node/Python) or a connector-side program that filters before returning to the model. Never paste full CSVs, base64 blobs, giant diffs, raw API results or long logs into conversation. Do not use a connector action that emits the whole file to the model when a bounded path is available.
+- Return counts and only the fields necessary for judgment, normally 20–50 rows per query. Query by exact source ID or building identity, not broad history. Large machine outputs stay in local files; keep raw third-party datasets out of GitHub unless expressly authorized and licensed. Store only relevant evidence, verified fields and unresolved dispositions in the staging branch.
+- If local execution is unavailable, use bounded connector reads or connector-side computation without exposing raw results. If neither is possible, stop that bulk operation and state the blocker rather than expanding raw data into chat.
+- Save candidate queues before expensive judgment; commit each meaningful validated batch and update Progress.md. Avoid refetching the same data unless HEAD/source version changes. Confirm expected HEAD and use a non-destructive commit; do not force-push over concurrent work.
+- Reuse existing scripts before writing new ones. Keep any new code read-only by default; separate candidate generation from canonical application. Before a write compare before/after row widths, IDs, duplicate identities, changed fields, disclosure, allowed status and counts. Do not auto-adopt fuzzy or address-only matches.
+
+## Commands (Node 18+, from repository root)
+
+```sh
+node docs/database/research-query.mjs summary
+node docs/database/research-query.mjs queue --field coordinates --limit 20 --offset 0
+node docs/database/research-query.mjs queue --field completion_year --limit 20
+node docs/database/research-query.mjs queue --field name --name "Example" --limit 20
+node docs/database/research-query.mjs inventory --limit 20
+node docs/database/research-query.mjs source --id SOURCE_ID --limit 20
+node docs/database/progress.mjs
+node docs/database/progress.mjs /tmp/before.csv docs/database/Architecture.csv
+node docs/database/coordinate-candidates.mjs /tmp/source.geojson > /tmp/geo-candidates.json
+node docs/database/onemap-address-candidates.mjs /tmp/onemap.csv /tmp/address-candidates.json
+node docs/database/export-preview.mjs > /tmp/archimap-preview.json
+```
+
+The query helper returns bounded identity/status projections; it deliberately omits raw notes and sensitive locations/names. Use narrow internal reads of relevant records only when needed. The OneMap helper generates **unverified** candidates and writes a new local JSON file, not a register update. It matches normalized block/street and postal code and flags exact names; aliases and multi-component scope require separate evidence. It excludes residential, education, healthcare and industrial types in this pilot, requires exact disclosure and blank coordinate pairs. It is a reusable conservative candidate generator, not a claim to reproduce the batch 17 algorithm exactly. Check the input SHA-256 against the pinned source in [batch 17](OneMap-address-review-17.md) and retain attribution. GeoJSON and export helpers are staging only; do not deploy their output. If a filename already exists, use a new local output path rather than overwriting prior evidence.
+
+## Documentation lifecycle
+
+README = durable rules only; Progress.md = current replaceable checkpoint; Workflow.md = execution methods; history = immutable chronological evidence. New batches add a short dated history entry and replace Progress.md. Link batch-specific evidence files rather than duplicating them. Keep README/Progress concise; review their growth when adding durable rules. For the original chronology see [history index](history/README.md). The main branch, public map, collection rules and existing IDs remain unchanged.
