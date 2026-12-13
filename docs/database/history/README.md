@@ -7,3 +7,5 @@ Historical evidence only; read [current rules](../README.md) and [checkpoint](..
 - [2026-12-14 — workflow refactor](2026-12-14-workflow.md): code-first processing and context mitigation.
 
 Append new short dated batch entries here or in a dated subfolder. Never interpret an archived proposal as current policy.
+
+- [2026-12-14 — batch 18](2026-12-14-batch-18.md): six staged coordinates applied and 59 holds classified.
