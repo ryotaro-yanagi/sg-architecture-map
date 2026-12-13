@@ -13,3 +13,5 @@ Append new short dated batch entries here or in a dated subfolder. Never interpr
 - [2026-12-14 — batch 19](2026-12-14-batch-19.md): official-name and alias review, eight coordinate additions.
 
 - [2026-12-14 — batch 20](2026-12-14-batch-20.md): address-named works review, seven coordinate additions.
+
+- [2026-12-14 — batch 21](2026-12-14-batch-21.md): component/phase scope review, three coordinate additions and 2011 WOHA identity evidence.
