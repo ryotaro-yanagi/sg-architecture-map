@@ -11,3 +11,5 @@ Append new short dated batch entries here or in a dated subfolder. Never interpr
 - [2026-12-14 — batch 18](2026-12-14-batch-18.md): six staged coordinates applied and 59 holds classified.
 
 - [2026-12-14 — batch 19](2026-12-14-batch-19.md): official-name and alias review, eight coordinate additions.
+
+- [2026-12-14 — batch 20](2026-12-14-batch-20.md): address-named works review, seven coordinate additions.
