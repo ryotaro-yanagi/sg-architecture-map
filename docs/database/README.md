@@ -2,6 +2,8 @@
 
 ## Start here
 
+**Canonical collection rules:** Selection, Records, Common data decision principles, Location disclosure and access policy, and Research operating protocol below. Work only on `data/collection-register-v1`; do not change main, the published app or existing IDs. All chronological increments, past dashboards, proposed rules and source pilots are historical evidence, not additional current policy. Recompute current counts from the CSVs; use SourceInventory and the latest increment to choose the next batch.
+
 - [Architecture.csv](Architecture.csv): provisional unified research register.
 - [Collections.csv](Collections.csv): collection scope and research progress.
 - [SourceInventory.csv](SourceInventory.csv): source-level processing queue (historical summaries distinguished from newly captured lists).
@@ -31,7 +33,7 @@ Award years, images, jury statements and detailed prize classifications are not 
 
 ## Research operating protocol — start here on every handover
 
-The chronological increments below are an evidence and decision log, not a set of current instructions. Read the current Selection and Records sections, this protocol, latest increments, SourceInventory.csv and relevant SourceItems.csv rows before choosing work. Later user decisions override older proposals. Where a problem recurs, find the earlier attempted method, outcome, and reason before retrying; reuse the successful method and update the log only for meaningful new learning.
+The chronological increments below are an evidence and decision log, not a set of current instructions. Read the canonical collection rules named above, latest increments, SourceInventory.csv and relevant SourceItems.csv rows before choosing work. Later user decisions override older proposals. Where a problem recurs, find the earlier attempted method, outcome, and reason before retrying; reuse the successful method and update the log only for meaningful new learning.
 
 | Recurring problem | Reuse the established response |
 |---|---|
@@ -51,7 +53,7 @@ The chronological increments below are an evidence and decision log, not a set o
 4. Recompute before/after metrics with `node docs/database/progress.mjs [previous-Architecture.csv] [current-Architecture.csv]` (no arguments reads current register). Count active candidates excluding excluded statuses; distinguish numeric year data (including legacy .0 values) from investigated year including dash, specific research location from public location, and basic five with numeric year and specific research location from publication readiness. Numeric years include recorded proxies; not all are verified completion. Coordinates count populated pairs, not independently verified entrances. Percentages use each snapshot's active denominator; delta is count difference and percentage-point difference. Source counts are separate from unique buildings.
 5. User report: 01 target, 02 changes, 03 full progress with two headline counts and all nine field bars (prior amount + new increment, denominator, delta and percent), 04 saved commit, unresolved issues and next source. Keep it compact; no repetitive policy commentary. If no data changes, explicitly say so.
 
-## Current snapshot — 2026-12-12
+## Historical initial snapshot — 2026-12-12 (129 provisional rows)
 
 - 60 existing application records from src/data/buildings.json (blob 00f5283f54a6686d05f9b29aa60ae37d829b9f25).
 - 100 legacy research rows from SGM_Architecture_Editor_v0.5.csv.
@@ -62,7 +64,7 @@ The chronological increments below are an evidence and decision log, not a set o
 - Collections are provisional seed tags; blank means unassessed. No Other collection exists.
 - Research references in the register come from the existing records; they are not freshly verified.
 
-## Next work
+## Historical initial work plan (not the current queue)
 
 1. Resolve unmatched aliases, complexes and renovation identities; recover later research versions.
 2. Survey PDA, SIA, AHA and AEP; record membership and scope progress.
@@ -124,7 +126,7 @@ Added 28 candidates and applied 21 existing practice tags. Register now 472 rows
 
 Added four candidates and reconciled DP/RSP tags using existing credited practice fields (60 DP, five RSP tag additions to existing rows), corrected RSP collaboration on Interlace and Funan. Register now 476 rows, two excluded overseas, 474 domestic candidates, 60 app-listed. Input coverage: name 474, architects 330, completion year 50, type 293, address more specific than Singapore 280, coordinates 60, collections 466, perspectives 0, reference 411. Input presence does not imply fact verification. Before increment 31 rows had all basic fields and coordinates; none marked verified. DP 87, RSP 17, Pritzker 35 provisional tags. Sources: https://www.dpa.com.sg/projects/tagore-substation/ ; https://rsp.design/project/ite-headquarters-ite-college-central/ ; https://rsp.design/exporting-design-seah-chee-kien-and-beh-swee-chiew/ ; https://rsp.design/28-ayer-rajah-crescent/ ; https://rsp.design/70-years-of-rsp-where-design-meets-humanity/ . Full portfolios remain partial. Prioritize basic fact and coordinate completion in batches; no production changes.
 
-## Current dashboard (2026-12-12)
+## Historical dashboard — 773 candidates (not current)
 
 Active domestic candidates: 773. Eleven excluded rows (two overseas, eight duplicates, one unbuilt). Field presence is not verified publication readiness.
 
@@ -148,7 +150,7 @@ Active domestic candidates: 773. Eleven excluded rows (two overseas, eight dupli
 
 Disclosure defaults: 332 exact, 160 approximate, 281 review. Basic five-field count using research location and numerical year: 361. Approximate records require a safe public area label, not dwelling coordinates.
 
-### Operational queue
+### Historical operational queue (see current Research operating protocol)
 
 1. Inventory all qualifying source lists in SourceInventory.csv; distinguish current captured lists from historical summaries and blocked sources. Do not claim overall denominator while the source universe is incomplete.
 2. Capture each list in bulk in SourceItems.csv (title, source, order, match status); retain overseas, excluded and ambiguous entries as source-accounting rows, not app records. Normalize names and reconcile aliases before adding independently qualifying works. Reuse shared page layouts; extract available fields together and queue only missing ones.
@@ -156,7 +158,7 @@ Disclosure defaults: 332 exact, 160 approximate, 281 review. Basic five-field co
 4. Batch coordinates from licensed datasets or authorized service; preserve private-home approximate disclosure. Public coordinates and research points are distinct; no Google-derived permanent database without applicable permission.
 5. Validate source-list accounting, unique sites, field presence, disclosure and app IDs; update dashboard from actual rows. Publication separate from research. Selection criteria unchanged.
 
-### Latest increment
+### Historical WOHA increment
 
 Ten existing WOHA records checked against official project pages. Nine previously blank completion years populated, Newton Suites corrected from 2007 to 2008, nine project locations checked and five previously Singapore-only locations refined. Two SIA memberships added from official WOHA award records (Bras Basah and Newton Suites). Kampung Admiralty 2018 follows WOHA's completion date, not opening. Station completion year follows WOHA rather than revenue service opening date. No coordinates acquired or production changes; no record promoted to verified status. Next: remaining WOHA pages, primary-source year/address batches for DP, RSP and Pritzker practices; Heritage names/credits separate. 
 
@@ -172,7 +174,7 @@ Filled 15 missing years in listed records; all 60 listed records now have the fi
 
 Added nine sourced coordinate pairs to existing unlisted candidates: Bras Basah MRT, Stadium MRT, Centennial Tower, OCBC Centre, Pan Pacific Orchard, PARKROYAL on Pickering, Newton Suites, Al-Islah Mosque and Bugis+. Refined several addresses, including ITE College Central from official government directory. Current 473 active candidates, 79 with basic fields, 69 with basic fields plus coordinates, 60 app-listed; ten basic-field candidates still lack coordinates. Coordinate references recorded per row. Pins remain provisional; check against building footprint, station entrance policy and source reuse conditions before publication. No production changes. Next: finish remaining ten where reliable public coordinates exist; avoid inferring private house locations from street alone. OneMap token unavailable.
 
-## Location disclosure and access policy
+## Location disclosure and access policy (current)
 
 Separate architecture selection from location disclosure and access permission. Inclusion, a map marker, an award or a public-facing building type never implies permission to enter or visit.
 
@@ -210,7 +212,7 @@ Five new completion-year fields, five location updates, three architect credit u
 
 Eight completion years and eight street-level locations added from MKPL project pages and practice awards/press index. SIA tags reconciled for SMU Prinsep, HortPark, Glentrees, Botannia and SkyPark (existing tags retained); active SIA tag count 125. Active total 471, years 119, specific locations 301, public labels 162, basic five fields 107, disclosure-aware coverage 63. Seven Crescent official pages disagree (2013 versus 2014); NUS Ventus official pages disagree (2012 versus 2014); both years left blank pending corroboration. SCDA portfolio Year is not reliably completion year (National Design Centre 2011 vs completion 2014), so do not bulk import those years. MKPL old index links sometimes return errors; search direct project slugs instead. Formwerkz portfolio reviewed for source structure but no new verified years in this batch. No coordinates, new candidates or production changes.
 
-## Common data decision principles (2026-12-12)
+## Common data decision principles (current)
 
 Purpose: consistent, useful architectural discovery, not exhaustive scholarly cataloguing. Resolve ordinary source discrepancies using reusable defaults rather than repeated bespoke investigations.
 
@@ -250,7 +252,7 @@ Added 11 provisional Singapore candidates, including four with explicit project 
 
 Reviewed URA 2022 and 2024 annexes and 2026 HTML team credits, plus architect and NParks official project pages. Nine previously blank architect fields filled, six numerical years and nine investigated-unknown years recorded. Year refers to the selected restoration, not original construction or award year. Raffles 2019, St James 2018, Gallop Extension 2021, Bukit Timah Railway Station 2022, St Joseph's Church 2022, Parochial House 2024. Temasek Shophouse merged with 28 Orchard Road AHA alias; phase-specific year remains pending due to 2019 and later works. Jiak Kim House warehouses kept distinct from Riviere residential towers. Emerald Hill private residence marked approximate with neighbourhood-only public label; existing raw identity still requires sanitized export review. Added AHA memberships to St Joseph's, Blessed Sacrament and Temasek Shophouse; AHA total 156 after merging alias. SIA 144, SCDA 11. Active 487, 163 numeric years, 40 unknown, 284 pending. PDF annex text accessible, screenshot attempts failed; no image verification claimed. First write failed; retry succeeded. No new coordinates or production changes. Next: use older URA award annexes to fill architect and use gaps in batches, retain unknown when official sources omit details.
 
-## Source-first batch workflow
+## Historical source-first workflow pilot (see current Research operating protocol)
 
 Replace repeated project-name searches with an official source inventory and one extraction rule per source. Enumerate the official index first; compare its project names/aliases to Architecture.csv; fetch the accessible detail pages in batches; collect all available core fields at once. Reuse the source pattern across all listed entries. Do not collect photos or descriptive text. Exclude explicitly unbuilt and overseas works, keep uncertain realization pending. Use only official practice, award and public-body sources. Stop after one bounded fallback when the source omits an item; use — for investigated unavailable years and leave access failures pending. Mark the specific published index checked only when all of its accessible entries and exceptions are accounted for; do not claim the entire practice's oeuvre is exhaustive. Keep source coverage distinct from field coverage. Batch writes and regenerate counts once per source, not once per building.
 
@@ -329,7 +331,7 @@ Official AWP history confirms continuity from Alfred Wong Partnership (1957) to 
 
 ### Increment: selection audit and MORROW architecture index
 
-User questioned register size. Pre-batch audit of 722 active candidates: 339 award/reference-tagged (PDA/SIA/AHA/AEP), 45 National Monuments without award tags, 330 other practice-tagged candidates, eight untagged; 137 private houses; only 60 app-listed. Groups disjoint by priority, not independent totals. Existing rule A/B/C remains unchanged; candidate inclusion is not public approval. Recheck independent architectural scope, actual realization, practice attribution and same-site phase duplication before publication; avoid routine equipment works and incidental fit-outs without architectural significance. No retrospective deletion without evidence. Prioritize filling gaps in existing award/heritage records and primary-source coverage before expanding uncertain practice-only scope. MORROW architecture index 22 entries checked; three RSP records added and one existing matched, two MORROW works added; nine overseas and seven excluded/held. MORROW founded in 2017, prior RSP team works not credited to MORROW. China Cultural Centre on Queen Street distinct from DP's Singapore Chinese Cultural Centre at Straits Boulevard. Lion City actual opening confirmed MCCY August 2022. LOGOS architect official Completion March 2024. JES official 2025 date but building design scope unclear, held. Architecture index precise accounting: 9 overseas entries (Weifang, Huafa, Guilin, Yong Chun, Tian You, China bank concept, Shopee Indonesia, Bhutan, Pu Zu), 4 RSP prior works, 2 realised MORROW, 7 excluded/held (Floating Leaf, MES, Peace Centre, JES, Ten-League Tuas, Ten-League Benoi, 3M). Archurban: PDA 2012 profile supports Pandan Valley; credit Tan Cheng Siong directly, exact historical firm credit and year unresolved; URA article confirms extant example, year left dash after bounded check. Pearl Bank demolished, not added; Regency Park caption insufficient phase/location, held. Confirmed practice eligibility Formwerkz (Alan Tay 2025), MKPL (Siew Man Kok 2015), Forum (Tan Kok Hiang 2014) from PDA official profiles. Sources: https://morrow.sg/tag/architecture/ ; https://morrow.sg/about/our-company/ ; https://pda.designsingapore.org/award-recipients/2012/tan-cheng-siong/. Current 728 active, 321 basic fields. Next: prioritize award/heritage gaps and remaining architect eligibility roster; do not maximize count. No coordinates or production changes.
+User questioned register size. Pre-batch audit of 722 active candidates: 339 award/reference-tagged (PDA/SIA/AHA/AEP), 45 National Monuments without award tags, 330 other practice-tagged candidates, eight untagged; 137 private houses; only 60 app-listed. Groups disjoint by priority, not independent totals. At that historical stage, rule A/B/C remained unchanged; C was subsequently removed (see user decision below). Candidate inclusion is not public approval. Recheck independent architectural scope, actual realization, practice attribution and same-site phase duplication before publication; avoid routine equipment works and incidental fit-outs without architectural significance. No retrospective deletion without evidence. Prioritize filling gaps in existing award/heritage records and primary-source coverage before expanding uncertain practice-only scope. MORROW architecture index 22 entries checked; three RSP records added and one existing matched, two MORROW works added; nine overseas and seven excluded/held. MORROW founded in 2017, prior RSP team works not credited to MORROW. China Cultural Centre on Queen Street distinct from DP's Singapore Chinese Cultural Centre at Straits Boulevard. Lion City actual opening confirmed MCCY August 2022. LOGOS architect official Completion March 2024. JES official 2025 date but building design scope unclear, held. Architecture index precise accounting: 9 overseas entries (Weifang, Huafa, Guilin, Yong Chun, Tian You, China bank concept, Shopee Indonesia, Bhutan, Pu Zu), 4 RSP prior works, 2 realised MORROW, 7 excluded/held (Floating Leaf, MES, Peace Centre, JES, Ten-League Tuas, Ten-League Benoi, 3M). Archurban: PDA 2012 profile supports Pandan Valley; credit Tan Cheng Siong directly, exact historical firm credit and year unresolved; URA article confirms extant example, year left dash after bounded check. Pearl Bank demolished, not added; Regency Park caption insufficient phase/location, held. Confirmed practice eligibility Formwerkz (Alan Tay 2025), MKPL (Siew Man Kok 2015), Forum (Tan Kok Hiang 2014) from PDA official profiles. Sources: https://morrow.sg/tag/architecture/ ; https://morrow.sg/about/our-company/ ; https://pda.designsingapore.org/award-recipients/2012/tan-cheng-siong/. Current 728 active, 321 basic fields. Next: prioritize award/heritage gaps and remaining architect eligibility roster; do not maximize count. No coordinates or production changes.
 
 
 ### Increment: existing award candidates — missing basic fields
@@ -343,7 +345,7 @@ Audit of all 728 active rows, based on provisional collection tags (not fresh in
 
 Institutional distinction: Pritzker rewards architects' body of built work, not firms or each building (https://www.pritzkerprize.com/nominate); SIA Gold Medal recognizes career contribution and professional service (https://sia.org.sg/awards/sia-gold-medal-award/); PDA distinguishes Designer of the Year from Design of the Year (https://pda.designsingapore.org/about/about-the-award/). SAC is archival preservation and public access, not a prize (https://www.ura.gov.sg/get-involved/programmes-and-showcases/singapore-architecture-collection-sac/). RT+Q itself selected 29 out of over 170 built works for its monograph (https://www.ura.gov.sg/news/articles/unearthing-old-records-opens-new-possibilities/); illustration of representative selection, not a numerical quota. Docomomo Singapore Modernist 100 (https://www.docomomo.sg/modernist-100) illustrates work-level documentation and everyday architecture; do not add this as a new automatic collection without a scope decision.
 
-Proposed policy for user review (not yet adopted): keep building-level awards/heritage independent; A and B remain discovery routes, but require a work-specific representative selection by award institution, public architectural archive/exhibition, or an explicitly curated practice monograph/selected works (not generic full portfolio); document source and preserve practice credit/era. C becomes a work-level archival selection route or reference rather than blanket eligibility through archive participation. Same realization, architectural scope, current existence, site deduplication and disclosure checks across routes. No subjective quality score, numeric quota, or automatic exclusion by typology. All existing candidates retained; map publication subset not decided. Interim: pause broad practice-only imports and prioritize existing award/heritage gaps; Other deferred by user request. User submissions are future discussion only.
+Historical proposed policy (not adopted; superseded by the next user decision): keep building-level awards/heritage independent; A and B remain discovery routes, but require a work-specific representative selection by award institution, public architectural archive/exhibition, or an explicitly curated practice monograph/selected works (not generic full portfolio); document source and preserve practice credit/era. C becomes a work-level archival selection route or reference rather than blanket eligibility through archive participation. Same realization, architectural scope, current existence, site deduplication and disclosure checks across routes. No subjective quality score, numeric quota, or automatic exclusion by typology. All existing candidates retained; map publication subset not decided. Interim: pause broad practice-only imports and prioritize existing award/heritage gaps; Other deferred by user request. User submissions are future discussion only.
 
 Continued six existing records: JTC CleanTech Three 2022 from JTC annex p.2 (page screenshot verified); four previously Singapore-only locations refined (Singtel Waterfront Theatre, NUS E7, Raffles City, Marina One) and Fullerton original building address refined using URA. Keppel South Central completion source requires an accepted practice/public-body source or explicit exception; Fullerton combined intervention completion not inferred from award year. No new records, coordinates or production changes. Current 728 active, 340 basic fields, 461 numerical years, 59 unknown, 208 pending.
 
