@@ -4,16 +4,16 @@ Replace this short file after each saved batch; do not append history here. Read
 
 ## State — 2026-12-14 SGT
 
-Batch 49: MKPL official award archive 11 direct award entries plus 12 selected B follow-ups; 8 matched, 7 new, 6 holds, 1 overseas, 1 masterplan excluded. [Evidence](history/2026-12-14-batch-49.md).
+Batch 50: Forum official publication index 43 grouped project entries; 11 matched, 2 new, 29 holds, 1 overseas. [Evidence](history/2026-12-14-batch-50.md).
 
-- Active buildings: 851; register rows: 873; coordinate pairs: 249.
-- Source inventory: 180; source items: 1954.
-- Field counts (active denominator 851): architects 835; year_researched 850; year_numeric 676; building_type 851; location 772; public_location 748; collections 843; basic_five 600; coordinates 249.
-- MKPL archive indexed only; direct fetch unavailable; no exhaustive oeuvre claim. Marine Blue 2015 completion vs 2016 TOP; The Promont year unavailable. No new coordinates.
+- Active buildings: 853; register rows: 875; coordinate pairs: 249.
+- Source inventory: 181; source items: 1997.
+- Field counts (active denominator 853): architects 837; year_researched 852; year_numeric 677; building_type 853; location 774; public_location 750; collections 845; basic_five 601; coordinates 249.
+- Indexed publication archive; direct page unreadable; not complete oeuvre or awards list. Private houses grouped with street-only labels; no private coordinates. Cavenagh Fortuna year unresolved; NUS Sports Centre 2017 opening proxy.
 
 ## Next action
 
-1. Forum Architects official awards/publications index: https://forum-architects.com/publication/ ; locate explicit project-level SIA ADA/AHA/PDA awards and unprocessed realised practice works. Check SourceItems/Inventory before repeating prior research; if access fails choose another fresh award archive. Do not infer full edition coverage.
-2. Continue older eligible inventories; reopen holds only on new evidence. No sensitive/private coordinate sweep.
+1. Forum project-level awards and NUS official staff portfolio (including 77 Robinson Road) and institutional award archives; target previously unprocessed works, avoid repeat blocked page. If no fresh evidence, advance to next unprocessed eligible practice source in SourceInventory.csv.
+2. Reopen holds only on new evidence. No sensitive/private coordinate sweep.
 
 No main, existing IDs, selection rules or production changes.
