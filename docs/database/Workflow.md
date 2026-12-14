@@ -13,6 +13,13 @@ ChatGPT owns the research process: plan each batch, interpret primary sources, r
 - Save candidate queues before expensive judgment; commit each meaningful validated batch and update Progress.md. Avoid refetching the same data unless HEAD/source version changes. Confirm expected HEAD and use a non-destructive commit; do not force-push over concurrent work.
 - Reuse existing scripts before writing new ones. Keep any new code read-only by default; separate candidate generation from canonical application. Before a write compare before/after row widths, IDs, duplicate identities, changed fields, disclosure, allowed status and counts. Do not auto-adopt fuzzy or address-only matches.
 
+## Research priority and stopping rule
+
+- Prefer unexplored eligible official lists over repeated individual gap searches. Reconcile the whole visible list in one bounded batch when feasible; count existing matches, overseas, exclusions and holds as processed entries, not new buildings. Selected lists do not prove whole-oeuvre completeness.
+- Reuse one primary source for all supported fields. After the practice record and, where useful, one authoritative corroborating source, record the best supported value or explicit hold/unknown and move on. Additional searches only for material identity, eligibility, contradictory credit/phase or disclosure issues, or when a genuinely new source is available. This is a default, not a rigid per-building search cap.
+- A map pin is a representative place, not a survey point. For exact-eligible named public buildings/sites, adopt reliable named building/address matches if scope is consistent. A small offset within the same site or operator-selected public visitor anchor is acceptable; no independent centroid/entrance/footprint proof is required for such a representative point. For large complexes, a clearly identified public component can represent the whole design if it is genuinely part of the scope; state the anchor type. Hold wrong-building, materially conflicting, ambiguous phase or sensitive-location matches. Do not change README disclosure rules, use private property pins, or imply access.
+- Track list-processing coverage separately from new additions, field completeness and coordinate counts. Report exact/review/approximate/withheld coordinate denominators separately; a 100% precise-pin target for all records is inappropriate. Do not count reviewed unresolved entries as factual field completion.
+
 ## Commands (Node 18+, from repository root)
 
 ```sh
