@@ -1,6 +1,6 @@
 # SGM / Color & Symbol — Study 01
 
-Status: Reduction, 2026-12-14. Study branch only; no appearance change intended.
+Status: Monochrome study implemented, 2026-12-14. Study branch only; ordinary URLs preserve the current appearance.
 
 ## Direction
 - Core: Paper, Ink, Key. Keep the generative logo monochrome.
@@ -16,5 +16,12 @@ Status: Reduction, 2026-12-14. Study branch only; no appearance change intended.
 - Hide the road casing color control: the production map hides casing layers. Retain its legacy token for compatibility.
 - Retain existing UI aliases, map overrides, MRT colors, character colors, and export styles in this pass. Audit live contrast and external basemap paints before removing further distinctions.
 
+## Monochrome comparison
+- Open the branch preview with `?study=monochrome` or `?study=current`. Settings exposes an A/B switch in either study mode and preserves the map camera via the existing session handoff. Language switching retains the study parameter.
+- Keep existing dots, category glyphs, pin geometry, hit targets and selected animation. Change only color values in this pass; the next pass can isolate Sketch geometry.
+- Use neutral Day/Night palettes; share one ink across all architecture categories and neutralize explicit provider paint overrides and the location character. Keep external MRT colors, building photographs and the exported record graphic unchanged.
+- This study does not save Color Lab drafts or alter collection data. A normal URL retains default colors.
+- Remaining checks: real map tiles may retain inherited provider paints; inspect overview/street zoom, Day/Night, dense building areas and selected markers on mobile. Preview deployment and full build are not verified at the time of this commit.
+
 ## Next
-Monochrome study: compare current map hierarchy with neutral Sketch marks before selecting the key hue. Evaluate overview density, selection, tap targets, Day/Night, and saved/visited recognition. The new palette and symbol geometry are not yet approved.
+Sketch: test mark geometry independently of hue against the existing monochrome pin. Then study Key color and geographic colors. No final palette or symbol has been approved.

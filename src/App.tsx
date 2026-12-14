@@ -13,7 +13,7 @@ import type { Locale, Translation } from './i18n'
 import { parseWeatherPayloads } from './weather'
 import type { WeatherState } from './weather'
 import ColorLabPanel from './ColorLabPanel'
-import { cloneColorTokens, colorTokenCssVariables, readColorLabDraft, saveColorLabDraft } from './colorTokens'
+import { cloneColorTokens, colorTokenCssVariables, createMonochromeColorTokens, readColorLabDraft, saveColorLabDraft } from './colorTokens'
 import type { ArchitectureColorTokens, ColorSchemeTokens, ColorTokens } from './colorTokens'
 import { categoryColor, getMapCategory, mapCategories } from './buildingCategories'
 import { applyRailStationLabels, getCartographyStudyCamera, getCartographyReviewZoom, snapshotCartographyLayers, railStationLabelLayerId } from './cartographyRail'
@@ -574,7 +574,7 @@ const applyMapColors = (map: MapLibreMap, palette: MapPalette) => {
     }
   })
 }
-const applyMapTheme = (map: MapLibreMap, tokens: ColorSchemeTokens, nightPreview = false) => {
+const applyMapTheme = (map: MapLibreMap, tokens: ColorSchemeTokens, nightPreview = false, monochromeStudy = false) => {
   const palette = mapPaletteFromTokens(tokens)
   applyMapColors(map, palette)
   // Day: use the chosen landcover palette directly, without Liberty's inherited alpha blending.
@@ -620,6 +620,19 @@ const applyMapTheme = (map: MapLibreMap, tokens: ColorSchemeTokens, nightPreview
       'road_major_rail_hatching', 'road_transit_rail_hatching', 'bridge_major_rail_hatching', 'bridge_transit_rail_hatching', 'tunnel_major_rail_hatching', 'tunnel_transit_rail_hatching'].forEach(id => setPaint(map, id, 'line-color', '#bbb'))
     setPaint(map, 'landcover_wetland', 'fill-opacity', 1)
     setPaint(map, 'road_area_pattern', 'fill-opacity', 1)
+  }
+  // Explicit provider-layer overrides otherwise retain chromatic paints.
+  // Do not recolor MRT station caplets or alter their visibility.
+  if (monochromeStudy) {
+    setPaint(map, 'landcover_wetland', 'fill-color', palette.grass)
+    ;['aeroway_fill', 'landcover_sand', 'landcover_ice'].forEach(id => setPaint(map, id, 'fill-color', palette.building))
+    ;['aeroway_runway', 'aeroway_taxiway'].forEach(id => setPaint(map, id, 'line-color', palette.roadMajor))
+    ;['boundary_2', 'boundary_3', 'boundary_disputed'].forEach(id => setPaint(map, id, 'line-color', palette.roadMotorway))
+    railLines.forEach(id => {
+      setPaint(map, id, 'line-color', palette.roadMotorway)
+      setPaint(map, `${id}_hatching`, 'line-color', palette.roadMotorway)
+    })
+    setPaint(map, 'road_area_pattern', 'fill-opacity', 0)
   }
   // Night: quieter halos by semantic text role, not one size for every label.
   // Explicit Day values restore the existing cartography when switching back.
@@ -773,12 +786,15 @@ function App() {
   const [initialMapState, setInitialMapState] = useState<InitialMapState>('loading')
   const nightPreview = appearance === 'night' || (appearance === 'system' && systemDark)
   const activeScheme = nightPreview ? 'night' : 'day'
+  const colorStudy = useMemo(() => new URLSearchParams(window.location.search).get('study'), [])
+  const monochromeStudy = colorStudy === 'monochrome'
+  const colorStudyEnabled = monochromeStudy || colorStudy === 'current'
   const colorLabEnabled = useMemo(
-    () => (import.meta.env.DEV || import.meta.env.VITE_ENABLE_COLOR_LAB === 'true') && new URLSearchParams(window.location.search).get('lab') === 'color',
+    () => !monochromeStudy && (import.meta.env.DEV || import.meta.env.VITE_ENABLE_COLOR_LAB === 'true') && new URLSearchParams(window.location.search).get('lab') === 'color',
     [],
   )
   const [colorTokens, setColorTokens] = useState<ColorTokens>(() =>
-    colorLabEnabled ? readColorLabDraft() : cloneColorTokens(),
+    monochromeStudy ? createMonochromeColorTokens() : colorLabEnabled ? readColorLabDraft() : cloneColorTokens(),
   )
   useEffect(() => {
     if (colorLabEnabled) saveColorLabDraft(colorTokens)
@@ -1112,10 +1128,10 @@ function App() {
   useEffect(() => {
     const map = mapRef.current
     if (!map || !map.getLayer('building-pins')) return
-    applyMapTheme(map, activeColorTokens, nightPreview)
+    applyMapTheme(map, activeColorTokens, nightPreview, monochromeStudy)
     if (isMrtNetworkEnabled(window.location.search)) applyMrtNetworkAppearance(map, nightPreview ? 'night' : 'day')
     else if (isMrtPilotEnabled(window.location.search)) applyMrtPilotAppearance(map, nightPreview ? 'night' : 'day')
-  }, [activeColorTokens, nightPreview])
+  }, [activeColorTokens, nightPreview, monochromeStudy])
 
   useEffect(() => {
     const map = mapRef.current
@@ -1271,7 +1287,7 @@ function App() {
         layout: { 'text-field': ['get', 'name'], 'text-size': 13, 'text-anchor': 'left', 'text-justify': 'auto', 'text-variable-anchor-offset': ['left', [1.55, -1.3], 'right', [-1.55, -1.3], 'bottom', [0, -1.7], 'top', [0, 1.7]], 'text-max-width': 12 },
         paint: { 'text-color': initialTokens.typography.architectureLabel, 'text-halo-color': initialTokens.typography.geographicHalo, 'text-halo-width': 1 },
       })
-      applyMapTheme(map, initialTokens, nightPreviewRef.current)
+      applyMapTheme(map, initialTokens, nightPreviewRef.current, monochromeStudy)
       applyProductionTypeScaleToMap(map)
       // Preview: use the same Web font as the interface for map text.
       // Keep the provider glyphs unchanged when the Web font cannot load.
@@ -1389,7 +1405,7 @@ function App() {
       map.remove()
       mapRef.current = null
     }
-  }, [locale, restoredState])
+  }, [locale, restoredState, monochromeStudy])
 
   useEffect(() => {
     const map = mapRef.current
@@ -1660,7 +1676,7 @@ function App() {
 
   return (
     <main
-      className={`app locale-${locale} state-${surfaceState} ${expanded ? 'details-expanded' : ''} ${nightPreview ? 'night-preview' : ''} ${colorLabEnabled ? 'color-lab-active' : ''}`}
+      className={`app locale-${locale} state-${surfaceState} ${expanded ? 'details-expanded' : ''} ${nightPreview ? 'night-preview' : ''} ${colorLabEnabled ? 'color-lab-active' : ''} ${monochromeStudy ? 'monochrome-study' : ''}`}
       style={colorTokenCssVariables(activeColorTokens) as CSSProperties}
       aria-busy={initialMapState !== 'hidden'}
     >
@@ -1780,6 +1796,7 @@ function App() {
                 selected: selectedId ?? '',
                 sheet: expanded ? 'expanded' : 'compact',
                 ...(colorLabEnabled ? { lab: 'color' } : {}),
+                ...(colorStudyEnabled ? { study: colorStudy! } : {}),
               })}
               hrefLang={nextLocale}
               onClick={switchLanguage}
@@ -1803,6 +1820,16 @@ function App() {
             </button>
 
         </div>
+        {colorStudyEnabled && <div className="experience-setting-row">
+          <span>{locale === 'ja' ? '色彩実験' : 'Color study'}</span>
+          <button type="button" className="appearance-toggle" onClick={() => {
+            switchLanguage()
+            const url = new URL(window.location.href)
+            url.searchParams.set('study', monochromeStudy ? 'current' : 'monochrome')
+            url.searchParams.delete('lab')
+            window.location.assign(url.href)
+          }}>{monochromeStudy ? 'Mono → Current' : 'Current → Mono'}</button>
+        </div>}
         <div className="experience-setting-row">
           <button
             className="experience-setting-link"

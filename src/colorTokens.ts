@@ -277,6 +277,47 @@ export const defaultColorTokens: ColorTokens = {
 export const cloneColorTokens = (tokens: ColorTokens = defaultColorTokens): ColorTokens =>
   structuredClone(tokens)
 
+// Study-only palette: hold geometry constant and remove chromatic category
+// distinctions. MRT route colors intentionally remain external to these tokens.
+export const createMonochromeColorTokens = (): ColorTokens => {
+  const result = cloneColorTokens()
+  for (const scheme of ['day', 'night'] as const) {
+    const day = scheme === 'day'
+    const colors = result[scheme]
+    const paper = day ? '#FAFAFA' : '#202020'
+    const ink = day ? '#262626' : '#F2F2F2'
+    const land = day ? '#EDEDED' : '#292929'
+    const nature = day ? '#D5D5D5' : '#494949'
+    const water = day ? '#C9C9C9' : '#383838'
+    const building = day ? '#DCDCDC' : '#505050'
+    colors.neutral.canvas = paper
+    colors.typography.primary = ink
+    colors.interaction.identity = ink
+    Object.assign(colors.typography, {
+      geographicPrimary: day ? '#626262' : '#C8C8C8',
+      geographicSecondary: day ? '#626262' : '#C8C8C8',
+      geographicWater: day ? '#5C5C5C' : '#B8B8B8',
+      geographicHalo: land,
+      architectureLabel: ink,
+    })
+    Object.assign(colors.architecture, {
+      cultureCivic: ink, mixedUse: ink, commercial: ink,
+      education: ink, hospitality: ink, residential: ink,
+      genericFill: ink, categoryGlyph: paper, genericGlyph: paper, markerOutline: paper,
+    })
+    Object.assign(colors.geographic, {
+      background: land, residential: land, park: nature,
+      wood: day ? '#CECECE' : '#565656', grass: nature,
+      water, waterway: water,
+      roadMinor: day ? '#F4F4F4' : '#363636',
+      roadMajor: day ? '#FFFFFF' : '#454545',
+      roadMotorway: day ? '#AEAEAE' : '#666666',
+      roadCasing: land, building, buildingOutline: building,
+    })
+  }
+  return deriveUiColorTokens(result)
+}
+
 // Preserve the Color Lab v1 envelope and every legacy token key. Older v1
 // exports that predate interaction.identity continue to use the default accent.
 export const parseColorPaletteV1 = (raw: string): ColorTokens => {

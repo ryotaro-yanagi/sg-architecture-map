@@ -1139,3 +1139,6 @@ html[data-appearance='night'] .brand-mark img { filter: invert(1); }
 .perspective-evidence p { margin:5px 0; font:400 14px/20px var(--font-ui); }
 .perspective-evidence a { display:inline-flex; gap:5px; align-items:center; min-height:44px; color:var(--muted); font-size:12px; }
 .state-search .search-shell:not(.is-text-search) .search-results { max-height:min(48dvh,420px); }
+
+/* Study-only neutral character; keep current-location geometry and motion. */
+.monochrome-study .user-location-blob { filter: grayscale(1); }
