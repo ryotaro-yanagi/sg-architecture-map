@@ -21,3 +21,5 @@ Append new short dated batch entries here or in a dated subfolder. Never interpr
 - [2026-12-14 — batch 23](2026-12-14-batch-23.md): identity/disclosure reconciliation and new coordinate-source survey.
 
 - [2026-12-14 — batch 24](2026-12-14-batch-24.md): five official hotel address joins; monument geometry access deferred.
+
+- [2026-12-14 — batch 25](2026-12-14-batch-25.md): institutional named address joins, five points and three holds.

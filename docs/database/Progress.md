@@ -4,17 +4,17 @@ Replace this short file after each saved batch; do not append history here. Read
 
 ## State — 2026-12-14 SGT
 
-Batch 24: five hotel addresses and coordinates refined; alternative monument geometry delivery not established. Baseline HEAD: 5e43d7dcd3f54b8c33ce7ec92011aba9a74c10c8. [Evidence](history/2026-12-14-batch-24.md).
+Batch 25: five institutional site coordinates added, three new scope holds recorded. Baseline HEAD: ac0b14af25f28cdd93947067fde80fcf59785f1c. [Evidence](history/2026-12-14-batch-25.md).
 
-- Active buildings: 805; register rows: 827; coordinate pairs: 209 (+5).
-- Source inventory: 147; source items: 1528.
-- Field counts (active denominator 805): architects 789; year_researched 804; year_numeric 634; building_type 805; location 727; public_location 703; collections 797; basic_five 559; coordinates 209.
-- [36 holds](OneMap-holds-23.csv) unchanged: site_phase_scope 22; unnamed_point 12; disclosure_review 2.
+- Active buildings: 805; register rows: 827; coordinate pairs: 214 (+5).
+- Source inventory: 148; source items: 1536.
+- Field counts (active denominator 805): architects 789; year_researched 804; year_numeric 634; building_type 805; location 727; public_location 703; collections 797; basic_five 559; coordinates 214.
+- [36 earlier holds](OneMap-holds-23.csv) unchanged; three additional institutional holds in SourceItems (INSTITUTION-ADDRESS-JOIN-25).
 
 ## Next action
 
-1. Target exact-mode public non-residential coordinate gaps with vague labels; obtain official institutional/owner addresses, then join only named matching site points. Prioritize education/healthcare/religious and public facilities subject to disclosure and selected building scope; exclude sensitive residential records. Use bounded source batches and preserve source line anchors.
-2. URA MP2025 Monument polygon access deferred: alternative SDCP/amendment catalogues found but no verified working full-data route; do not repeat same failed method. NLB preview already checked earlier; pursue new institutional sources or missing essentials rather than rechecking the same samples.
-3. Reopen prior OneMap holds only on new independent evidence.
+1. Audit education/healthcare/religious public institutional review-mode gaps separately from sensitive/private records. Seek named official MOE/MOH/NParks datasets or operator addresses, retain review disclosure and no export permission. Only named points consistent with selected work, not host campus/tenant points.
+2. Continue exact-mode non-residential vague address joins where independent evidence exists. Do not repeat already reviewed holds without new evidence.
+3. URA monument geometry full access remains deferred; no new route found. Continue other official inventory/missing-field work when bounded sources exhausted.
 
 No main, existing IDs, selection rules or production changes.
