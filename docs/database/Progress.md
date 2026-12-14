@@ -4,16 +4,16 @@ Replace this short file after each saved batch; do not append history here. Read
 
 ## State — 2026-12-14 SGT
 
-Batch 45: SIA 2015 official seminars 1–4 (10/10 entries, two repeated from Batch 44) and 2011 contemporary highlights (8/8), both partial editions. Four new, 3 SIA tags, 2 credit updates. [Evidence](history/2026-12-14-batch-45.md).
+Batch 46: architects61 official ADA archive 21/21 distinct visible entries classified (6 new, 10 existing, 1 site match, 3 holds, 1 overseas); 1 SIA tag update(s). [Evidence](history/2026-12-14-batch-46.md).
 
-- Active buildings: 835; register rows: 857; coordinate pairs: 249.
-- Source inventory: 176; source items: 1882.
-- Field counts (active denominator 835): architects 819; year_researched 834; year_numeric 662; building_type 835; location 756; public_location 732; collections 827; basic_five 586; coordinates 249.
-- Original DECK demolished; Greja House and riceLAB held. 2014/2015/2011 whole lists not retrieved. No new coordinates.
+- Active buildings: 841; register rows: 863; coordinate pairs: 249.
+- Source inventory: 177; source items: 1903.
+- Field counts (active denominator 841): architects 825; year_researched 840; year_numeric 668; building_type 841; location 762; public_location 738; collections 833; basic_five 592; coordinates 249.
+- 2014/2015/2011 still partial. Lippo and Fullerton scope held; no new coordinates.
 
 ## Next action
 
-1. Official architects61 award archive https://a61.com.sg/awards : extract explicit SIA Architectural Design Awards entries across 2014/2015 and earlier years, reconcile names with existing register/source items in bulk. DP award archive already processed; prefer fresh practice-level sources. Do not infer whole-edition coverage from partial practice archives.
+1. LOOK Architects official award archive https://www.lookarchitects.com/en/news/awards.html ; extract explicit SIA ADA/AHA/PDA award entries and compare prior source records and register in bulk. Exclude competitions/other schemes unless independently eligible; no whole-edition claims. Then other fresh practice award archives (DP, architects61 already processed).
 2. Continue older eligible award inventories; reopen holds only on new evidence. No new sensitive/private coordinate sweep.
 
 No main, existing IDs, selection rules or production changes.
