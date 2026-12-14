@@ -13,7 +13,7 @@ import type { Locale, Translation } from './i18n'
 import { parseWeatherPayloads } from './weather'
 import type { WeatherState } from './weather'
 import ColorLabPanel from './ColorLabPanel'
-import { cloneColorTokens, colorTokenCssVariables, createMonochromeColorTokens, createSurfaceStudyColorTokens, readColorLabDraft, saveColorLabDraft } from './colorTokens'
+import { cloneColorTokens, colorTokenCssVariables, createMonochromeColorTokens, createSurfaceStudyColorTokens, createColorOnTopTokens, colorOnTopAccent, colorOnTopModes, isColorOnTopMode, readColorLabDraft, saveColorLabDraft } from './colorTokens'
 import type { ArchitectureColorTokens, ColorSchemeTokens, ColorTokens } from './colorTokens'
 import { categoryColor, getMapCategory, mapCategories } from './buildingCategories'
 import { applySingaporeFocus } from './singaporeFocus'
@@ -797,7 +797,14 @@ function App() {
   const activeScheme = nightPreview ? 'night' : 'day'
   const colorStudy = useMemo(() => new URLSearchParams(window.location.search).get('study'), [])
   const surfaceStudy = colorStudy === 'surface'
-  const singaporeFocusStudy = colorStudy === 'focus' || surfaceStudy
+  const colorOnTopStudy = isColorOnTopMode(colorStudy) ? colorStudy : null
+  const singaporeFocusStudy = colorStudy === 'focus' || surfaceStudy || colorOnTopStudy !== null
+  const studyModes = ['current', 'monochrome', 'focus', 'surface', ...colorOnTopModes]
+  const studyNames: Record<string, string> = {
+    current: 'Current', monochrome: 'Mono', focus: 'Focus', surface: 'Surface',
+    neutral: 'Neutral', 'accent-markers': 'Markers', 'accent-selection': 'Selection',
+    'accent-record': 'Record', 'accent-ui': 'UI',
+  }
   const monochromeStudy = colorStudy === 'monochrome' || singaporeFocusStudy
   const colorStudyEnabled = monochromeStudy || colorStudy === 'current'
   const colorLabEnabled = useMemo(
@@ -805,7 +812,7 @@ function App() {
     [],
   )
   const [colorTokens, setColorTokens] = useState<ColorTokens>(() =>
-    surfaceStudy ? createSurfaceStudyColorTokens() : monochromeStudy ? createMonochromeColorTokens() : colorLabEnabled ? readColorLabDraft() : cloneColorTokens(),
+    colorOnTopStudy ? createColorOnTopTokens(colorOnTopStudy) : surfaceStudy ? createSurfaceStudyColorTokens() : monochromeStudy ? createMonochromeColorTokens() : colorLabEnabled ? readColorLabDraft() : cloneColorTokens(),
   )
   useEffect(() => {
     if (colorLabEnabled) saveColorLabDraft(colorTokens)
@@ -1139,11 +1146,11 @@ function App() {
   useEffect(() => {
     const map = mapRef.current
     if (!map || !map.getLayer('building-pins')) return
-    applyMapTheme(map, activeColorTokens, nightPreview, monochromeStudy, surfaceStudy)
+    applyMapTheme(map, activeColorTokens, nightPreview, monochromeStudy, surfaceStudy || colorOnTopStudy !== null)
     if (singaporeFocusStudy) applySingaporeFocus(map, activeColorTokens.geographic.background)
     if (isMrtNetworkEnabled(window.location.search)) applyMrtNetworkAppearance(map, nightPreview ? 'night' : 'day')
     else if (isMrtPilotEnabled(window.location.search)) applyMrtPilotAppearance(map, nightPreview ? 'night' : 'day')
-  }, [activeColorTokens, nightPreview, monochromeStudy, singaporeFocusStudy, surfaceStudy])
+  }, [activeColorTokens, nightPreview, monochromeStudy, singaporeFocusStudy, surfaceStudy, colorOnTopStudy])
 
   useEffect(() => {
     const map = mapRef.current
@@ -1300,7 +1307,7 @@ function App() {
         layout: { 'text-field': ['get', 'name'], 'text-size': 13, 'text-anchor': 'left', 'text-justify': 'auto', 'text-variable-anchor-offset': ['left', [1.55, -1.3], 'right', [-1.55, -1.3], 'bottom', [0, -1.7], 'top', [0, 1.7]], 'text-max-width': 12 },
         paint: { 'text-color': initialTokens.typography.architectureLabel, 'text-halo-color': initialTokens.typography.geographicHalo, 'text-halo-width': 1 },
       })
-      applyMapTheme(map, initialTokens, nightPreviewRef.current, monochromeStudy, surfaceStudy)
+      applyMapTheme(map, initialTokens, nightPreviewRef.current, monochromeStudy, surfaceStudy || colorOnTopStudy !== null)
       applyProductionTypeScaleToMap(map)
       // Preview: use the same Web font as the interface for map text.
       // Keep the provider glyphs unchanged when the Web font cannot load.
@@ -1418,7 +1425,7 @@ function App() {
       map.remove()
       mapRef.current = null
     }
-  }, [locale, restoredState, monochromeStudy, singaporeFocusStudy, surfaceStudy])
+  }, [locale, restoredState, monochromeStudy, singaporeFocusStudy, surfaceStudy, colorOnTopStudy])
 
   useEffect(() => {
     const map = mapRef.current
@@ -1471,7 +1478,8 @@ function App() {
       normal.style.boxSizing = 'border-box'
       normal.style.zIndex = '1'
     }
-    const selected = createImage(createBuildingPinSvg(selectedPinWidth, selectedPinHeight, selectedPinOutlineWidth, selectedPinIconSize, activeArchitecture, fill, category), selectedPinWidth, selectedPinHeight, 2)
+    const selectedFill = colorOnTopStudy === 'accent-selection' ? colorOnTopAccent[activeScheme] : fill
+    const selected = createImage(createBuildingPinSvg(selectedPinWidth, selectedPinHeight, selectedPinOutlineWidth, selectedPinIconSize, activeArchitecture, selectedFill, category), selectedPinWidth, selectedPinHeight, 2)
     element.append(normal, selected)
     const marker = new maplibregl.Marker({ element, anchor: 'bottom' })
       .setLngLat(building.coordinates)
@@ -1493,7 +1501,7 @@ function App() {
       marker.remove()
       if (selectedMarkerRef.current === marker) selectedMarkerRef.current = null
     }
-  }, [activeArchitecture, locale, selectedId])
+  }, [activeArchitecture, locale, selectedId, colorOnTopStudy, activeScheme])
 
   useEffect(() => {
     const url = new URL(window.location.href)
@@ -1689,8 +1697,8 @@ function App() {
 
   return (
     <main
-      className={`app locale-${locale} state-${surfaceState} ${expanded ? 'details-expanded' : ''} ${nightPreview ? 'night-preview' : ''} ${colorLabEnabled ? 'color-lab-active' : ''} ${monochromeStudy ? 'monochrome-study' : ''}`}
-      style={colorTokenCssVariables(activeColorTokens) as CSSProperties}
+      className={`app locale-${locale} state-${surfaceState} ${expanded ? 'details-expanded' : ''} ${nightPreview ? 'night-preview' : ''} ${colorLabEnabled ? 'color-lab-active' : ''} ${monochromeStudy ? 'monochrome-study' : ''} ${colorOnTopStudy ? 'color-on-top study-' + colorOnTopStudy : ''}`}
+      style={{ ...colorTokenCssVariables(activeColorTokens), ...(colorOnTopStudy ? { '--study-key': colorOnTopAccent[activeScheme] } : {}) } as CSSProperties}
       aria-busy={initialMapState !== 'hidden'}
     >
       <div className="sgm-stage">
@@ -1835,13 +1843,13 @@ function App() {
         </div>
         {colorStudyEnabled && <div className="experience-setting-row">
           <span>{locale === 'ja' ? '色彩実験' : 'Color study'}</span>
-          <button type="button" className="appearance-toggle" onClick={() => {
+          <select aria-label={locale === 'ja' ? '色彩実験の比較' : 'Compare color studies'} value={colorStudy ?? 'current'} onChange={event => {
             switchLanguage()
             const url = new URL(window.location.href)
-            url.searchParams.set('study', surfaceStudy ? 'current' : singaporeFocusStudy ? 'surface' : monochromeStudy ? 'focus' : 'monochrome')
+            url.searchParams.set('study', event.target.value)
             url.searchParams.delete('lab')
             window.location.assign(url.href)
-          }}>{surfaceStudy ? 'Surface → Current' : singaporeFocusStudy ? 'Focus → Surface' : monochromeStudy ? 'Mono → Focus' : 'Current → Mono'}</button>
+          }}>{studyModes.map(mode => <option key={mode} value={mode}>{studyNames[mode]}</option>)}</select>
         </div>}
         <div className="experience-setting-row">
           <button

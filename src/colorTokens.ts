@@ -338,6 +338,36 @@ export const createSurfaceStudyColorTokens = (): ColorTokens => {
   return result
 }
 
+// Study C: a neutral cartographic base, with one provisional ink-like accent
+// applied to different layers independently. Not a final brand palette.
+export const colorOnTopAccent = { day: '#B74C56', night: '#EE929A' } as const
+export const colorOnTopModes = ['neutral', 'accent-markers', 'accent-selection', 'accent-record', 'accent-ui'] as const
+export type ColorOnTopMode = typeof colorOnTopModes[number]
+export const isColorOnTopMode = (value: string | null): value is ColorOnTopMode =>
+  colorOnTopModes.some(mode => mode === value)
+
+export const createColorOnTopTokens = (mode: ColorOnTopMode): ColorTokens => {
+  const result = createMonochromeColorTokens()
+  for (const scheme of ['day', 'night'] as const) {
+    const day = scheme === 'day'
+    const colors = result[scheme]
+    const water = day ? '#DFDFDF' : '#353535'
+    const nature = day ? '#BDBDBD' : '#505050'
+    Object.assign(colors.geographic, {
+      water, waterway: water, park: nature, grass: nature,
+      wood: blendHex(colors.typography.primary, nature, 0.08),
+    })
+    if (mode === 'accent-markers') {
+      const key = colorOnTopAccent[scheme]
+      Object.assign(colors.architecture, {
+        cultureCivic: key, mixedUse: key, commercial: key,
+        education: key, hospitality: key, residential: key, genericFill: key,
+      })
+    }
+  }
+  return result
+}
+
 // Preserve the Color Lab v1 envelope and every legacy token key. Older v1
 // exports that predate interaction.identity continue to use the default accent.
 export const parseColorPaletteV1 = (raw: string): ColorTokens => {

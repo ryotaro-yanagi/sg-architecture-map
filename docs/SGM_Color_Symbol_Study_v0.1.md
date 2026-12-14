@@ -1,6 +1,6 @@
 # SGM / Color & Symbol — Study 01
 
-Status: Surface Separation study implemented, 2026-12-14. Study branch only; ordinary URLs preserve the current appearance.
+Status: Neutral Base / Color on Top study implemented, 2026-12-14. Study branch only; ordinary URLs preserve the current appearance.
 
 ## Direction
 - Core: Paper, Ink, Key. Keep the generative logo monochrome.
@@ -36,4 +36,14 @@ Status: Surface Separation study implemented, 2026-12-14. Study branch only; ord
 - Day water #D1E0E7 / nature #B6C4AC; Night water #30434E / nature #4D583F. Woodland derives from nature with 8% theme ink; park and grass share nature; waterways share water. These are provisional study values, not brand colors.
 - Normalize green fill opacity to 1 in both appearances for a reliable comparison. School and hospital land-use polygons use the neutral building color instead of the grass color. Existing park/wood/grass geometry stays unchanged. Some inherited provider paints may still need review.
 - Settings cycles Current → Mono → Focus → Surface → Current. Compare A and B on the same map camera and Day/Night.
-- Next: Study C quieter overview markers / Sketch, D icon-only UI, then Key color. Keep existing collection data, IDs and production unchanged.
+- User preferred an achromatic geographic base with color placed selectively on top. Keep Study B as comparison, not the new default.
+
+## Study C — Neutral Base / Color on Top
+- All five variants share the regional focus and a revised achromatic base: Day water #DFDFDF / nature #BDBDBD; Night water #353535 / nature #505050. Institutional land use stays neutral; green layers use full opacity. No additional geographic hue. The map, UI and data are otherwise unchanged.
+- `?study=neutral`: no study accent.
+- `?study=accent-markers`: one shared architecture fill hue across all categories.
+- `?study=accent-selection`: accent only on the enlarged selected architecture symbol.
+- `?study=accent-record`: accent on saved/visited active glyphs and record counters in collection surfaces (not on map markers or PNG exports).
+- `?study=accent-ui`: accent on the weather glyph and active search glyph. Keep logo and remaining UI ink neutral.
+- Provisional key: Day #B74C56 / Night #EE929A. Same hue family, different lightness for the appearance; not approved branding. MRT and photos retain their existing colors.
+- Settings now provides a direct study selector and preserves the camera on switching. Existing category data, tap targets and collection state remain unchanged. Review the variants on mobile, then proceed to Sketch geometry and icon-only controls.

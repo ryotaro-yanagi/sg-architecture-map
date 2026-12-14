@@ -1142,3 +1142,17 @@ html[data-appearance='night'] .brand-mark img { filter: invert(1); }
 
 /* Study-only neutral character; keep current-location geometry and motion. */
 .monochrome-study .user-location-blob { filter: grayscale(1); }
+
+/* Study C: color is placed on the experience, never on the neutral map. */
+.color-on-top .experience-settings select {
+  min-height: 44px; max-width: 55%; padding: 4px 8px;
+  color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 6px; font: inherit;
+}
+.study-accent-record .encounter-action[aria-pressed="true"] .encounter-glyph,
+.study-accent-record .collection-toggle.is-active .collection-toggle-glyph,
+.study-accent-record .pickup-sheet .pickup-visited,
+.study-accent-record .log-total strong,
+.study-accent-record .record-summary-card strong { color: var(--study-key); }
+.study-accent-ui .weather-chip svg,
+.study-accent-ui .experience-action[aria-pressed="true"] > svg { color: var(--study-key); }
