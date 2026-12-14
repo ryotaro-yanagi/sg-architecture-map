@@ -35,10 +35,14 @@ test('four-color structure keeps geography neutral and shared interaction ink le
     }
     assert.equal(s.architecture.genericFill,ink)
     assert.equal(s.architecture.cultureCivic,ink)
-    for(const bg of [s.geographic.background,s.geographic.water,s.geographic.park]) {
-      assert.ok(contrastRatio(ink,bg)>=3)
+    // No white halo: both the dot and the selected ring must remain
+    // distinguishable on every flat geographic background in either theme.
+    for (const [role, bg] of Object.entries(s.geographic)) {
+      assert.ok(contrastRatio(ink,bg) >= 3, name + ' ink / ' + role)
+      assert.ok(contrastRatio(key,bg) >= 3, name + ' key / ' + role)
     }
-    assert.ok(contrastRatio(key,paper)>=3)
+    assert.ok(contrastRatio(ink,paper)>=4.5)
+    assert.ok(contrastRatio(key,paper)>=4.5)
   }
   assert.deepEqual(defaultColorTokens,original)
 })

@@ -280,8 +280,8 @@ export const cloneColorTokens = (tokens: ColorTokens = defaultColorTokens): Colo
 // Adopted study direction: four authored colors per appearance. All neutral
 // cartographic surfaces are derived from the same paper / ink pair.
 export const interactionBaseColors = {
-  day: { paper: '#FAFAFA', ink: '#454545', nature: '#B9D69E', key: '#B9444C' },
-  night: { paper: '#202020', ink: '#D5D5D5', nature: '#42563C', key: '#FF8589' },
+  day: { paper: '#FAFAFA', ink: '#454545', nature: '#AECDB1', key: '#B33839' },
+  night: { paper: '#202020', ink: '#D5D5D5', nature: '#3D5445', key: '#FF8A85' },
 } as const
 
 export const createInteractionStudyTokens = (): ColorTokens => {
