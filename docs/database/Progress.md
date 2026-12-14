@@ -4,16 +4,16 @@ Replace this short file after each saved batch; do not append history here. Read
 
 ## State — 2026-12-14 SGT
 
-Batch 40: SIA 2019 official annual report 20/20 distinct winners reconciled (13 existing, 4 overseas, 2 temporary, 1 hold). [Evidence](history/2026-12-14-batch-40.md).
+Batch 41: SIA 2016 official annual report 25/25 and 2017 9/9 via official count + matching contemporaneous named lists and practice evidence (official named link inaccessible). Five new candidates; 6 existing SIA tags added; 5 overseas. [Evidence](history/2026-12-14-batch-41.md).
 
-- Active buildings: 809; register rows: 831; coordinate pairs: 249 (unchanged).
-- Source inventory: 167; source items: 1748.
-- Field counts (active denominator 809): architects 793; year_researched 808; year_numeric 638; building_type 809; location 730; public_location 706; collections 801; basic_five 562; coordinates 249.
-- AWP remaining visible parent lists processed in Batch 39; unexposed subcategories and seven holds deferred. Priority field gaps still 24 distinct (previous checkpoint; no Architecture changes).
+- Active buildings: 814; register rows: 836; coordinate pairs: 249.
+- Source inventory: 169; source items: 1782.
+- Field counts (active denominator 814): architects 798; year_researched 813; year_numeric 643; building_type 814; location 735; public_location 711; collections 806; basic_five 567; coordinates 249.
+- AWP Yishun building now included via SIA; AWP role remains unconfirmed. Other holds unchanged.
 
 ## Next action
 
-1. SIA 2017 and 2016 official winners links from https://sia.org.sg/awards/sia-architectural-design-awards/ ; enumerate distinct winners, compare existing records and source entries, resolve new material evidence only. SIA 2019 list accounted for; one interior hold remains. No 2018 edition in official cycle table.
-2. Continue older eligible award/official practice inventories; use bounded checks and no new sensitive/private coordinate sweep.
+1. SIA 2020 official named list from https://sia.org.sg/awards/sia-architectural-design-awards/ and annual report; compare all visible winners against current register. Reconcile older SIA editions from official annual reports or practice award archives after that.
+2. Continue other eligible inventories; no new sensitive/private coordinate sweep.
 
 No main, existing IDs, selection rules or production changes.
