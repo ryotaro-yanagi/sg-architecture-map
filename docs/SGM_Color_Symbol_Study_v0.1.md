@@ -1,6 +1,6 @@
 # SGM / Color & Symbol — Study 01
 
-Status: Neutral Base / Color on Top study implemented, 2026-12-14. Study branch only; ordinary URLs preserve the current appearance.
+Status: Interaction Symbol System study implemented, 2026-12-14. Study branch only; ordinary URLs preserve the current appearance.
 
 ## Direction
 - Core: Paper, Ink, Key. Keep the generative logo monochrome.
@@ -47,3 +47,10 @@ Status: Neutral Base / Color on Top study implemented, 2026-12-14. Study branch 
 - `?study=accent-ui`: accent on the weather glyph and active search glyph. Keep logo and remaining UI ink neutral.
 - Provisional key: Day #B74C56 / Night #EE929A. Same hue family, different lightness for the appearance; not approved branding. MRT and photos retain their existing colors.
 - Settings now provides a direct study selector and preserves the camera on switching. Existing category data, tap targets and collection state remain unchanged. Review the variants on mobile, then proceed to Sketch geometry and icon-only controls.
+
+## Study D — One Interaction Language
+- User preferred less assertive architecture markers and identified both map markers and UI as interactive symbols. Keep sea, land and footprints achromatic, restore restrained vegetation, and reduce motorway contrast.
+- `?study=interaction-base`: hybrid palette with existing pins and control surfaces. `?study=interaction`: identical geographic palette with new interaction symbols and reduced UI surfaces. Both retain Singapore Focus.
+- A shared ink (Day #454545 / Night #D5D5D5) and rounded 2.2-unit line define the study controls and centered hand-drawn Sketch. Overview points become smaller (2.8–3.8 CSS px radius); street zoom displays a 23 px symbol box; selected symbol uses 37 px. Pale narrow stroke halo, no pin body. Category glyphs and data remain in other experience surfaces.
+- Center both selected and unselected symbols on their geographic coordinate; retain the 26 px nearest-point hit radius and existing camera reveal / reduced-motion behavior. Preserve UI button sizes, keyboard focus, active rings and controls; only remove resting backgrounds from top weather and bottom map controls. Detail panels remain solid.
+- Provisional geometry and nature colors, no approved key hue. Compare density, discoverability, selected marker placement, label collisions and icon visibility on mobile before adoption. No production or collection data change.

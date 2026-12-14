@@ -1156,3 +1156,46 @@ html[data-appearance='night'] .brand-mark img { filter: invert(1); }
 .study-accent-record .record-summary-card strong { color: var(--study-key); }
 .study-accent-ui .weather-chip svg,
 .study-accent-ui .experience-action[aria-pressed="true"] > svg { color: var(--study-key); }
+
+/* Study D — one interaction language. Keep original hit areas, positions,
+   active rings, and keyboard focus. Remove only the resting surface fill. */
+.interaction-study .experience-actions,
+.interaction-study .experience-settings-trigger,
+.interaction-study .map-tools .locate-button,
+.interaction-study .top-ui .weather-chip {
+  background: transparent;
+  color: var(--interaction-study-ink);
+  box-shadow: none;
+}
+.interaction-study .experience-action { color: var(--interaction-study-ink); }
+.interaction-study .experience-actions { overflow: visible; }
+.interaction-study .experience-action svg,
+.interaction-study .experience-settings-trigger svg,
+.interaction-study .map-tools .locate-button svg,
+.interaction-study .top-ui .weather-chip svg {
+  filter: drop-shadow(0 0 1px var(--paper-strong)) drop-shadow(0 0 1px var(--paper-strong));
+}
+.interaction-study .experience-action svg path,
+.interaction-study .experience-settings-trigger svg path,
+.interaction-study .map-tools .locate-button svg path,
+.interaction-study .top-ui .weather-chip svg path {
+  stroke-width: var(--interaction-study-stroke);
+}
+.interaction-study .top-ui .weather-chip span { text-shadow: 0 0 2px var(--paper-strong), 0 0 2px var(--paper-strong); }
+.interaction-study .experience-settings-trigger:active,
+.interaction-study .map-tools .locate-button:active,
+.interaction-study .top-ui .weather-chip:active {
+  background: var(--interaction-pressed);
+}
+.interaction-study .encounter-glyph svg path,
+.interaction-study .collection-toggle-glyph svg path { stroke-width: var(--interaction-study-stroke); }
+.interaction-study .experience-action:focus-visible,
+.interaction-study .experience-settings-trigger:focus-visible,
+.interaction-study .map-tools .locate-button:focus-visible,
+.interaction-study .top-ui .weather-chip:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (forced-colors: active) {
+  .interaction-study .experience-actions,
+  .interaction-study .experience-settings-trigger,
+  .interaction-study .map-tools .locate-button,
+  .interaction-study .top-ui .weather-chip { background: Canvas; color: ButtonText; }
+}

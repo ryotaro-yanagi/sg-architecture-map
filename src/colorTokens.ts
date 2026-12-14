@@ -1,3 +1,4 @@
+import { interactionInk } from './interactionSymbol'
 export type NeutralColorTokens = {
   canvas: string
   surface: string
@@ -364,6 +365,28 @@ export const createColorOnTopTokens = (mode: ColorOnTopMode): ColorTokens => {
         education: key, hospitality: key, residential: key, genericFill: key,
       })
     }
+  }
+  return result
+}
+
+// Study D: shared neutral controls plus restrained vegetation. Both the
+// reference and sketch variants use exactly the same geography and ink.
+export const createInteractionStudyTokens = (): ColorTokens => {
+  const result = createColorOnTopTokens('neutral')
+  for (const scheme of ['day', 'night'] as const) {
+    const day = scheme === 'day'
+    const colors = result[scheme]
+    const nature = day ? '#B6C9AD' : '#414E3D'
+    const ink = interactionInk[scheme]
+    Object.assign(colors.geographic, {
+      park: nature, grass: nature,
+      wood: blendHex(colors.typography.primary, nature, 0.08),
+      roadMotorway: day ? '#C2C2C2' : '#545454',
+    })
+    Object.assign(colors.architecture, {
+      cultureCivic: ink, mixedUse: ink, commercial: ink,
+      education: ink, hospitality: ink, residential: ink, genericFill: ink,
+    })
   }
   return result
 }
