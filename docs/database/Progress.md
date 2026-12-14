@@ -4,16 +4,16 @@ Replace this short file after each saved batch; do not append history here. Read
 
 ## State — 2026-12-14 SGT
 
-Batch 41: SIA 2016 official annual report 25/25 and 2017 9/9 via official count + matching contemporaneous named lists and practice evidence (official named link inaccessible). Five new candidates; 6 existing SIA tags added; 5 overseas. [Evidence](history/2026-12-14-batch-41.md).
+Batch 42: SIA 2020 contemporary list 30/30 unique titles reconciled; official award counts and five official seminars used (full official named list not retrieved). Five new candidates, 1 existing SIA tag update(s); seven holds plus lyf Funan site match pending scope. [Evidence](history/2026-12-14-batch-42.md).
 
-- Active buildings: 814; register rows: 836; coordinate pairs: 249.
-- Source inventory: 169; source items: 1782.
-- Field counts (active denominator 814): architects 798; year_researched 813; year_numeric 643; building_type 814; location 735; public_location 711; collections 806; basic_five 567; coordinates 249.
-- AWP Yishun building now included via SIA; AWP role remains unconfirmed. Other holds unchanged.
+- Active buildings: 819; register rows: 841; coordinate pairs: 249.
+- Source inventory: 170; source items: 1812.
+- Field counts (active denominator 819): architects 803; year_researched 818; year_numeric 648; building_type 819; location 740; public_location 716; collections 811; basic_five 572; coordinates 249.
+- Expo DTL added separately from EWL; DTL coordinate not yet verified. AWP holds unchanged.
 
 ## Next action
 
-1. SIA 2020 official named list from https://sia.org.sg/awards/sia-architectural-design-awards/ and annual report; compare all visible winners against current register. Reconcile older SIA editions from official annual reports or practice award archives after that.
-2. Continue other eligible inventories; no new sensitive/private coordinate sweep.
+1. SIA 2015 and earlier editions: locate official award lists, annual reports or SIA magazine archive, enumerate titles by edition and reconcile in bulk. Do not rely on award year as completion year. 2016/2019 official lists processed; 2017/2020 reconstructed lists processed with provenance limitations.
+2. Continue eligible inventories. No new sensitive/private coordinate sweep; reopen holds only on new evidence.
 
 No main, existing IDs, selection rules or production changes.
