@@ -4,16 +4,16 @@ Replace this short file after each saved batch; do not append history here. Read
 
 ## State — 2026-12-14 SGT
 
-Batch 35: remaining 13 infrastructure/industrial/interior gaps triaged; two named building points, one further label refinement, eleven holds. Baseline HEAD: cb72b5e1ae905ffd3a24e0f4ecbc72b8d3e9ee28. [Evidence](history/2026-12-14-batch-35.md).
+Batch 36: ARC Studio three category lists, 25 entries (12 matched, one new grouped hotel candidate, 12 holds); priority field audit, no unsupported credit/tag changes. Baseline HEAD: 24044441f86cc29425706a0cfdac2585e58ca888. [Evidence](history/2026-12-14-batch-36.md).
 
-- Active buildings: 805; register rows: 827; coordinate pairs: 249 (+2).
-- Source inventory: 162; source items: 1639.
-- Field counts (active denominator 805): architects 789; year_researched 804; year_numeric 634; building_type 805; location 727; public_location 703; collections 797; basic_five 559; coordinates 249.
-- Current exact non-residential coordinate sweep triaged (not fully populated); prior holds retained. Residential/review-mode gaps and disclosure implementation remain independent. Earlier [36 holds](OneMap-holds-23.csv) unchanged. Reopen only with new evidence.
+- Active buildings: 806; register rows: 828; coordinate pairs: 249 (unchanged).
+- Source inventory: 163; source items: 1664.
+- Field counts (active denominator 806): architects 790; year_researched 805; year_numeric 635; building_type 806; location 728; public_location 704; collections 798; basic_five 560; coordinates 249.
+- Priority field gaps: 24 distinct active rows; pending SGH completion and Hive collection still unresolved. Earlier coordinate holds retained.
 
 ## Next action
 
-1. Shift to official inventory and missing-field work: bounded SourceInventory/Collections status audit; identify next eligible unprocessed official practice or award list. Concurrently prioritize missing architect credit (16), pending year (1) and collection evidence (8); 24 unique active records missing at least one of these fields. Do not re-research investigated unknown years or invent collection eligibility.
-2. NLB/NParks dataset access, NUS campus map and URA monument geometry remain deferred; reopen on new working access only. Avoid sensitive sites, private residences and childcare. No new residential coordinate sweep without disclosure-aware plan.
+1. ARC Studio: test House/Township category navigation via individual indexed project pages (not empty main archive); reconcile against ARC-STUDIO-SELECTED-36 and existing register, resolve 8@BT/Setia/other hold only with new primary evidence. Check completed works in PDA 2020 official profile, especially Bao Bao House; no precise private house addresses.
+2. Then other eligible practice/award inventories, prioritizing unprocessed official lists and missing architect/collection fields with genuinely new evidence. No repeat of investigated unknown years; SGH year remains pending realization. NLB/NParks/NUS/URA data access deferred until working access.
 
 No main, existing IDs, selection rules or production changes.
