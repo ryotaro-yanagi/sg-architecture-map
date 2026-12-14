@@ -4,16 +4,16 @@ Replace this short file after each saved batch; do not append history here. Read
 
 ## State — 2026-12-14 SGT
 
-Batch 47: LOOK official award archive (4 direct building awards plus 6 selected B practice follow-ups); 2 matches, 2 new, 5 holds, 1 overseas; Gemmill Lane SIA tag added. [Evidence](history/2026-12-14-batch-47.md).
+Batch 48: WOHA visible SIA/PDA taxonomy and selected AHA, SIA 2022 and B follow-ups 18/18 distinct titles classified (12 matched, 5 overseas, 1 new); 1 existing award-tag update(s). [Evidence](history/2026-12-14-batch-48.md).
 
-- Active buildings: 843; register rows: 865; coordinate pairs: 249.
-- Source inventory: 178; source items: 1913.
-- Field counts (active denominator 843): architects 827; year_researched 842; year_numeric 669; building_type 843; location 764; public_location 740; collections 835; basic_five 593; coordinates 249.
-- LOOK estate completion year for St George’s Towers unavailable at primary-source level; four urban interventions held on scope or identity, private house held. No new coordinates. 2014/2015/2011 SIA editions remain partial.
+- Active buildings: 844; register rows: 866; coordinate pairs: 249.
+- Source inventory: 179; source items: 1931.
+- Field counts (active denominator 844): architects 828; year_researched 843; year_numeric 670; building_type 844; location 765; public_location 741; collections 836; basic_five 594; coordinates 249.
+- WOHA SIA/PDA taxonomy visible pages processed; general country filter remains inaccessible, AHA Others not exhaustive. Les Maisons Nassim added with 2024 completion, no new coordinates.
 
 ## Next action
 
-1. Fresh official practice award inventories: WOHA https://woha.net/awards/ — extract older explicit SIA ADA/AHA/PDA entries and compare existing source items and architecture records; the collection summary says award selector previously consulted, so first check exact inventory coverage and avoid repeat. If already enumerated, choose next practice with unprocessed archive (e.g. MKPL or Forum). Do not infer whole-edition coverage.
+1. MKPL Architects official award/project archive: locate explicit SIA ADA, AHA and PDA award lists, compare with previously processed 31 selected works and SourceItems. If no usable list, proceed to Forum official awards/publications. Prioritize fresh award entries and avoid repeating already processed lists. Do not infer whole-edition coverage.
 2. Continue older eligible award inventories; reopen holds only on new evidence. No sensitive/private coordinate sweep.
 
 No main, existing IDs, selection rules or production changes.
