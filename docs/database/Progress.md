@@ -4,16 +4,16 @@ Replace this short file after each saved batch; do not append history here. Read
 
 ## State — 2026-12-14 SGT
 
-Batch 44: SIA 2013 full list 21/21, 2014 DP subset 5/5, 2015 seminar/practice subset 4/4; 7 new, 9 existing SIA tags. [Evidence](history/2026-12-14-batch-44.md).
+Batch 45: SIA 2015 official seminars 1–4 (10/10 entries, two repeated from Batch 44) and 2011 contemporary highlights (8/8), both partial editions. Four new, 3 SIA tags, 2 credit updates. [Evidence](history/2026-12-14-batch-45.md).
 
-- Active buildings: 831; register rows: 853; coordinate pairs: 249.
-- Source inventory: 174; source items: 1864.
-- Field counts (active denominator 831): architects 815; year_researched 830; year_numeric 658; building_type 831; location 752; public_location 728; collections 823; basic_five 582; coordinates 249.
-- 2014/2015 remain partial. 2013 complete named source accounted for. Longhouse year unavailable; four houses held pending broad location/identity. No new coordinates.
+- Active buildings: 835; register rows: 857; coordinate pairs: 249.
+- Source inventory: 176; source items: 1882.
+- Field counts (active denominator 835): architects 819; year_researched 834; year_numeric 662; building_type 835; location 756; public_location 732; collections 827; basic_five 586; coordinates 249.
+- Original DECK demolished; Greja House and riceLAB held. 2014/2015/2011 whole lists not retrieved. No new coordinates.
 
 ## Next action
 
-1. Search remaining SIA 2015 winner seminar circulars (series 1–4, series 5 already processed), and 2014 explicit award lists. If inaccessible, process 2011 contemporary named list at https://www.indesignlive.com/projects/sia-architectural-design-awards-winners ; compare against register in bulk. Do not treat award year as completion year.
-2. Continue older eligible inventories; reopen holds only on new evidence. No new sensitive/private coordinate sweep.
+1. Official architects61 award archive https://a61.com.sg/awards : extract explicit SIA Architectural Design Awards entries across 2014/2015 and earlier years, reconcile names with existing register/source items in bulk. DP award archive already processed; prefer fresh practice-level sources. Do not infer whole-edition coverage from partial practice archives.
+2. Continue older eligible award inventories; reopen holds only on new evidence. No new sensitive/private coordinate sweep.
 
 No main, existing IDs, selection rules or production changes.
