@@ -16,6 +16,7 @@ import ColorLabPanel from './ColorLabPanel'
 import { cloneColorTokens, colorTokenCssVariables, createMonochromeColorTokens, readColorLabDraft, saveColorLabDraft } from './colorTokens'
 import type { ArchitectureColorTokens, ColorSchemeTokens, ColorTokens } from './colorTokens'
 import { categoryColor, getMapCategory, mapCategories } from './buildingCategories'
+import { applySingaporeFocus } from './singaporeFocus'
 import { applyRailStationLabels, getCartographyStudyCamera, getCartographyReviewZoom, snapshotCartographyLayers, railStationLabelLayerId } from './cartographyRail'
 import { applyMrtPilotAppearance, installMrtPilot, isMrtPilotEnabled } from './mrtPilot'
 import { applyMrtNetworkAppearance, installMrtNetwork, isMrtNetworkEnabled } from './mrtNetwork'
@@ -787,7 +788,8 @@ function App() {
   const nightPreview = appearance === 'night' || (appearance === 'system' && systemDark)
   const activeScheme = nightPreview ? 'night' : 'day'
   const colorStudy = useMemo(() => new URLSearchParams(window.location.search).get('study'), [])
-  const monochromeStudy = colorStudy === 'monochrome'
+  const singaporeFocusStudy = colorStudy === 'focus'
+  const monochromeStudy = colorStudy === 'monochrome' || singaporeFocusStudy
   const colorStudyEnabled = monochromeStudy || colorStudy === 'current'
   const colorLabEnabled = useMemo(
     () => !monochromeStudy && (import.meta.env.DEV || import.meta.env.VITE_ENABLE_COLOR_LAB === 'true') && new URLSearchParams(window.location.search).get('lab') === 'color',
@@ -1129,9 +1131,10 @@ function App() {
     const map = mapRef.current
     if (!map || !map.getLayer('building-pins')) return
     applyMapTheme(map, activeColorTokens, nightPreview, monochromeStudy)
+    if (singaporeFocusStudy) applySingaporeFocus(map, activeColorTokens.geographic.background)
     if (isMrtNetworkEnabled(window.location.search)) applyMrtNetworkAppearance(map, nightPreview ? 'night' : 'day')
     else if (isMrtPilotEnabled(window.location.search)) applyMrtPilotAppearance(map, nightPreview ? 'night' : 'day')
-  }, [activeColorTokens, nightPreview, monochromeStudy])
+  }, [activeColorTokens, nightPreview, monochromeStudy, singaporeFocusStudy])
 
   useEffect(() => {
     const map = mapRef.current
@@ -1231,6 +1234,7 @@ function App() {
       applyMapStructure(map)
       addSingaporeCityLabel(map, mapPaletteFromTokens(initialTokens))
       applyMapColors(map, mapPaletteFromTokens(initialTokens))
+      if (singaporeFocusStudy) applySingaporeFocus(map, initialTokens.geographic.background)
       await Promise.all([
         updateMarkerImages(map, colorTokensRef.current.day.architecture, 'day'),
         updateMarkerImages(map, colorTokensRef.current.night.architecture, 'night'),
@@ -1405,7 +1409,7 @@ function App() {
       map.remove()
       mapRef.current = null
     }
-  }, [locale, restoredState, monochromeStudy])
+  }, [locale, restoredState, monochromeStudy, singaporeFocusStudy])
 
   useEffect(() => {
     const map = mapRef.current
@@ -1825,10 +1829,10 @@ function App() {
           <button type="button" className="appearance-toggle" onClick={() => {
             switchLanguage()
             const url = new URL(window.location.href)
-            url.searchParams.set('study', monochromeStudy ? 'current' : 'monochrome')
+            url.searchParams.set('study', singaporeFocusStudy ? 'current' : monochromeStudy ? 'focus' : 'monochrome')
             url.searchParams.delete('lab')
             window.location.assign(url.href)
-          }}>{monochromeStudy ? 'Mono → Current' : 'Current → Mono'}</button>
+          }}>{singaporeFocusStudy ? 'Focus → Current' : monochromeStudy ? 'Mono → Focus' : 'Current → Mono'}</button>
         </div>}
         <div className="experience-setting-row">
           <button

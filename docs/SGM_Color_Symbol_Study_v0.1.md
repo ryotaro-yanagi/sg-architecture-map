@@ -1,6 +1,6 @@
 # SGM / Color & Symbol — Study 01
 
-Status: Monochrome study implemented, 2026-12-14. Study branch only; ordinary URLs preserve the current appearance.
+Status: Singapore Focus study implemented, 2026-12-14. Study branch only; ordinary URLs preserve the current appearance.
 
 ## Direction
 - Core: Paper, Ink, Key. Keep the generative logo monochrome.
@@ -23,5 +23,10 @@ Status: Monochrome study implemented, 2026-12-14. Study branch only; ordinary UR
 - This study does not save Color Lab drafts or alter collection data. A normal URL retains default colors.
 - Remaining checks: real map tiles may retain inherited provider paints; inspect overview/street zoom, Day/Night, dense building areas and selected markers on mobile. Preview deployment and full build are not verified at the time of this commit.
 
-## Next
-Sketch: test mark geometry independently of hue against the existing monochrome pin. Then study Key color and geographic colors. No final palette or symbol has been approved.
+## Study A — Singapore Focus
+- User review of the monochrome mobile screenshots: regional roads/labels compete with Singapore; water and green look similar; Day dots are too strong; icon-only UI may be possible.
+- Isolate regional hierarchy first. `?study=focus` uses the monochrome palette and a soft, geographically anchored overlay above basemap geography and labels, below MRT and architecture. Compare with `?study=monochrome`; the Settings study control cycles Current → Mono → Focus → Current.
+- The overlay is an editorial focus, not a national boundary. It fades smoothly outward from the Singapore area and disappears by zoom 13.5. It uses no new geographic dataset. Water and foreign land are also subdued; evaluate whether the transition feels natural. No administrative clipping.
+- Preserve all building coordinates, marker geometry, road geometry, category/collection data and tap targets. Day/Night changes update the overlay neutral color.
+- Next: Study B surface separation; C quieter markers and Sketch; D icon-only UI. Keep key hue selection open.
+- Preview and visual verification are required before adoption.
