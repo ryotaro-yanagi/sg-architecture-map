@@ -1,11 +1,11 @@
 # SGM / Color & Symbol
 
-Status: Hybrid / Sketch direction accepted; refined outline and four-color structure under review (2026-12-14). Work branch only.
+Status: Hybrid direction accepted; dot and selection ring refinement (2026-12-15). Four-color palette under review. Work branch only.
 
 ## Direction
-- One interaction language: architectural marks and UI share ink, rounded lines and state feedback. Logo remains monochrome. No resting control backgrounds; keep tap areas, focus and pressed feedback.
-- A single gently irregular closed silhouette replaces the previous multi-loop Sketch. Small overview dots; centered outline at street zoom; larger selected outline. Keep categories in data and detail views, not map marker colors or shapes.
-- Color is structural, not an added decorative layer. Paper / Ink / Nature / Key are the four authored colors per appearance. Neutral geography derives from Paper / Ink; forest derives from Nature. Land, sea, roads, footprints are achromatic. Nature is the principal colored surface; Key is a provisional coral-red for selection, active controls and existing primary actions. Day and Night share the same roles.
+- One interaction language: architectural marks and UI share ink, rounded lines and state feedback. Logo remains monochrome. No resting control backgrounds or white icon halos; keep tap areas, focus and pressed feedback. Geographic text halos remain for label readability.
+- Solid ink dots at every zoom, without white stroke. Overview diameter 5.6–7.6 px; street diameter 10 px. Selection retains the same street dot and adds a separate, gently irregular key-colored outline (no fill or halo). Keep categories in data and detail views, not map marker colors or shapes.
+- Color is structural, not an added decorative layer. Paper / Ink / Nature / Key are the four authored colors per appearance. Neutral geography derives from Paper / Ink; forest derives from Nature. Land, sea, roads, footprints are achromatic. Nature is the principal colored surface; Key is a provisional coral-red for selection outlines, active controls and existing primary actions. Day and Night share the same roles.
 - External MRT line colors and photographs remain independent. Existing location character remains neutral in this study; record export and production defaults are unchanged.
 - Reference images (user, Dec 14): simple irregular silhouettes, broad quiet backgrounds, few vivid ink-like colors. The palette is an interpretation, not a sampled or approved palette. Josef Albers: judge colors in relation to adjacent surfaces; Jacques Bertin: use shape and size independently of hue; check contrast and non-color state cues.
 

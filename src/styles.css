@@ -1156,7 +1156,7 @@ html[data-appearance='night'] .brand-mark img { filter: invert(1); }
 .interaction-study .experience-settings-trigger svg,
 .interaction-study .map-tools .locate-button svg,
 .interaction-study .top-ui .weather-chip svg {
-  filter: drop-shadow(0 0 1px var(--paper-strong)) drop-shadow(0 0 1px var(--paper-strong));
+  filter: none;
 }
 .interaction-study .experience-action svg path,
 .interaction-study .experience-settings-trigger svg path,
@@ -1164,7 +1164,7 @@ html[data-appearance='night'] .brand-mark img { filter: invert(1); }
 .interaction-study .top-ui .weather-chip svg path {
   stroke-width: var(--interaction-study-stroke);
 }
-.interaction-study .top-ui .weather-chip span { text-shadow: 0 0 2px var(--paper-strong), 0 0 2px var(--paper-strong); }
+.interaction-study .top-ui .weather-chip span { text-shadow: none; }
 .interaction-study .experience-settings-trigger:active,
 .interaction-study .map-tools .locate-button:active,
 .interaction-study .top-ui .weather-chip:active {

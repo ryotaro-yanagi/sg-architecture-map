@@ -348,7 +348,7 @@ const createBuildingPinSvg = (
   category: MapCategory | null = null,
   sketch = false,
 ) => {
-  if (sketch) return createInteractionSketchSvg(width, height, width === selectedPinWidth, fill, architecture.markerOutline, markerPixelRatio)
+  if (sketch) return createInteractionSketchSvg(width, height, width === selectedPinWidth, architecture.genericFill, fill, markerPixelRatio)
   const shape = createBuildingPinPath(width, height, strokeWidth)
   const iconX = (width - iconSize) / 2
   const iconY = shape.headCenterY - iconSize / 2
@@ -1280,7 +1280,7 @@ function App() {
           'circle-radius': interactionStudy ? ['interpolate', ['linear'], ['zoom'], 9, 2.8, 12, 3.2, markerSwitchZoom, 3.8] : ['interpolate', ['linear'], ['zoom'], 9, 5, 12, 5.2, markerSwitchZoom, 5.6],
           'circle-color': ['coalesce', ['get', 'mapCategoryColor'], initialTokens.architecture.genericFill],
           'circle-stroke-color': initialTokens.architecture.markerOutline,
-          'circle-stroke-width': interactionStudy ? 0.7 : 1.4,
+          'circle-stroke-width': interactionStudy ? 0 : 1.4,
           'circle-opacity': 1,
         },
       })
@@ -1469,7 +1469,7 @@ function App() {
       normal.style.height = `${dotSize}px`
       normal.style.left = `${(selectedPinWidth - dotSize) / 2}px`
       normal.style.bottom = interactionStudy ? `${(selectedPinHeight - dotSize) / 2}px` : '0'
-      normal.style.border = `1px solid ${activeArchitecture.markerOutline}`
+      normal.style.border = interactionStudy ? '0' : `1px solid ${activeArchitecture.markerOutline}`
       normal.style.borderRadius = '50%'
       normal.style.background = fill
       normal.style.boxSizing = 'border-box'
