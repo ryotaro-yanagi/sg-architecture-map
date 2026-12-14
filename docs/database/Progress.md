@@ -4,16 +4,16 @@ Replace this short file after each saved batch; do not append history here. Read
 
 ## State — 2026-12-14 SGT
 
-Batch 43: SIA 2012 SIA-supplied contemporary named list 22/22 reconciled; five new candidates, 4 existing SIA tags, four holds, two overseas. [Evidence](history/2026-12-14-batch-43.md).
+Batch 44: SIA 2013 full list 21/21, 2014 DP subset 5/5, 2015 seminar/practice subset 4/4; 7 new, 9 existing SIA tags. [Evidence](history/2026-12-14-batch-44.md).
 
-- Active buildings: 824; register rows: 846; coordinate pairs: 249.
-- Source inventory: 171; source items: 1834.
-- Field counts (active denominator 824): architects 808; year_researched 823; year_numeric 652; building_type 824; location 745; public_location 721; collections 816; basic_five 576; coordinates 249.
-- 2014 published book includes submissions, not a winners-only list. 2015/2014 official complete named lists not obtained; 2014 DP release five awards and practice award indexes accessible. Newton 200 year investigated unavailable; no new coordinates.
+- Active buildings: 831; register rows: 853; coordinate pairs: 249.
+- Source inventory: 174; source items: 1864.
+- Field counts (active denominator 831): architects 815; year_researched 830; year_numeric 658; building_type 831; location 752; public_location 728; collections 823; basic_five 582; coordinates 249.
+- 2014/2015 remain partial. 2013 complete named source accounted for. Longhouse year unavailable; four houses held pending broad location/identity. No new coordinates.
 
 ## Next action
 
-1. SIA 2014/2015/2013: use explicit named award statuses in official practice archives and SIA publications or contemporary SIA-supplied releases, reconcile batches without treating book submissions as winners. If no complete list, label source partial. 2012 complete named release processed.
-2. Continue older eligible award inventories. No new sensitive/private coordinate sweep; reopen holds only on new evidence.
+1. Search remaining SIA 2015 winner seminar circulars (series 1–4, series 5 already processed), and 2014 explicit award lists. If inaccessible, process 2011 contemporary named list at https://www.indesignlive.com/projects/sia-architectural-design-awards-winners ; compare against register in bulk. Do not treat award year as completion year.
+2. Continue older eligible inventories; reopen holds only on new evidence. No new sensitive/private coordinate sweep.
 
 No main, existing IDs, selection rules or production changes.
