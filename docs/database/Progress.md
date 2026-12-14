@@ -4,16 +4,16 @@ Replace this short file after each saved batch; do not append history here. Read
 
 ## State — 2026-12-14 SGT
 
-Batch 42: SIA 2020 contemporary list 30/30 unique titles reconciled; official award counts and five official seminars used (full official named list not retrieved). Five new candidates, 1 existing SIA tag update(s); seven holds plus lyf Funan site match pending scope. [Evidence](history/2026-12-14-batch-42.md).
+Batch 43: SIA 2012 SIA-supplied contemporary named list 22/22 reconciled; five new candidates, 4 existing SIA tags, four holds, two overseas. [Evidence](history/2026-12-14-batch-43.md).
 
-- Active buildings: 819; register rows: 841; coordinate pairs: 249.
-- Source inventory: 170; source items: 1812.
-- Field counts (active denominator 819): architects 803; year_researched 818; year_numeric 648; building_type 819; location 740; public_location 716; collections 811; basic_five 572; coordinates 249.
-- Expo DTL added separately from EWL; DTL coordinate not yet verified. AWP holds unchanged.
+- Active buildings: 824; register rows: 846; coordinate pairs: 249.
+- Source inventory: 171; source items: 1834.
+- Field counts (active denominator 824): architects 808; year_researched 823; year_numeric 652; building_type 824; location 745; public_location 721; collections 816; basic_five 576; coordinates 249.
+- 2014 published book includes submissions, not a winners-only list. 2015/2014 official complete named lists not obtained; 2014 DP release five awards and practice award indexes accessible. Newton 200 year investigated unavailable; no new coordinates.
 
 ## Next action
 
-1. SIA 2015 and earlier editions: locate official award lists, annual reports or SIA magazine archive, enumerate titles by edition and reconcile in bulk. Do not rely on award year as completion year. 2016/2019 official lists processed; 2017/2020 reconstructed lists processed with provenance limitations.
-2. Continue eligible inventories. No new sensitive/private coordinate sweep; reopen holds only on new evidence.
+1. SIA 2014/2015/2013: use explicit named award statuses in official practice archives and SIA publications or contemporary SIA-supplied releases, reconcile batches without treating book submissions as winners. If no complete list, label source partial. 2012 complete named release processed.
+2. Continue older eligible award inventories. No new sensitive/private coordinate sweep; reopen holds only on new evidence.
 
 No main, existing IDs, selection rules or production changes.
