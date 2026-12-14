@@ -13,9 +13,11 @@ import type { Locale, Translation } from './i18n'
 import { parseWeatherPayloads } from './weather'
 import type { WeatherState } from './weather'
 import ColorLabPanel from './ColorLabPanel'
-import { cloneColorTokens, colorTokenCssVariables, readColorLabDraft, saveColorLabDraft } from './colorTokens'
+import { cloneColorTokens, colorTokenCssVariables, createInteractionStudyTokens, readColorLabDraft, saveColorLabDraft } from './colorTokens'
 import type { ArchitectureColorTokens, ColorSchemeTokens, ColorTokens } from './colorTokens'
 import { categoryColor, getMapCategory, mapCategories } from './buildingCategories'
+import { createInteractionSketchSvg, interactionStroke } from './interactionSymbol'
+import { applySingaporeFocus } from './singaporeFocus'
 import { applyRailStationLabels, getCartographyStudyCamera, getCartographyReviewZoom, snapshotCartographyLayers, railStationLabelLayerId } from './cartographyRail'
 import { applyMrtPilotAppearance, installMrtPilot, isMrtPilotEnabled } from './mrtPilot'
 import { applyMrtNetworkAppearance, installMrtNetwork, isMrtNetworkEnabled } from './mrtNetwork'
@@ -344,7 +346,9 @@ const createBuildingPinSvg = (
   architecture: ArchitectureColorTokens,
   fill = architecture.genericFill,
   category: MapCategory | null = null,
+  sketch = false,
 ) => {
+  if (sketch) return createInteractionSketchSvg(width, height, width === selectedPinWidth, architecture.genericFill, fill, markerPixelRatio)
   const shape = createBuildingPinPath(width, height, strokeWidth)
   const iconX = (width - iconSize) / 2
   const iconY = shape.headCenterY - iconSize / 2
@@ -370,10 +374,11 @@ const updateMarkerImages = async (
   tokens: ArchitectureColorTokens,
   scheme: 'day' | 'night',
   isCurrent: () => boolean = () => true,
+  sketch = false,
 ) => {
   const [normal, selected, ...categoryImages] = await Promise.all([
-    loadSvgMarker(createBuildingPinSvg(normalPinWidth, normalPinHeight, normalPinOutlineWidth, normalPinIconSize, tokens)),
-    loadSvgMarker(createBuildingPinSvg(selectedPinWidth, selectedPinHeight, selectedPinOutlineWidth, selectedPinIconSize, tokens)),
+    loadSvgMarker(createBuildingPinSvg(normalPinWidth, normalPinHeight, normalPinOutlineWidth, normalPinIconSize, tokens, tokens.genericFill, null, sketch)),
+    loadSvgMarker(createBuildingPinSvg(selectedPinWidth, selectedPinHeight, selectedPinOutlineWidth, selectedPinIconSize, tokens, tokens.genericFill, null, sketch)),
     ...mapCategories.map((category) => loadSvgMarker(createBuildingPinSvg(
       normalPinWidth,
       normalPinHeight,
@@ -382,6 +387,7 @@ const updateMarkerImages = async (
       tokens,
       categoryColor(tokens, category),
       category,
+      sketch,
     ))),
   ])
   if (!isCurrent()) return
@@ -390,7 +396,7 @@ const updateMarkerImages = async (
   setMapImage(map, `building-pin-${scheme}-fallback`, normal)
   mapCategories.forEach((category, index) => setMapImage(map, `building-pin-${scheme}-${category}`, categoryImages[index]))
 }
-const legacyComparisonParams = ['ui', 'font', 'visual', 'map', 'scale', 'preset', 'lab', 'shape', 'weight', 'pin', 'surface', 'spacing', 'identity', 'mapMode', 'color', 'mapColor']
+const legacyComparisonParams = ['ui', 'font', 'visual', 'map', 'scale', 'preset', 'lab', 'shape', 'weight', 'pin', 'surface', 'spacing', 'identity', 'mapMode', 'color', 'mapColor', 'study']
 
 const setPaint = (map: MapLibreMap, layerId: string, property: string, value: unknown) => {
   if (map.getLayer(layerId)) map.setPaintProperty(layerId, property as never, value as never)
@@ -574,7 +580,7 @@ const applyMapColors = (map: MapLibreMap, palette: MapPalette) => {
     }
   })
 }
-const applyMapTheme = (map: MapLibreMap, tokens: ColorSchemeTokens, nightPreview = false) => {
+const applyMapTheme = (map: MapLibreMap, tokens: ColorSchemeTokens, nightPreview = false, interactionStudy = false) => {
   const palette = mapPaletteFromTokens(tokens)
   applyMapColors(map, palette)
   // Day: use the chosen landcover palette directly, without Liberty's inherited alpha blending.
@@ -582,6 +588,14 @@ const applyMapTheme = (map: MapLibreMap, tokens: ColorSchemeTokens, nightPreview
   setPaint(map, 'park', 'fill-opacity', nightPreview ? 0.7 : 1)
   setPaint(map, 'landcover_wood', 'fill-opacity', nightPreview ? 0.4 : 1)
   setPaint(map, 'landcover_grass', 'fill-opacity', nightPreview ? 0.3 : 1)
+  // Make the two surface hues readable even at Night, without relying on
+  // different inherited alpha values. Institutional land use is not vegetation.
+  if (interactionStudy) {
+    setPaint(map, 'park', 'fill-opacity', 1)
+    setPaint(map, 'landcover_wood', 'fill-opacity', 1)
+    setPaint(map, 'landcover_grass', 'fill-opacity', 1)
+    ;['landuse_hospital', 'landuse_school'].forEach(id => setPaint(map, id, 'fill-color', palette.building))
+  }
   if (map.getLayer('building-pins')) {
     map.setLayoutProperty('building-pins', 'icon-image', ['concat', nightPreview ? 'building-pin-night-' : 'building-pin-day-', ['coalesce', ['get', 'mapCategory'], 'fallback']])
   }
@@ -620,6 +634,19 @@ const applyMapTheme = (map: MapLibreMap, tokens: ColorSchemeTokens, nightPreview
       'road_major_rail_hatching', 'road_transit_rail_hatching', 'bridge_major_rail_hatching', 'bridge_transit_rail_hatching', 'tunnel_major_rail_hatching', 'tunnel_transit_rail_hatching'].forEach(id => setPaint(map, id, 'line-color', '#bbb'))
     setPaint(map, 'landcover_wetland', 'fill-opacity', 1)
     setPaint(map, 'road_area_pattern', 'fill-opacity', 1)
+  }
+  // Explicit provider-layer overrides otherwise retain chromatic paints.
+  // Do not recolor MRT station caplets or alter their visibility.
+  if (interactionStudy) {
+    setPaint(map, 'landcover_wetland', 'fill-color', palette.grass)
+    ;['aeroway_fill', 'landcover_sand', 'landcover_ice'].forEach(id => setPaint(map, id, 'fill-color', palette.building))
+    ;['aeroway_runway', 'aeroway_taxiway'].forEach(id => setPaint(map, id, 'line-color', palette.roadMajor))
+    ;['boundary_2', 'boundary_3', 'boundary_disputed'].forEach(id => setPaint(map, id, 'line-color', palette.roadMotorway))
+    railLines.forEach(id => {
+      setPaint(map, id, 'line-color', palette.roadMotorway)
+      setPaint(map, `${id}_hatching`, 'line-color', palette.roadMotorway)
+    })
+    setPaint(map, 'road_area_pattern', 'fill-opacity', 0)
   }
   // Night: quieter halos by semantic text role, not one size for every label.
   // Explicit Day values restore the existing cartography when switching back.
@@ -773,12 +800,15 @@ function App() {
   const [initialMapState, setInitialMapState] = useState<InitialMapState>('loading')
   const nightPreview = appearance === 'night' || (appearance === 'system' && systemDark)
   const activeScheme = nightPreview ? 'night' : 'day'
+  // Public default: the approved interaction design. The explicitly enabled
+  // developer Color Lab retains the legacy palette editor.
   const colorLabEnabled = useMemo(
     () => (import.meta.env.DEV || import.meta.env.VITE_ENABLE_COLOR_LAB === 'true') && new URLSearchParams(window.location.search).get('lab') === 'color',
     [],
   )
+  const interactionStudy = !colorLabEnabled
   const [colorTokens, setColorTokens] = useState<ColorTokens>(() =>
-    colorLabEnabled ? readColorLabDraft() : cloneColorTokens(),
+    interactionStudy ? createInteractionStudyTokens() : colorLabEnabled ? readColorLabDraft() : cloneColorTokens(),
   )
   useEffect(() => {
     if (colorLabEnabled) saveColorLabDraft(colorTokens)
@@ -1112,10 +1142,11 @@ function App() {
   useEffect(() => {
     const map = mapRef.current
     if (!map || !map.getLayer('building-pins')) return
-    applyMapTheme(map, activeColorTokens, nightPreview)
+    applyMapTheme(map, activeColorTokens, nightPreview, interactionStudy)
+    if (interactionStudy) applySingaporeFocus(map, activeColorTokens.geographic.background)
     if (isMrtNetworkEnabled(window.location.search)) applyMrtNetworkAppearance(map, nightPreview ? 'night' : 'day')
     else if (isMrtPilotEnabled(window.location.search)) applyMrtPilotAppearance(map, nightPreview ? 'night' : 'day')
-  }, [activeColorTokens, nightPreview])
+  }, [activeColorTokens, nightPreview, interactionStudy])
 
   useEffect(() => {
     const map = mapRef.current
@@ -1123,7 +1154,7 @@ function App() {
     const updateId = ++markerUpdateIdRef.current
     void updateMarkerImages(map, activeArchitecture, activeScheme, () => (
       markerUpdateIdRef.current === updateId && mapRef.current === map
-    )).then(() => {
+    ), interactionStudy).then(() => {
       if (markerUpdateIdRef.current === updateId && mapRef.current === map) map.triggerRepaint()
     })
     const source = map.getSource('buildings') as GeoJSONSource | undefined
@@ -1131,7 +1162,7 @@ function App() {
     setPaint(map, 'building-dots', 'circle-color', ['coalesce', ['get', 'mapCategoryColor'], activeArchitecture.genericFill])
     setPaint(map, 'building-dots', 'circle-stroke-color', activeArchitecture.markerOutline)
     return () => { markerUpdateIdRef.current += 1 }
-  }, [activeArchitecture, activeScheme, locale])
+  }, [activeArchitecture, activeScheme, locale, interactionStudy])
 
   useEffect(() => {
     document.documentElement.lang = locale
@@ -1215,9 +1246,10 @@ function App() {
       applyMapStructure(map)
       addSingaporeCityLabel(map, mapPaletteFromTokens(initialTokens))
       applyMapColors(map, mapPaletteFromTokens(initialTokens))
+      if (interactionStudy) applySingaporeFocus(map, initialTokens.geographic.background)
       await Promise.all([
-        updateMarkerImages(map, colorTokensRef.current.day.architecture, 'day'),
-        updateMarkerImages(map, colorTokensRef.current.night.architecture, 'night'),
+        updateMarkerImages(map, colorTokensRef.current.day.architecture, 'day', () => !disposed, interactionStudy),
+        updateMarkerImages(map, colorTokensRef.current.night.architecture, 'night', () => !disposed, interactionStudy),
       ])
       // Default: approved full MRT network. Use ?mrtNetwork=0 for legacy
       // railway labels, or ?mrtPilot=1 for the former five-station study.
@@ -1246,32 +1278,32 @@ function App() {
         filter: ['==', ['get', 'selected'], false],
         paint: {
           // Keep overview dots quiet while retaining category colors and touch targets.
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 5, 12, 5.2, markerSwitchZoom, 5.6],
+          'circle-radius': interactionStudy ? ['interpolate', ['linear'], ['zoom'], 9, 2.8, 12, 3.2, markerSwitchZoom, 3.8] : ['interpolate', ['linear'], ['zoom'], 9, 5, 12, 5.2, markerSwitchZoom, 5.6],
           'circle-color': ['coalesce', ['get', 'mapCategoryColor'], initialTokens.architecture.genericFill],
           'circle-stroke-color': initialTokens.architecture.markerOutline,
-          'circle-stroke-width': 1.4,
+          'circle-stroke-width': interactionStudy ? 0 : 1.4,
           'circle-opacity': 1,
         },
       })
       map.addLayer({
         id: 'building-pins', type: 'symbol', source: 'buildings', minzoom: markerSwitchZoom,
         filter: ['==', ['get', 'selected'], false],
-        layout: { 'icon-image': ['concat', 'building-pin-day-', ['coalesce', ['get', 'mapCategory'], 'fallback']], 'icon-anchor': 'bottom', 'icon-overlap': 'always', 'icon-ignore-placement': false },
+        layout: { 'icon-image': ['concat', 'building-pin-day-', ['coalesce', ['get', 'mapCategory'], 'fallback']], 'icon-anchor': interactionStudy ? 'center' : 'bottom', 'icon-overlap': 'always', 'icon-ignore-placement': false },
         paint: { 'icon-opacity': 1 },
       })
       map.addLayer({
         id: 'building-pin-selected', type: 'symbol', source: 'buildings',
         filter: ['==', ['get', 'selected'], true],
-        layout: { 'icon-image': 'building-pin-selected', 'icon-anchor': 'bottom', 'icon-overlap': 'always', 'icon-ignore-placement': false },
+        layout: { 'icon-image': 'building-pin-selected', 'icon-anchor': interactionStudy ? 'center' : 'bottom', 'icon-overlap': 'always', 'icon-ignore-placement': false },
         paint: { 'icon-opacity': 0 },
       })
       map.addLayer({
         id: 'building-labels', type: 'symbol', source: 'buildings', minzoom: markerSwitchZoom,
         filter: ['==', ['get', 'selected'], false],
-        layout: { 'text-field': ['get', 'name'], 'text-size': 13, 'text-anchor': 'left', 'text-justify': 'auto', 'text-variable-anchor-offset': ['left', [1.55, -1.3], 'right', [-1.55, -1.3], 'bottom', [0, -1.7], 'top', [0, 1.7]], 'text-max-width': 12 },
+        layout: { 'text-field': ['get', 'name'], 'text-size': 13, 'text-anchor': 'left', 'text-justify': 'auto', 'text-variable-anchor-offset': interactionStudy ? ['left', [1, 0], 'right', [-1, 0], 'bottom', [0, 1], 'top', [0, -1]] : ['left', [1.55, -1.3], 'right', [-1.55, -1.3], 'bottom', [0, -1.7], 'top', [0, 1.7]], 'text-max-width': 12 },
         paint: { 'text-color': initialTokens.typography.architectureLabel, 'text-halo-color': initialTokens.typography.geographicHalo, 'text-halo-width': 1 },
       })
-      applyMapTheme(map, initialTokens, nightPreviewRef.current)
+      applyMapTheme(map, initialTokens, nightPreviewRef.current, interactionStudy)
       applyProductionTypeScaleToMap(map)
       // Preview: use the same Web font as the interface for map text.
       // Keep the provider glyphs unchanged when the Web font cannot load.
@@ -1312,9 +1344,10 @@ function App() {
         const currentBuilding = buildings.find((building) => building.id === selectedIdRef.current)
         const currentPoint = currentBuilding ? map.project(currentBuilding.coordinates) : null
         const currentPin = currentBuilding && currentPoint &&
-          Math.abs(currentPoint.x - event.point.x) <= selectedPinWidth / 2 &&
-          event.point.y >= currentPoint.y - selectedPinHeight &&
-          event.point.y <= currentPoint.y
+          (interactionStudy ? Math.hypot(currentPoint.x - event.point.x, currentPoint.y - event.point.y) <= 26 :
+            Math.abs(currentPoint.x - event.point.x) <= selectedPinWidth / 2 &&
+            event.point.y >= currentPoint.y - selectedPinHeight &&
+            event.point.y <= currentPoint.y)
           ? currentBuilding
           : null
         const nearest = currentPin ?? buildings
@@ -1389,7 +1422,7 @@ function App() {
       map.remove()
       mapRef.current = null
     }
-  }, [locale, restoredState])
+  }, [locale, restoredState, interactionStudy])
 
   useEffect(() => {
     const map = mapRef.current
@@ -1419,7 +1452,7 @@ function App() {
       image.setAttribute('height', String(height))
       image.setAttribute('aria-hidden', 'true')
       image.style.position = 'absolute'
-      image.style.bottom = '0'
+      image.style.bottom = interactionStudy ? `${(selectedPinHeight - height) / 2}px` : '0'
       image.style.left = `${(selectedPinWidth - width) / 2}px`
       image.style.display = 'block'
       image.style.zIndex = String(zIndex)
@@ -1428,23 +1461,25 @@ function App() {
     const category = getMapCategory(building.buildingType)
     const fill = category ? categoryColor(activeArchitecture, category) : activeArchitecture.genericFill
     const normal = map.getZoom() >= markerSwitchZoom
-      ? createImage(createBuildingPinSvg(normalPinWidth, normalPinHeight, normalPinOutlineWidth, normalPinIconSize, activeArchitecture, fill, category), normalPinWidth, normalPinHeight, 1)
+      ? createImage(createBuildingPinSvg(normalPinWidth, normalPinHeight, normalPinOutlineWidth, normalPinIconSize, activeArchitecture, fill, category, interactionStudy), normalPinWidth, normalPinHeight, 1)
       : document.createElement('span')
     if (normal instanceof HTMLSpanElement) {
       normal.style.position = 'absolute'
-      normal.style.width = '10px'
-      normal.style.height = '10px'
-      normal.style.left = `${(selectedPinWidth - 10) / 2}px`
-      normal.style.bottom = '0'
-      normal.style.border = `1px solid ${activeArchitecture.markerOutline}`
+      const dotSize = interactionStudy ? 6 : 10
+      normal.style.width = `${dotSize}px`
+      normal.style.height = `${dotSize}px`
+      normal.style.left = `${(selectedPinWidth - dotSize) / 2}px`
+      normal.style.bottom = interactionStudy ? `${(selectedPinHeight - dotSize) / 2}px` : '0'
+      normal.style.border = interactionStudy ? '0' : `1px solid ${activeArchitecture.markerOutline}`
       normal.style.borderRadius = '50%'
       normal.style.background = fill
       normal.style.boxSizing = 'border-box'
       normal.style.zIndex = '1'
     }
-    const selected = createImage(createBuildingPinSvg(selectedPinWidth, selectedPinHeight, selectedPinOutlineWidth, selectedPinIconSize, activeArchitecture, fill, category), selectedPinWidth, selectedPinHeight, 2)
+    const selectedFill = interactionStudy ? activeColorTokens.interaction.selectedIndicator : fill
+    const selected = createImage(createBuildingPinSvg(selectedPinWidth, selectedPinHeight, selectedPinOutlineWidth, selectedPinIconSize, activeArchitecture, selectedFill, category, interactionStudy), selectedPinWidth, selectedPinHeight, 2)
     element.append(normal, selected)
-    const marker = new maplibregl.Marker({ element, anchor: 'bottom' })
+    const marker = new maplibregl.Marker({ element, anchor: interactionStudy ? 'center' : 'bottom' })
       .setLngLat(building.coordinates)
       .addTo(map)
     selectedMarkerRef.current = marker
@@ -1464,7 +1499,7 @@ function App() {
       marker.remove()
       if (selectedMarkerRef.current === marker) selectedMarkerRef.current = null
     }
-  }, [activeArchitecture, locale, selectedId])
+  }, [activeArchitecture, activeColorTokens.interaction.selectedIndicator, locale, selectedId, interactionStudy])
 
   useEffect(() => {
     const url = new URL(window.location.href)
@@ -1660,8 +1695,8 @@ function App() {
 
   return (
     <main
-      className={`app locale-${locale} state-${surfaceState} ${expanded ? 'details-expanded' : ''} ${nightPreview ? 'night-preview' : ''} ${colorLabEnabled ? 'color-lab-active' : ''}`}
-      style={colorTokenCssVariables(activeColorTokens) as CSSProperties}
+      className={`app locale-${locale} state-${surfaceState} ${expanded ? 'details-expanded' : ''} ${nightPreview ? 'night-preview' : ''} ${colorLabEnabled ? 'color-lab-active' : ''} ${interactionStudy ? 'interaction-study' : ''}`}
+      style={{ ...colorTokenCssVariables(activeColorTokens), ...(interactionStudy ? { '--interaction-study-ink': activeArchitecture.genericFill, '--interaction-study-stroke': interactionStroke } : {}) } as CSSProperties}
       aria-busy={initialMapState !== 'hidden'}
     >
       <div className="sgm-stage">
@@ -1889,7 +1924,7 @@ function App() {
           <span aria-hidden="true" className="compass-north" style={{ transform: `rotate(${-mapBearing}deg)` }}>N</span>
         </button>
         <button className={`locate-button ${locating ? 'loading' : ''}`} onClick={locate} disabled={locating} aria-label={locating ? t.locating : t.locate}>
-          <NavigationArrow aria-hidden="true" size={20} weight="fill" />
+          <NavigationArrow aria-hidden="true" size={20} weight={interactionStudy ? "regular" : "fill"} />
         </button>
       </div>
 

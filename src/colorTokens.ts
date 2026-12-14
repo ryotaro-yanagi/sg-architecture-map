@@ -180,43 +180,64 @@ const createColorScheme = (
   geographic,
 })
 
+// Shared defaults are authored once; semantic keys remain independent in
+// Color Lab v1 and its JSON contract until the symbol study is complete.
+const sharedCategoryDefaults = {
+  cultureCivic: '#FF3B32',
+  mixedUse: '#A5E3E8',
+  commercial: '#51A0D9',
+  education: '#FFE030',
+  hospitality: '#9550A8',
+  residential: '#F59A36',
+} as const
+
+const dayMapBase = {
+  land: '#F2F0ED',
+  green: '#97E5A6',
+  water: '#E1E8EE',
+  building: '#E4E2DF',
+  road: '#FEFEFE',
+  label: '#515552',
+} as const
+
+const nightMapBase = {
+  land: '#25271F',
+  green: '#3B4630',
+  building: '#71505A',
+} as const
+
 // Color Lab starts from these shared defaults; preview edits do not modify source.
 export const defaultColorTokens: ColorTokens = {
   day: createColorScheme(
     coreUiColorDefaults.day,
     {
-      geographicPrimary: '#515552',
-      geographicSecondary: '#515552',
+      geographicPrimary: dayMapBase.label,
+      geographicSecondary: dayMapBase.label,
       geographicWater: '#85C8E1',
       geographicHalo: '#EAEAEA',
-      architectureLabel: '#515552'
+      architectureLabel: dayMapBase.label
     },
     {
-      cultureCivic: '#FF3B32',
-      mixedUse: '#A5E3E8',
-      commercial: '#51A0D9',
-      education: '#FFE030',
-      hospitality: '#9550A8',
-      residential: '#F59A36',
+      ...sharedCategoryDefaults,
       genericFill: '#52AE54',
       categoryGlyph: '#FFFFFF',
       genericGlyph: '#FFFFFF',
       markerOutline: '#FFFFFF'
     },
     {
-      background: '#F2F0ED',
-      residential: '#F2F0ED',
-      park: '#97E5A6',
+      background: dayMapBase.land,
+      residential: dayMapBase.land,
+      park: dayMapBase.green,
       wood: '#9CDF9D',
-      grass: '#97E5A6',
-      water: '#E1E8EE',
-      waterway: '#E1E8EE',
+      grass: dayMapBase.green,
+      water: dayMapBase.water,
+      waterway: dayMapBase.water,
       roadMinor: '#ECEBE1',
-      roadMajor: '#FEFEFE',
+      roadMajor: dayMapBase.road,
       roadMotorway: '#B6B5B8',
-      roadCasing: '#FEFEFE',
-      building: '#E4E2DF',
-      buildingOutline: '#E4E2DF'
+      roadCasing: dayMapBase.road,
+      building: dayMapBase.building,
+      buildingOutline: dayMapBase.building
     },
   ),
   night: createColorScheme(
@@ -225,41 +246,77 @@ export const defaultColorTokens: ColorTokens = {
       geographicPrimary: '#E6DECD',
       geographicSecondary: '#C5B9A0',
       geographicWater: '#C2DBD2',
-      geographicHalo: '#25271F',
+      geographicHalo: nightMapBase.land,
       architectureLabel: '#F2F4F0'
     },
     {
-      cultureCivic: '#FF3B32',
-      mixedUse: '#A5E3E8',
-      commercial: '#51A0D9',
-      education: '#FFE030',
-      hospitality: '#9550A8',
-      residential: '#F59A36',
+      ...sharedCategoryDefaults,
       genericFill: '#35946B',
       categoryGlyph: '#000000',
       genericGlyph: '#000000',
       markerOutline: '#000000'
     },
     {
-      background: '#25271F',
+      background: nightMapBase.land,
       residential: '#292B22',
-      park: '#3B4630',
+      park: nightMapBase.green,
       wood: '#525333',
-      grass: '#3B4630',
+      grass: nightMapBase.green,
       water: '#344D4A',
       waterway: '#54746C',
       roadMinor: '#35382D',
       roadMajor: '#45483B',
       roadMotorway: '#515346',
-      roadCasing: '#25271F',
-      building: '#71505A',
-      buildingOutline: '#71505A'
+      roadCasing: nightMapBase.land,
+      building: nightMapBase.building,
+      buildingOutline: nightMapBase.building
     },
   ),
 }
 
 export const cloneColorTokens = (tokens: ColorTokens = defaultColorTokens): ColorTokens =>
   structuredClone(tokens)
+
+// Adopted study direction: four authored colors per appearance. All neutral
+// cartographic surfaces are derived from the same paper / ink pair.
+export const interactionBaseColors = {
+  day: { paper: '#FAFAFA', ink: '#454545', nature: '#AECDB1', key: '#B33839' },
+  night: { paper: '#202020', ink: '#D5D5D5', nature: '#3D5445', key: '#FF8A85' },
+} as const
+
+export const createInteractionStudyTokens = (): ColorTokens => {
+  const result = cloneColorTokens()
+  for (const scheme of ['day', 'night'] as const) {
+    const day = scheme === 'day'
+    const { paper, ink, nature, key } = interactionBaseColors[scheme]
+    const neutral = (amount: number) => blendHex(ink, paper, amount)
+    const land = neutral(day ? 0.07 : 0.05)
+    const water = neutral(day ? 0.15 : 0.116)
+    const building = neutral(day ? 0.17 : 0.265)
+    const label = neutral(day ? 0.82 : 0.92)
+    result[scheme] = createColorScheme(
+      { background: paper, foreground: ink, accent: key },
+      {
+        geographicPrimary: label, geographicSecondary: label,
+        geographicWater: label, geographicHalo: land, architectureLabel: ink,
+      },
+      {
+        cultureCivic: ink, mixedUse: ink, commercial: ink,
+        education: ink, hospitality: ink, residential: ink, genericFill: ink,
+        categoryGlyph: paper, genericGlyph: paper, markerOutline: paper,
+      },
+      {
+        background: land, residential: land, park: nature, grass: nature,
+        wood: blendHex(ink, nature, 0.08),
+        water, waterway: water, building, buildingOutline: building,
+        roadMinor: neutral(day ? 0.035 : 0.12),
+        roadMajor: neutral(day ? 0 : 0.20),
+        roadMotorway: neutral(day ? 0.31 : 0.29), roadCasing: land,
+      },
+    )
+  }
+  return result
+}
 
 // Preserve the Color Lab v1 envelope and every legacy token key. Older v1
 // exports that predate interaction.identity continue to use the default accent.

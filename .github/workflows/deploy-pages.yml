@@ -39,6 +39,12 @@ jobs:
       - name: Test weather parsing
         run: npm run test:weather
 
+      - name: Test production color and symbol design
+        run: npm run test:colors
+
+      - name: Test regional cartographic focus
+        run: node --test scripts/singapore-focus.test.ts
+
       - name: Install font subsetting tools
         run: python -m pip install 'fonttools[woff]==4.60.2'
 

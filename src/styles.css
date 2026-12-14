@@ -7,10 +7,6 @@
   color: CanvasText;
   background: Canvas;
   font-synthesis: none;
-  --living-green: #35946b;
-  --living-pink: #f48f94;
-  --living-yellow: #f4d65b;
-  --living-orange: #ff965c;
   --space-3: 12px;
   --control-min: 44px;
   --vs-body-size: 16px;
@@ -1143,3 +1139,55 @@ html[data-appearance='night'] .brand-mark img { filter: invert(1); }
 .perspective-evidence p { margin:5px 0; font:400 14px/20px var(--font-ui); }
 .perspective-evidence a { display:inline-flex; gap:5px; align-items:center; min-height:44px; color:var(--muted); font-size:12px; }
 .state-search .search-shell:not(.is-text-search) .search-results { max-height:min(48dvh,420px); }
+
+/* Study D — one interaction language. Keep original hit areas, positions,
+   active rings, and keyboard focus. Remove only the resting surface fill. */
+.interaction-study .experience-actions,
+.interaction-study .experience-settings-trigger,
+.interaction-study .map-tools .locate-button,
+.interaction-study .top-ui .weather-chip {
+  background: transparent;
+  color: var(--interaction-study-ink);
+  box-shadow: none;
+}
+.interaction-study .experience-action { color: var(--interaction-study-ink); }
+.interaction-study .experience-actions { overflow: visible; }
+.interaction-study .experience-action svg,
+.interaction-study .experience-settings-trigger svg,
+.interaction-study .map-tools .locate-button svg,
+.interaction-study .top-ui .weather-chip svg {
+  filter: none;
+}
+.interaction-study .experience-action svg path,
+.interaction-study .experience-settings-trigger svg path,
+.interaction-study .map-tools .locate-button svg path,
+.interaction-study .top-ui .weather-chip svg path {
+  stroke-width: var(--interaction-study-stroke);
+}
+.interaction-study .top-ui .weather-chip span { text-shadow: none; }
+.interaction-study .experience-settings-trigger:active,
+.interaction-study .map-tools .locate-button:active,
+.interaction-study .top-ui .weather-chip:active {
+  background: var(--interaction-pressed);
+}
+.interaction-study .encounter-glyph svg path,
+.interaction-study .collection-toggle-glyph svg path { stroke-width: var(--interaction-study-stroke); }
+.interaction-study .experience-action:focus-visible,
+.interaction-study .experience-settings-trigger:focus-visible,
+.interaction-study .map-tools .locate-button:focus-visible,
+.interaction-study .top-ui .weather-chip:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (forced-colors: active) {
+  .interaction-study .experience-actions,
+  .interaction-study .experience-settings-trigger,
+  .interaction-study .map-tools .locate-button,
+  .interaction-study .top-ui .weather-chip { background: Canvas; color: ButtonText; }
+}
+
+/* Selection is the key ink; ordinary symbols remain the shared interaction ink.
+   Existing filled/check/outline distinctions remain independent of color. */
+.interaction-study .user-location-blob { filter: grayscale(1); }
+.interaction-study .experience-action[aria-pressed="true"],
+.interaction-study .encounter-action[aria-pressed="true"] .encounter-glyph,
+.interaction-study .collection-toggle.is-active .collection-toggle-glyph {
+  color: var(--accent);
+}
