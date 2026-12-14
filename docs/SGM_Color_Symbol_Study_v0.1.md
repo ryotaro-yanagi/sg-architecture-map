@@ -1,6 +1,6 @@
 # SGM / Color & Symbol — Study 01
 
-Status: Singapore Focus study implemented, 2026-12-14. Study branch only; ordinary URLs preserve the current appearance.
+Status: Surface Separation study implemented, 2026-12-14. Study branch only; ordinary URLs preserve the current appearance.
 
 ## Direction
 - Core: Paper, Ink, Key. Keep the generative logo monochrome.
@@ -28,5 +28,12 @@ Status: Singapore Focus study implemented, 2026-12-14. Study branch only; ordina
 - Isolate regional hierarchy first. `?study=focus` uses the monochrome palette and a soft, geographically anchored overlay above basemap geography and labels, below MRT and architecture. Compare with `?study=monochrome`; the Settings study control cycles Current → Mono → Focus → Current.
 - The overlay is an editorial focus, not a national boundary. It fades smoothly outward from the Singapore area and disappears by zoom 13.5. It uses no new geographic dataset. Water and foreign land are also subdued; evaluate whether the transition feels natural. No administrative clipping.
 - Preserve all building coordinates, marker geometry, road geometry, category/collection data and tap targets. Day/Night changes update the overlay neutral color.
-- Next: Study B surface separation; C quieter markers and Sketch; D icon-only UI. Keep key hue selection open.
+- User reviewed the Day/Night screenshots and approved proceeding with this focus approach.
 - Preview and visual verification are required before adoption.
+
+## Study B — Surface Separation
+- `?study=surface` retains Study A's regional fade and adds only two geographic hues: blue-gray water, muted green vegetation. Land and building footprint neutrals, road colors/widths, UI and marker appearance remain as in Study A.
+- Day water #D1E0E7 / nature #B6C4AC; Night water #30434E / nature #4D583F. Woodland derives from nature with 8% theme ink; park and grass share nature; waterways share water. These are provisional study values, not brand colors.
+- Normalize green fill opacity to 1 in both appearances for a reliable comparison. School and hospital land-use polygons use the neutral building color instead of the grass color. Existing park/wood/grass geometry stays unchanged. Some inherited provider paints may still need review.
+- Settings cycles Current → Mono → Focus → Surface → Current. Compare A and B on the same map camera and Day/Night.
+- Next: Study C quieter overview markers / Sketch, D icon-only UI, then Key color. Keep existing collection data, IDs and production unchanged.

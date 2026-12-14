@@ -318,6 +318,26 @@ export const createMonochromeColorTokens = (): ColorTokens => {
   return deriveUiColorTokens(result)
 }
 
+// Study B: add only the two semantic hues needed to distinguish water and
+// vegetation. Everything else, including UI, roads and architecture, stays
+// identical to Study A. Related surfaces share their base color.
+export const createSurfaceStudyColorTokens = (): ColorTokens => {
+  const result = createMonochromeColorTokens()
+  const base = {
+    day: { water: '#D1E0E7', nature: '#B6C4AC' },
+    night: { water: '#30434E', nature: '#4D583F' },
+  } as const
+  for (const scheme of ['day', 'night'] as const) {
+    const colors = result[scheme]
+    const { water, nature } = base[scheme]
+    Object.assign(colors.geographic, {
+      water, waterway: water, park: nature, grass: nature,
+      wood: blendHex(colors.typography.primary, nature, 0.08),
+    })
+  }
+  return result
+}
+
 // Preserve the Color Lab v1 envelope and every legacy token key. Older v1
 // exports that predate interaction.identity continue to use the default accent.
 export const parseColorPaletteV1 = (raw: string): ColorTokens => {

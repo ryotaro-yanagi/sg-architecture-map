@@ -13,7 +13,7 @@ import type { Locale, Translation } from './i18n'
 import { parseWeatherPayloads } from './weather'
 import type { WeatherState } from './weather'
 import ColorLabPanel from './ColorLabPanel'
-import { cloneColorTokens, colorTokenCssVariables, createMonochromeColorTokens, readColorLabDraft, saveColorLabDraft } from './colorTokens'
+import { cloneColorTokens, colorTokenCssVariables, createMonochromeColorTokens, createSurfaceStudyColorTokens, readColorLabDraft, saveColorLabDraft } from './colorTokens'
 import type { ArchitectureColorTokens, ColorSchemeTokens, ColorTokens } from './colorTokens'
 import { categoryColor, getMapCategory, mapCategories } from './buildingCategories'
 import { applySingaporeFocus } from './singaporeFocus'
@@ -575,7 +575,7 @@ const applyMapColors = (map: MapLibreMap, palette: MapPalette) => {
     }
   })
 }
-const applyMapTheme = (map: MapLibreMap, tokens: ColorSchemeTokens, nightPreview = false, monochromeStudy = false) => {
+const applyMapTheme = (map: MapLibreMap, tokens: ColorSchemeTokens, nightPreview = false, monochromeStudy = false, surfaceStudy = false) => {
   const palette = mapPaletteFromTokens(tokens)
   applyMapColors(map, palette)
   // Day: use the chosen landcover palette directly, without Liberty's inherited alpha blending.
@@ -583,6 +583,14 @@ const applyMapTheme = (map: MapLibreMap, tokens: ColorSchemeTokens, nightPreview
   setPaint(map, 'park', 'fill-opacity', nightPreview ? 0.7 : 1)
   setPaint(map, 'landcover_wood', 'fill-opacity', nightPreview ? 0.4 : 1)
   setPaint(map, 'landcover_grass', 'fill-opacity', nightPreview ? 0.3 : 1)
+  // Make the two surface hues readable even at Night, without relying on
+  // different inherited alpha values. Institutional land use is not vegetation.
+  if (surfaceStudy) {
+    setPaint(map, 'park', 'fill-opacity', 1)
+    setPaint(map, 'landcover_wood', 'fill-opacity', 1)
+    setPaint(map, 'landcover_grass', 'fill-opacity', 1)
+    ;['landuse_hospital', 'landuse_school'].forEach(id => setPaint(map, id, 'fill-color', palette.building))
+  }
   if (map.getLayer('building-pins')) {
     map.setLayoutProperty('building-pins', 'icon-image', ['concat', nightPreview ? 'building-pin-night-' : 'building-pin-day-', ['coalesce', ['get', 'mapCategory'], 'fallback']])
   }
@@ -788,7 +796,8 @@ function App() {
   const nightPreview = appearance === 'night' || (appearance === 'system' && systemDark)
   const activeScheme = nightPreview ? 'night' : 'day'
   const colorStudy = useMemo(() => new URLSearchParams(window.location.search).get('study'), [])
-  const singaporeFocusStudy = colorStudy === 'focus'
+  const surfaceStudy = colorStudy === 'surface'
+  const singaporeFocusStudy = colorStudy === 'focus' || surfaceStudy
   const monochromeStudy = colorStudy === 'monochrome' || singaporeFocusStudy
   const colorStudyEnabled = monochromeStudy || colorStudy === 'current'
   const colorLabEnabled = useMemo(
@@ -796,7 +805,7 @@ function App() {
     [],
   )
   const [colorTokens, setColorTokens] = useState<ColorTokens>(() =>
-    monochromeStudy ? createMonochromeColorTokens() : colorLabEnabled ? readColorLabDraft() : cloneColorTokens(),
+    surfaceStudy ? createSurfaceStudyColorTokens() : monochromeStudy ? createMonochromeColorTokens() : colorLabEnabled ? readColorLabDraft() : cloneColorTokens(),
   )
   useEffect(() => {
     if (colorLabEnabled) saveColorLabDraft(colorTokens)
@@ -1130,11 +1139,11 @@ function App() {
   useEffect(() => {
     const map = mapRef.current
     if (!map || !map.getLayer('building-pins')) return
-    applyMapTheme(map, activeColorTokens, nightPreview, monochromeStudy)
+    applyMapTheme(map, activeColorTokens, nightPreview, monochromeStudy, surfaceStudy)
     if (singaporeFocusStudy) applySingaporeFocus(map, activeColorTokens.geographic.background)
     if (isMrtNetworkEnabled(window.location.search)) applyMrtNetworkAppearance(map, nightPreview ? 'night' : 'day')
     else if (isMrtPilotEnabled(window.location.search)) applyMrtPilotAppearance(map, nightPreview ? 'night' : 'day')
-  }, [activeColorTokens, nightPreview, monochromeStudy, singaporeFocusStudy])
+  }, [activeColorTokens, nightPreview, monochromeStudy, singaporeFocusStudy, surfaceStudy])
 
   useEffect(() => {
     const map = mapRef.current
@@ -1291,7 +1300,7 @@ function App() {
         layout: { 'text-field': ['get', 'name'], 'text-size': 13, 'text-anchor': 'left', 'text-justify': 'auto', 'text-variable-anchor-offset': ['left', [1.55, -1.3], 'right', [-1.55, -1.3], 'bottom', [0, -1.7], 'top', [0, 1.7]], 'text-max-width': 12 },
         paint: { 'text-color': initialTokens.typography.architectureLabel, 'text-halo-color': initialTokens.typography.geographicHalo, 'text-halo-width': 1 },
       })
-      applyMapTheme(map, initialTokens, nightPreviewRef.current, monochromeStudy)
+      applyMapTheme(map, initialTokens, nightPreviewRef.current, monochromeStudy, surfaceStudy)
       applyProductionTypeScaleToMap(map)
       // Preview: use the same Web font as the interface for map text.
       // Keep the provider glyphs unchanged when the Web font cannot load.
@@ -1409,7 +1418,7 @@ function App() {
       map.remove()
       mapRef.current = null
     }
-  }, [locale, restoredState, monochromeStudy, singaporeFocusStudy])
+  }, [locale, restoredState, monochromeStudy, singaporeFocusStudy, surfaceStudy])
 
   useEffect(() => {
     const map = mapRef.current
@@ -1829,10 +1838,10 @@ function App() {
           <button type="button" className="appearance-toggle" onClick={() => {
             switchLanguage()
             const url = new URL(window.location.href)
-            url.searchParams.set('study', singaporeFocusStudy ? 'current' : monochromeStudy ? 'focus' : 'monochrome')
+            url.searchParams.set('study', surfaceStudy ? 'current' : singaporeFocusStudy ? 'surface' : monochromeStudy ? 'focus' : 'monochrome')
             url.searchParams.delete('lab')
             window.location.assign(url.href)
-          }}>{singaporeFocusStudy ? 'Focus → Current' : monochromeStudy ? 'Mono → Focus' : 'Current → Mono'}</button>
+          }}>{surfaceStudy ? 'Surface → Current' : singaporeFocusStudy ? 'Focus → Surface' : monochromeStudy ? 'Mono → Focus' : 'Current → Mono'}</button>
         </div>}
         <div className="experience-setting-row">
           <button
