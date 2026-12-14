@@ -277,22 +277,26 @@ export const defaultColorTokens: ColorTokens = {
 export const cloneColorTokens = (tokens: ColorTokens = defaultColorTokens): ColorTokens =>
   structuredClone(tokens)
 
-// Adopted study direction: four authored colors per appearance. All neutral
-// cartographic surfaces are derived from the same paper / ink pair.
+// Soft Polychromy: the user's preferred seven-color reference, adapted by
+// appearance and surface area. A darker red shade is used for thin controls.
+export const softPolychromy = {
+  day: { paper: '#F2F0E8', ink: '#354C4D', nature: '#B5D49B', forest: '#86BBA5', water: '#A4CAD9', red: '#E65B4D', sun: '#EACB65' },
+  night: { paper: '#202D2E', ink: '#DCE7DD', nature: '#3E5540', forest: '#35594F', water: '#30494F', red: '#FF9385', sun: '#EACB65' },
+} as const
 export const interactionBaseColors = {
-  day: { paper: '#FAFAFA', ink: '#454545', nature: '#AECDB1', key: '#B33839' },
-  night: { paper: '#202020', ink: '#D5D5D5', nature: '#3D5445', key: '#FF8A85' },
+  day: { ...softPolychromy.day, key: blendHex('#000000', softPolychromy.day.red, 0.34) },
+  night: { ...softPolychromy.night, key: softPolychromy.night.red },
 } as const
 
 export const createInteractionStudyTokens = (): ColorTokens => {
   const result = cloneColorTokens()
   for (const scheme of ['day', 'night'] as const) {
     const day = scheme === 'day'
-    const { paper, ink, nature, key } = interactionBaseColors[scheme]
+    const { paper, ink, nature, forest, water: blue, key } = interactionBaseColors[scheme]
     const neutral = (amount: number) => blendHex(ink, paper, amount)
-    const land = neutral(day ? 0.07 : 0.05)
-    const water = neutral(day ? 0.15 : 0.116)
-    const building = neutral(day ? 0.17 : 0.265)
+    const land = neutral(day ? 0.04 : 0.05)
+    const water = day ? blendHex(blue, paper, 0.5) : blue
+    const building = neutral(day ? 0.13 : 0.20)
     const label = neutral(day ? 0.82 : 0.92)
     result[scheme] = createColorScheme(
       { background: paper, foreground: ink, accent: key },
@@ -307,11 +311,11 @@ export const createInteractionStudyTokens = (): ColorTokens => {
       },
       {
         background: land, residential: land, park: nature, grass: nature,
-        wood: blendHex(ink, nature, 0.08),
+        wood: forest,
         water, waterway: water, building, buildingOutline: building,
-        roadMinor: neutral(day ? 0.035 : 0.12),
+        roadMinor: neutral(day ? 0.015 : 0.12),
         roadMajor: neutral(day ? 0 : 0.20),
-        roadMotorway: neutral(day ? 0.31 : 0.29), roadCasing: land,
+        roadMotorway: neutral(day ? 0.24 : 0.25), roadCasing: land,
       },
     )
   }

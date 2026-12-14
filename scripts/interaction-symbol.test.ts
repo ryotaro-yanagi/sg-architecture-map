@@ -19,7 +19,7 @@ test('ordinary symbol is one centered solid dot; selection adds one unfilled out
   assert.ok(!selected.includes(paper))
   assert.equal((selected.match(/<path/g) ?? []).length, 1)
 })
-test('four-color structure keeps geography neutral and shared interaction ink legible', () => {
+test('soft polychromy preserves related geographic tones and shared interaction ink legibility', () => {
   const original = cloneColorTokens()
   const study = createInteractionStudyTokens()
   for (const name of ['day','night'] as const) {
@@ -30,9 +30,11 @@ test('four-color structure keeps geography neutral and shared interaction ink le
     assert.equal(s.interaction.identity,key)
     assert.equal(s.geographic.park,nature)
     assert.equal(s.geographic.grass,nature)
-    for (const token of ['background','water','building','roadMinor','roadMajor','roadMotorway'] as const) {
-      assert.match(s.geographic[token], /^#([0-9A-Fa-f]{2})\1\1$/)
-    }
+    assert.equal(s.geographic.wood, interactionBaseColors[name].forest)
+    assert.equal(s.geographic.water, name === 'day' ? '#CBDDE1' : interactionBaseColors[name].water)
+    assert.equal(s.geographic.waterway, s.geographic.water)
+    assert.equal(s.geographic.background, s.geographic.residential)
+    assert.equal(s.geographic.building, s.geographic.buildingOutline)
     assert.equal(s.architecture.genericFill,ink)
     assert.equal(s.architecture.cultureCivic,ink)
     // No white halo: both the dot and the selected ring must remain

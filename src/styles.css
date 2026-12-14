@@ -1185,7 +1185,13 @@ html[data-appearance='night'] .brand-mark img { filter: invert(1); }
 
 /* Selection is the key ink; ordinary symbols remain the shared interaction ink.
    Existing filled/check/outline distinctions remain independent of color. */
-.interaction-study .user-location-blob { filter: grayscale(1); }
+/* The small location avatar carries the warm experience color, without
+   changing its morph, gaze, coordinates or the shape of its eyes. */
+.interaction-study .user-location-blob { filter: none; }
+.interaction-study .user-location-blob svg > path:first-child,
+.interaction-study .user-location-blob:not(.user-location-blob--character) svg > circle:first-child {
+  fill: var(--experience-sun);
+}
 .interaction-study .experience-action[aria-pressed="true"],
 .interaction-study .encounter-action[aria-pressed="true"] .encounter-glyph,
 .interaction-study .collection-toggle.is-active .collection-toggle-glyph {

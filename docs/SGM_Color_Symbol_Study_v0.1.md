@@ -21,3 +21,14 @@ Status: Hybrid direction approved for initial production integration (2026-12-15
 - The public EN/JA routes now use the approved four-color interaction design without query parameters. Obsolete `study` parameters are removed from URLs. Previous comparisons remain in Git history only. The explicitly enabled developer Color Lab keeps the old palette editor and pin renderer, and the exported record graphic keeps its existing palette; neither is migrated in this release.
 - Keep the previously reviewed Singapore Focus fade; no administrative clipping. Preserve map positions, hit targets, camera reveal, collection state and external data.
 - Next: verify Day/Night at overview and street zoom, active / selected legibility, labels and button visibility. Both shared Ink and Key must meet a 3:1 contrast ratio on each flat geographic token; ordinary text remains Ink. The palette values pass arithmetic checks, but actual composited map appearance is not yet verified. Do not add permanent comparison branches. Vercel reported a deployment rate limit for the prior commit. The user explicitly requested production integration before the last mobile review. Publication checks and color/focus tests must be run with the build; Vercel rate limits can prevent deployment even after main is updated.
+
+## Soft Polychromy — next palette study (2026-12-15)
+
+The user explicitly liked the seven-color reference inspired by UMA's analogous hues and accents. Preserve the interaction design; study palette alone on the existing study branch. Do not change main.
+
+- Paper and Ink are warm off-white and dark blue-green. Near-neutral built geography and roads derive from these two.
+- Yellow-green grass/parks, blue-green woodland, and blue water form the analogous surface family. Day water mixes 50% of the blue reference with Paper to control its large area; Night adapts all three hues to a dark ground.
+- The warm red reference is darkened for Day selection/control lines; Night uses lighter coral. The yellow is reserved for the existing location avatar, not all the map marks. MRT keeps its external colors.
+- Day reference: #F2F0E8 / #354C4D / #B5D49B / #86BBA5 / #A4CAD9 / #E65B4D / #EACB65. No extra comparison modes; the branch's normal URL opens this study.
+- Itten: hue and area contrasts; Albers: evaluate adjacent colors; UMA: related hue families and restrained accents; IORAMA: ink-like palette and expressive color. These are design references, not claims that the palette reproduces their specified colors.
+- Keep data, coordinates, geometry, labels, interaction logic and export unchanged. Validate contrast on geographic token colors, then evaluate real-map compositing, regional fade and Day/Night before merging.
