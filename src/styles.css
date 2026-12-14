@@ -7,10 +7,6 @@
   color: CanvasText;
   background: Canvas;
   font-synthesis: none;
-  --living-green: #35946b;
-  --living-pink: #f48f94;
-  --living-yellow: #f4d65b;
-  --living-orange: #ff965c;
   --space-3: 12px;
   --control-min: 44px;
   --vs-body-size: 16px;
