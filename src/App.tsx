@@ -13,7 +13,7 @@ import type { Locale, Translation } from './i18n'
 import { parseWeatherPayloads } from './weather'
 import type { WeatherState } from './weather'
 import ColorLabPanel from './ColorLabPanel'
-import { cloneColorTokens, colorTokenCssVariables, createMonochromeColorTokens, createSurfaceStudyColorTokens, createColorOnTopTokens, createInteractionStudyTokens, colorOnTopAccent, colorOnTopModes, isColorOnTopMode, readColorLabDraft, saveColorLabDraft } from './colorTokens'
+import { cloneColorTokens, colorTokenCssVariables, createInteractionStudyTokens, readColorLabDraft, saveColorLabDraft } from './colorTokens'
 import type { ArchitectureColorTokens, ColorSchemeTokens, ColorTokens } from './colorTokens'
 import { categoryColor, getMapCategory, mapCategories } from './buildingCategories'
 import { createInteractionSketchSvg, interactionStroke } from './interactionSymbol'
@@ -580,7 +580,7 @@ const applyMapColors = (map: MapLibreMap, palette: MapPalette) => {
     }
   })
 }
-const applyMapTheme = (map: MapLibreMap, tokens: ColorSchemeTokens, nightPreview = false, monochromeStudy = false, surfaceStudy = false) => {
+const applyMapTheme = (map: MapLibreMap, tokens: ColorSchemeTokens, nightPreview = false, interactionStudy = false) => {
   const palette = mapPaletteFromTokens(tokens)
   applyMapColors(map, palette)
   // Day: use the chosen landcover palette directly, without Liberty's inherited alpha blending.
@@ -590,7 +590,7 @@ const applyMapTheme = (map: MapLibreMap, tokens: ColorSchemeTokens, nightPreview
   setPaint(map, 'landcover_grass', 'fill-opacity', nightPreview ? 0.3 : 1)
   // Make the two surface hues readable even at Night, without relying on
   // different inherited alpha values. Institutional land use is not vegetation.
-  if (surfaceStudy) {
+  if (interactionStudy) {
     setPaint(map, 'park', 'fill-opacity', 1)
     setPaint(map, 'landcover_wood', 'fill-opacity', 1)
     setPaint(map, 'landcover_grass', 'fill-opacity', 1)
@@ -637,7 +637,7 @@ const applyMapTheme = (map: MapLibreMap, tokens: ColorSchemeTokens, nightPreview
   }
   // Explicit provider-layer overrides otherwise retain chromatic paints.
   // Do not recolor MRT station caplets or alter their visibility.
-  if (monochromeStudy) {
+  if (interactionStudy) {
     setPaint(map, 'landcover_wetland', 'fill-color', palette.grass)
     ;['aeroway_fill', 'landcover_sand', 'landcover_ice'].forEach(id => setPaint(map, id, 'fill-color', palette.building))
     ;['aeroway_runway', 'aeroway_taxiway'].forEach(id => setPaint(map, id, 'line-color', palette.roadMajor))
@@ -800,27 +800,14 @@ function App() {
   const [initialMapState, setInitialMapState] = useState<InitialMapState>('loading')
   const nightPreview = appearance === 'night' || (appearance === 'system' && systemDark)
   const activeScheme = nightPreview ? 'night' : 'day'
-  const colorStudy = useMemo(() => new URLSearchParams(window.location.search).get('study'), [])
-  const surfaceStudy = colorStudy === 'surface'
-  const colorOnTopStudy = isColorOnTopMode(colorStudy) ? colorStudy : null
-  const interactionStudy = colorStudy === 'interaction'
-  const interactionComparison = interactionStudy || colorStudy === 'interaction-base'
-  const singaporeFocusStudy = colorStudy === 'focus' || surfaceStudy || colorOnTopStudy !== null || interactionComparison
-  const studyModes = ['current', 'monochrome', 'focus', 'surface', ...colorOnTopModes, 'interaction-base', 'interaction']
-  const studyNames: Record<string, string> = {
-    current: 'Current', monochrome: 'Mono', focus: 'Focus', surface: 'Surface',
-    neutral: 'Neutral', 'accent-markers': 'Markers', 'accent-selection': 'Selection',
-    'accent-record': 'Record', 'accent-ui': 'UI',
-    'interaction-base': 'Hybrid / Pin', interaction: 'Hybrid / Sketch',
-  }
-  const monochromeStudy = colorStudy === 'monochrome' || singaporeFocusStudy
-  const colorStudyEnabled = monochromeStudy || colorStudy === 'current'
+  // One retained design study. Ordinary URLs still use production defaults.
+  const interactionStudy = useMemo(() => new URLSearchParams(window.location.search).get('study') === 'interaction', [])
   const colorLabEnabled = useMemo(
-    () => !monochromeStudy && (import.meta.env.DEV || import.meta.env.VITE_ENABLE_COLOR_LAB === 'true') && new URLSearchParams(window.location.search).get('lab') === 'color',
+    () => !interactionStudy && (import.meta.env.DEV || import.meta.env.VITE_ENABLE_COLOR_LAB === 'true') && new URLSearchParams(window.location.search).get('lab') === 'color',
     [],
   )
   const [colorTokens, setColorTokens] = useState<ColorTokens>(() =>
-    interactionComparison ? createInteractionStudyTokens() : colorOnTopStudy ? createColorOnTopTokens(colorOnTopStudy) : surfaceStudy ? createSurfaceStudyColorTokens() : monochromeStudy ? createMonochromeColorTokens() : colorLabEnabled ? readColorLabDraft() : cloneColorTokens(),
+    interactionStudy ? createInteractionStudyTokens() : colorLabEnabled ? readColorLabDraft() : cloneColorTokens(),
   )
   useEffect(() => {
     if (colorLabEnabled) saveColorLabDraft(colorTokens)
@@ -1154,11 +1141,11 @@ function App() {
   useEffect(() => {
     const map = mapRef.current
     if (!map || !map.getLayer('building-pins')) return
-    applyMapTheme(map, activeColorTokens, nightPreview, monochromeStudy, surfaceStudy || colorOnTopStudy !== null || interactionComparison)
-    if (singaporeFocusStudy) applySingaporeFocus(map, activeColorTokens.geographic.background)
+    applyMapTheme(map, activeColorTokens, nightPreview, interactionStudy)
+    if (interactionStudy) applySingaporeFocus(map, activeColorTokens.geographic.background)
     if (isMrtNetworkEnabled(window.location.search)) applyMrtNetworkAppearance(map, nightPreview ? 'night' : 'day')
     else if (isMrtPilotEnabled(window.location.search)) applyMrtPilotAppearance(map, nightPreview ? 'night' : 'day')
-  }, [activeColorTokens, nightPreview, monochromeStudy, singaporeFocusStudy, surfaceStudy, colorOnTopStudy, interactionComparison])
+  }, [activeColorTokens, nightPreview, interactionStudy])
 
   useEffect(() => {
     const map = mapRef.current
@@ -1258,7 +1245,7 @@ function App() {
       applyMapStructure(map)
       addSingaporeCityLabel(map, mapPaletteFromTokens(initialTokens))
       applyMapColors(map, mapPaletteFromTokens(initialTokens))
-      if (singaporeFocusStudy) applySingaporeFocus(map, initialTokens.geographic.background)
+      if (interactionStudy) applySingaporeFocus(map, initialTokens.geographic.background)
       await Promise.all([
         updateMarkerImages(map, colorTokensRef.current.day.architecture, 'day', () => !disposed, interactionStudy),
         updateMarkerImages(map, colorTokensRef.current.night.architecture, 'night', () => !disposed, interactionStudy),
@@ -1315,7 +1302,7 @@ function App() {
         layout: { 'text-field': ['get', 'name'], 'text-size': 13, 'text-anchor': 'left', 'text-justify': 'auto', 'text-variable-anchor-offset': interactionStudy ? ['left', [1, 0], 'right', [-1, 0], 'bottom', [0, 1], 'top', [0, -1]] : ['left', [1.55, -1.3], 'right', [-1.55, -1.3], 'bottom', [0, -1.7], 'top', [0, 1.7]], 'text-max-width': 12 },
         paint: { 'text-color': initialTokens.typography.architectureLabel, 'text-halo-color': initialTokens.typography.geographicHalo, 'text-halo-width': 1 },
       })
-      applyMapTheme(map, initialTokens, nightPreviewRef.current, monochromeStudy, surfaceStudy || colorOnTopStudy !== null || interactionComparison)
+      applyMapTheme(map, initialTokens, nightPreviewRef.current, interactionStudy)
       applyProductionTypeScaleToMap(map)
       // Preview: use the same Web font as the interface for map text.
       // Keep the provider glyphs unchanged when the Web font cannot load.
@@ -1434,7 +1421,7 @@ function App() {
       map.remove()
       mapRef.current = null
     }
-  }, [locale, restoredState, monochromeStudy, singaporeFocusStudy, surfaceStudy, colorOnTopStudy, interactionComparison, interactionStudy])
+  }, [locale, restoredState, interactionStudy])
 
   useEffect(() => {
     const map = mapRef.current
@@ -1488,7 +1475,7 @@ function App() {
       normal.style.boxSizing = 'border-box'
       normal.style.zIndex = '1'
     }
-    const selectedFill = colorOnTopStudy === 'accent-selection' ? colorOnTopAccent[activeScheme] : fill
+    const selectedFill = interactionStudy ? activeColorTokens.interaction.selectedIndicator : fill
     const selected = createImage(createBuildingPinSvg(selectedPinWidth, selectedPinHeight, selectedPinOutlineWidth, selectedPinIconSize, activeArchitecture, selectedFill, category, interactionStudy), selectedPinWidth, selectedPinHeight, 2)
     element.append(normal, selected)
     const marker = new maplibregl.Marker({ element, anchor: interactionStudy ? 'center' : 'bottom' })
@@ -1511,7 +1498,7 @@ function App() {
       marker.remove()
       if (selectedMarkerRef.current === marker) selectedMarkerRef.current = null
     }
-  }, [activeArchitecture, locale, selectedId, colorOnTopStudy, activeScheme, interactionStudy])
+  }, [activeArchitecture, activeColorTokens.interaction.selectedIndicator, locale, selectedId, interactionStudy])
 
   useEffect(() => {
     const url = new URL(window.location.href)
@@ -1707,8 +1694,8 @@ function App() {
 
   return (
     <main
-      className={`app locale-${locale} state-${surfaceState} ${expanded ? 'details-expanded' : ''} ${nightPreview ? 'night-preview' : ''} ${colorLabEnabled ? 'color-lab-active' : ''} ${monochromeStudy ? 'monochrome-study' : ''} ${colorOnTopStudy ? 'color-on-top study-' + colorOnTopStudy : ''} ${interactionStudy ? 'interaction-study' : ''}`}
-      style={{ ...colorTokenCssVariables(activeColorTokens), ...(colorOnTopStudy ? { '--study-key': colorOnTopAccent[activeScheme] } : {}), ...(interactionStudy ? { '--interaction-study-ink': activeArchitecture.genericFill, '--interaction-study-stroke': interactionStroke } : {}) } as CSSProperties}
+      className={`app locale-${locale} state-${surfaceState} ${expanded ? 'details-expanded' : ''} ${nightPreview ? 'night-preview' : ''} ${colorLabEnabled ? 'color-lab-active' : ''} ${interactionStudy ? 'interaction-study' : ''}`}
+      style={{ ...colorTokenCssVariables(activeColorTokens), ...(interactionStudy ? { '--interaction-study-ink': activeArchitecture.genericFill, '--interaction-study-stroke': interactionStroke } : {}) } as CSSProperties}
       aria-busy={initialMapState !== 'hidden'}
     >
       <div className="sgm-stage">
@@ -1827,7 +1814,7 @@ function App() {
                 selected: selectedId ?? '',
                 sheet: expanded ? 'expanded' : 'compact',
                 ...(colorLabEnabled ? { lab: 'color' } : {}),
-                ...(colorStudyEnabled ? { study: colorStudy! } : {}),
+                ...(interactionStudy ? { study: 'interaction' } : {}),
               })}
               hrefLang={nextLocale}
               onClick={switchLanguage}
@@ -1851,16 +1838,6 @@ function App() {
             </button>
 
         </div>
-        {colorStudyEnabled && <div className="experience-setting-row">
-          <span>{locale === 'ja' ? '色彩実験' : 'Color study'}</span>
-          <select aria-label={locale === 'ja' ? '色彩実験の比較' : 'Compare color studies'} value={colorStudy ?? 'current'} onChange={event => {
-            switchLanguage()
-            const url = new URL(window.location.href)
-            url.searchParams.set('study', event.target.value)
-            url.searchParams.delete('lab')
-            window.location.assign(url.href)
-          }}>{studyModes.map(mode => <option key={mode} value={mode}>{studyNames[mode]}</option>)}</select>
-        </div>}
         <div className="experience-setting-row">
           <button
             className="experience-setting-link"

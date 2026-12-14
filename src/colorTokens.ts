@@ -1,4 +1,3 @@
-import { interactionInk } from './interactionSymbol'
 export type NeutralColorTokens = {
   canvas: string
   surface: string
@@ -278,115 +277,43 @@ export const defaultColorTokens: ColorTokens = {
 export const cloneColorTokens = (tokens: ColorTokens = defaultColorTokens): ColorTokens =>
   structuredClone(tokens)
 
-// Study-only palette: hold geometry constant and remove chromatic category
-// distinctions. MRT route colors intentionally remain external to these tokens.
-export const createMonochromeColorTokens = (): ColorTokens => {
+// Adopted study direction: four authored colors per appearance. All neutral
+// cartographic surfaces are derived from the same paper / ink pair.
+export const interactionBaseColors = {
+  day: { paper: '#FAFAFA', ink: '#454545', nature: '#B9D69E', key: '#B9444C' },
+  night: { paper: '#202020', ink: '#D5D5D5', nature: '#42563C', key: '#FF8589' },
+} as const
+
+export const createInteractionStudyTokens = (): ColorTokens => {
   const result = cloneColorTokens()
   for (const scheme of ['day', 'night'] as const) {
     const day = scheme === 'day'
-    const colors = result[scheme]
-    const paper = day ? '#FAFAFA' : '#202020'
-    const ink = day ? '#262626' : '#F2F2F2'
-    const land = day ? '#EDEDED' : '#292929'
-    const nature = day ? '#D5D5D5' : '#494949'
-    const water = day ? '#C9C9C9' : '#383838'
-    const building = day ? '#DCDCDC' : '#505050'
-    colors.neutral.canvas = paper
-    colors.typography.primary = ink
-    colors.interaction.identity = ink
-    Object.assign(colors.typography, {
-      geographicPrimary: day ? '#626262' : '#C8C8C8',
-      geographicSecondary: day ? '#626262' : '#C8C8C8',
-      geographicWater: day ? '#5C5C5C' : '#B8B8B8',
-      geographicHalo: land,
-      architectureLabel: ink,
-    })
-    Object.assign(colors.architecture, {
-      cultureCivic: ink, mixedUse: ink, commercial: ink,
-      education: ink, hospitality: ink, residential: ink,
-      genericFill: ink, categoryGlyph: paper, genericGlyph: paper, markerOutline: paper,
-    })
-    Object.assign(colors.geographic, {
-      background: land, residential: land, park: nature,
-      wood: day ? '#CECECE' : '#565656', grass: nature,
-      water, waterway: water,
-      roadMinor: day ? '#F4F4F4' : '#363636',
-      roadMajor: day ? '#FFFFFF' : '#454545',
-      roadMotorway: day ? '#AEAEAE' : '#666666',
-      roadCasing: land, building, buildingOutline: building,
-    })
-  }
-  return deriveUiColorTokens(result)
-}
-
-// Study B: add only the two semantic hues needed to distinguish water and
-// vegetation. Everything else, including UI, roads and architecture, stays
-// identical to Study A. Related surfaces share their base color.
-export const createSurfaceStudyColorTokens = (): ColorTokens => {
-  const result = createMonochromeColorTokens()
-  const base = {
-    day: { water: '#D1E0E7', nature: '#B6C4AC' },
-    night: { water: '#30434E', nature: '#4D583F' },
-  } as const
-  for (const scheme of ['day', 'night'] as const) {
-    const colors = result[scheme]
-    const { water, nature } = base[scheme]
-    Object.assign(colors.geographic, {
-      water, waterway: water, park: nature, grass: nature,
-      wood: blendHex(colors.typography.primary, nature, 0.08),
-    })
-  }
-  return result
-}
-
-// Study C: a neutral cartographic base, with one provisional ink-like accent
-// applied to different layers independently. Not a final brand palette.
-export const colorOnTopAccent = { day: '#B74C56', night: '#EE929A' } as const
-export const colorOnTopModes = ['neutral', 'accent-markers', 'accent-selection', 'accent-record', 'accent-ui'] as const
-export type ColorOnTopMode = typeof colorOnTopModes[number]
-export const isColorOnTopMode = (value: string | null): value is ColorOnTopMode =>
-  colorOnTopModes.some(mode => mode === value)
-
-export const createColorOnTopTokens = (mode: ColorOnTopMode): ColorTokens => {
-  const result = createMonochromeColorTokens()
-  for (const scheme of ['day', 'night'] as const) {
-    const day = scheme === 'day'
-    const colors = result[scheme]
-    const water = day ? '#DFDFDF' : '#353535'
-    const nature = day ? '#BDBDBD' : '#505050'
-    Object.assign(colors.geographic, {
-      water, waterway: water, park: nature, grass: nature,
-      wood: blendHex(colors.typography.primary, nature, 0.08),
-    })
-    if (mode === 'accent-markers') {
-      const key = colorOnTopAccent[scheme]
-      Object.assign(colors.architecture, {
-        cultureCivic: key, mixedUse: key, commercial: key,
-        education: key, hospitality: key, residential: key, genericFill: key,
-      })
-    }
-  }
-  return result
-}
-
-// Study D: shared neutral controls plus restrained vegetation. Both the
-// reference and sketch variants use exactly the same geography and ink.
-export const createInteractionStudyTokens = (): ColorTokens => {
-  const result = createColorOnTopTokens('neutral')
-  for (const scheme of ['day', 'night'] as const) {
-    const day = scheme === 'day'
-    const colors = result[scheme]
-    const nature = day ? '#B6C9AD' : '#414E3D'
-    const ink = interactionInk[scheme]
-    Object.assign(colors.geographic, {
-      park: nature, grass: nature,
-      wood: blendHex(colors.typography.primary, nature, 0.08),
-      roadMotorway: day ? '#C2C2C2' : '#545454',
-    })
-    Object.assign(colors.architecture, {
-      cultureCivic: ink, mixedUse: ink, commercial: ink,
-      education: ink, hospitality: ink, residential: ink, genericFill: ink,
-    })
+    const { paper, ink, nature, key } = interactionBaseColors[scheme]
+    const neutral = (amount: number) => blendHex(ink, paper, amount)
+    const land = neutral(day ? 0.07 : 0.05)
+    const water = neutral(day ? 0.15 : 0.116)
+    const building = neutral(day ? 0.17 : 0.265)
+    const label = neutral(day ? 0.82 : 0.92)
+    result[scheme] = createColorScheme(
+      { background: paper, foreground: ink, accent: key },
+      {
+        geographicPrimary: label, geographicSecondary: label,
+        geographicWater: label, geographicHalo: land, architectureLabel: ink,
+      },
+      {
+        cultureCivic: ink, mixedUse: ink, commercial: ink,
+        education: ink, hospitality: ink, residential: ink, genericFill: ink,
+        categoryGlyph: paper, genericGlyph: paper, markerOutline: paper,
+      },
+      {
+        background: land, residential: land, park: nature, grass: nature,
+        wood: blendHex(ink, nature, 0.08),
+        water, waterway: water, building, buildingOutline: building,
+        roadMinor: neutral(day ? 0.035 : 0.12),
+        roadMajor: neutral(day ? 0 : 0.20),
+        roadMotorway: neutral(day ? 0.31 : 0.29), roadCasing: land,
+      },
+    )
   }
   return result
 }
