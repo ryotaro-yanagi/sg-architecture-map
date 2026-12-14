@@ -23,3 +23,5 @@ Append new short dated batch entries here or in a dated subfolder. Never interpr
 - [2026-12-14 — batch 24](2026-12-14-batch-24.md): five official hotel address joins; monument geometry access deferred.
 
 - [2026-12-14 — batch 25](2026-12-14-batch-25.md): institutional named address joins, five points and three holds.
+
+- [2026-12-14 — batch 26](2026-12-14-batch-26.md): review-mode institutional named points, five additions and five holds.
