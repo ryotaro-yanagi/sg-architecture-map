@@ -4,16 +4,16 @@ Replace this short file after each saved batch; do not append history here. Read
 
 ## State — 2026-12-14 SGT
 
-Batch 46: architects61 official ADA archive 21/21 distinct visible entries classified (6 new, 10 existing, 1 site match, 3 holds, 1 overseas); 1 SIA tag update(s). [Evidence](history/2026-12-14-batch-46.md).
+Batch 47: LOOK official award archive (4 direct building awards plus 6 selected B practice follow-ups); 2 matches, 2 new, 5 holds, 1 overseas; Gemmill Lane SIA tag added. [Evidence](history/2026-12-14-batch-47.md).
 
-- Active buildings: 841; register rows: 863; coordinate pairs: 249.
-- Source inventory: 177; source items: 1903.
-- Field counts (active denominator 841): architects 825; year_researched 840; year_numeric 668; building_type 841; location 762; public_location 738; collections 833; basic_five 592; coordinates 249.
-- 2014/2015/2011 still partial. Lippo and Fullerton scope held; no new coordinates.
+- Active buildings: 843; register rows: 865; coordinate pairs: 249.
+- Source inventory: 178; source items: 1913.
+- Field counts (active denominator 843): architects 827; year_researched 842; year_numeric 669; building_type 843; location 764; public_location 740; collections 835; basic_five 593; coordinates 249.
+- LOOK estate completion year for St George’s Towers unavailable at primary-source level; four urban interventions held on scope or identity, private house held. No new coordinates. 2014/2015/2011 SIA editions remain partial.
 
 ## Next action
 
-1. LOOK Architects official award archive https://www.lookarchitects.com/en/news/awards.html ; extract explicit SIA ADA/AHA/PDA award entries and compare prior source records and register in bulk. Exclude competitions/other schemes unless independently eligible; no whole-edition claims. Then other fresh practice award archives (DP, architects61 already processed).
-2. Continue older eligible award inventories; reopen holds only on new evidence. No new sensitive/private coordinate sweep.
+1. Fresh official practice award inventories: WOHA https://woha.net/awards/ — extract older explicit SIA ADA/AHA/PDA entries and compare existing source items and architecture records; the collection summary says award selector previously consulted, so first check exact inventory coverage and avoid repeat. If already enumerated, choose next practice with unprocessed archive (e.g. MKPL or Forum). Do not infer whole-edition coverage.
+2. Continue older eligible award inventories; reopen holds only on new evidence. No sensitive/private coordinate sweep.
 
 No main, existing IDs, selection rules or production changes.
