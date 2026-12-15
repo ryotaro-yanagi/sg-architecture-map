@@ -1332,3 +1332,5 @@ html[data-appearance='night'] .brand-mark img { filter: invert(1); }
 .state-explore .notice { bottom: calc(max(4px, env(safe-area-inset-bottom)) + 150px); }
 @media (prefers-reduced-motion: reduce) { .map-experience-tools button:active svg { transform: none; } }
 @media (max-width: 360px) { .map-experience-tools { gap: 8px; } }
+
+.encounter-actions.is-focused-tool { grid-template-columns: repeat(2,minmax(0,1fr)); }
