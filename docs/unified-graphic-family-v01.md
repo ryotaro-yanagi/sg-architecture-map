@@ -20,3 +20,13 @@ The selected E06/T04/V04 geometries are unchanged. `src/interactionSymbol.ts` is
 The updated mobile specimen compares the entire icon family at 20–32px, utility/category/perspective icons, Day/Night, and texture on/off. It uses a schematic map, not the real app. Check the actual app and specimen on iPhone Safari before merging. The filter is a subtle deterministic edge treatment, not a physical simulation of ink; tune only after visually testing at device pixel ratio.
 
 The test suite now contains a shared-ink invariant test. Vercel builds are tracked separately from the test suite. Voices remains a glyph, and Explore/Trace map-first interaction and voice visibility/privacy remain separate product design work; no notes or public sharing data are created.
+
+## v03 — Map-first experience pilot
+
+The primary map stays visible. Search remains a basic tool and text search now dims nonmatching map buildings. Eyes toggles Explore, highlighting existing saved buildings without hiding other buildings; Trace toggles visited points and date-order connections. Both retain access to the original list/record view as secondary text actions. No collection data is migrated.
+
+Trace lines express links between dated encounters, not routes. Existing visit dates lack times: connect adjacent dated groups only when each contains exactly one building, and show all visited points, including undated ones. Do not invent order within a day. The same day and undated points remain unconnected.
+
+Voices is a supplementary control. Tap an arbitrary point on the map or use Add at center, write up to 80 characters, and edit/delete an existing voice via its map mark or the edit selector. The text is horizontal and uses the shared ink; MapLibre collision handling limits visual clutter. The separate browser localStorage key `sgm-map-voices-v1` stores up to 80 voices; no account, server, upload, public layer, or automatic sharing. Existing building notes remain separate. These are device/browser/origin-specific, and a later deployment on a different origin cannot read them. Public/other people's voices and visibility rules are intentionally unresolved.
+
+This is an actual map pilot on the work branch, not a final product interaction decision. Verify touch hit targets, visible text, keyboard focus, date-order explanation, empty states, persistence after reload on the same origin, and Day/Night on iPhone Safari. Test with existing personal records or disposable local data; never prefill the real map with invented community voices. The graphic family study remains at /studies/graphic-family-v01.html.
