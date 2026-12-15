@@ -10,7 +10,7 @@
     "typecheck": "tsc -b --pretty false",
     "check:publish": "node scripts/check-publish.mjs",
     "prototype:share-record": "node scripts/generate-share-record-prototypes.mjs",
-    "test:collection": "node --test scripts/collection-state.test.ts scripts/architecture-record.test.ts",
+    "test:collection": "node --test scripts/collection-state.test.ts scripts/architecture-record.test.ts scripts/map-experience.test.ts",
     "test:coastline": "node --test scripts/share-record-coastline.test.mjs",
     "test:colors": "node --test scripts/colorTokens.test.ts scripts/interaction-symbol.test.ts",
     "test:location-character": "node --test scripts/location-character.test.ts",
