@@ -697,6 +697,25 @@ const readRestoredMapState = (): RestoredMapState | null => {
   }
 }
 
+const installVoiceSurface = (map: MapLibreMap) => {
+  const canvas = document.createElement('canvas')
+  canvas.width = 64
+  canvas.height = 40
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  ctx.fillStyle = softPolychromy.day.sun
+  ctx.beginPath()
+  ctx.moveTo(20,0)
+  ctx.lineTo(44,0)
+  ctx.quadraticCurveTo(64,0,64,20)
+  ctx.quadraticCurveTo(64,40,44,40)
+  ctx.lineTo(20,40)
+  ctx.quadraticCurveTo(0,40,0,20)
+  ctx.quadraticCurveTo(0,0,20,0)
+  ctx.fill()
+  map.addImage('sgm-voice-surface',ctx.getImageData(0,0,64,40),{pixelRatio:2,stretchX:[[20,44]],stretchY:[[16,24]],content:[20,8,44,32]})
+}
+
 const featureCollection = (selectedId: string | null, locale: Locale, architecture: ArchitectureColorTokens): GeoJSON.FeatureCollection => ({
   type: 'FeatureCollection',
   features: buildings.map((building) => ({
@@ -797,6 +816,19 @@ function App() {
   const voiceDraftRef = useRef(voiceDraft)
   voiceDraftRef.current = voiceDraft
   const [voiceError, setVoiceError] = useState(false)
+  const [voiceIndexOpen, setVoiceIndexOpen] = useState(false)
+  const voiceToolRef = useRef<HTMLButtonElement>(null)
+  const [voiceKeyboardInset, setVoiceKeyboardInset] = useState(0)
+  const voiceEditing = voiceDraft !== null
+  useEffect(() => {
+    const viewport = window.visualViewport
+    if (!voiceEditing || !viewport) { setVoiceKeyboardInset(0); return }
+    const update = () => setVoiceKeyboardInset(Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop))
+    update()
+    viewport.addEventListener('resize',update)
+    viewport.addEventListener('scroll',update)
+    return () => { viewport.removeEventListener('resize',update); viewport.removeEventListener('scroll',update) }
+  }, [voiceEditing])
   const [searchOpen, setSearchOpen] = useState(false)
   const [textSearch, setTextSearch] = useState(false)
   const [collectionOpen, setCollectionOpen] = useState(getRequestedCollectionState)
@@ -879,28 +911,39 @@ function App() {
     if (!map) return
     const matchingIds = buildings.filter(b => getPerspectiveIds(b.id).some(id => perspectiveFilter.includes(id))).map(b => b.id)
     const categoryOpacity = categoryMode === 'perspectives' ? (perspectiveFilter.length ? ['case', ['in', ['get', 'id'], ['literal', matchingIds]], 1, 0.18] : 1) : (categoryFilter.length ? ['case', ['in', ['get', 'mapCategory'], ['literal', categoryFilter]], 1, 0.18] : 1)
-    const opacity = hasSearchQuery ? ['case', ['in', ['get','id'], ['literal', results.map(b => b.id)]], 1, .16] : categoryOpacity
+    const visitedIds = buildings.filter(b => experienceSnapshot.buildings[b.id]?.visited).map(b=>b.id)
+    const opacity = hasSearchQuery ? ['case', ['in', ['get','id'], ['literal', results.map(b => b.id)]], 1, .16] : experienceMode === 'trace' && visitedIds.length > 0 ? ['case',['in',['get','id'],['literal',visitedIds]],1,.24] : categoryOpacity
     setPaint(map, 'building-dots', 'circle-opacity', opacity)
     setPaint(map, 'building-dots', 'circle-stroke-opacity', opacity)
     setPaint(map, 'building-pins', 'icon-opacity', opacity)
     setPaint(map, 'building-labels', 'text-opacity', opacity)
-  }, [categoryFilter, perspectiveFilter, categoryMode, initialMapState, hasSearchQuery, results])
+  }, [categoryFilter, perspectiveFilter, categoryMode, initialMapState, hasSearchQuery, results, experienceMode, experienceSnapshot])
 
   useEffect(() => {
     const map = mapRef.current
     const source = map?.getSource('sgm-experience') as GeoJSONSource | undefined
     if (!map || !source) return
-    source.setData(createExperienceFeatures(experienceMode, buildings, experienceSnapshot, mapVoices))
+    const features = createExperienceFeatures(experienceMode, buildings, experienceSnapshot, mapVoices)
+    if (experienceMode === 'voices' && voiceDraft) {
+      features.features.push({type:'Feature',geometry:{type:'Point',coordinates:voiceDraft.coordinates},properties:{kind:'voice-draft'}})
+    }
+    source.setData(features)
     setPaint(map,'sgm-explore-ring','circle-stroke-color',activeColorTokens.interaction.selectedIndicator)
-    setPaint(map,'sgm-trace-line','line-color',activeColorTokens.typography.primary)
-    setPaint(map,'sgm-trace-point','circle-color',activeColorTokens.typography.primary)
+    setPaint(map,'sgm-trace-line','line-color',activeColorTokens.interaction.selectedIndicator)
+    setPaint(map,'sgm-trace-point','circle-color',activeColorTokens.interaction.selectedIndicator)
     setPaint(map,'sgm-voice-dot','circle-color',activeColorTokens.interaction.selectedIndicator)
-    setPaint(map,'sgm-voice-label','text-color',activeColorTokens.typography.primary)
-  }, [experienceMode, experienceSnapshot, mapVoices, initialMapState, activeColorTokens])
+    setPaint(map,'sgm-voice-draft','circle-stroke-color',activeColorTokens.interaction.selectedIndicator)
+  }, [experienceMode, experienceSnapshot, mapVoices, voiceDraft?.coordinates, initialMapState, activeColorTokens])
 
   const toggleExperience = (mode: ExperienceMode) => {
-    setExperienceMode(current => current === mode ? 'browse' : mode)
+    const next = experienceMode === mode ? 'browse' : mode
+    setExperienceMode(next)
+    setVoiceIndexOpen(false)
     setVoiceDraft(null)
+    if (next === 'voices' && mapVoices.length === 0) setNotice(locale === 'ja' ? '地図の好きな場所をタップ' : 'Tap a place to leave a voice')
+    else if (next === 'explore' && !Object.values(experienceSnapshot.buildings).some(b=>b.saved)) setNotice(locale === 'ja' ? '建築を選んで Pick up' : 'Choose a building to pick up')
+    else if (next === 'trace' && !Object.values(experienceSnapshot.buildings).some(b=>b.visited)) setNotice(locale === 'ja' ? '訪れた建築を記録する' : 'Mark a place you visited')
+    else setNotice(null)
     setVoiceError(false)
     setSearchOpen(false)
     setQuery('')
@@ -914,7 +957,14 @@ function App() {
       return
     }
     setVoiceError(false)
+    setNotice(null)
+    setVoiceIndexOpen(false)
     setVoiceDraft(existing ?? { id: crypto.randomUUID?.() ?? String(Date.now()) + Math.random().toString(36).slice(2), coordinates, text: '' })
+  }
+  const closeVoiceEditor = () => {
+    setVoiceDraft(null)
+    setVoiceError(false)
+    window.requestAnimationFrame(()=>voiceToolRef.current?.focus({preventScroll:true}))
   }
   const saveVoice = (remove = false) => {
     if (!voiceDraft) return
@@ -924,8 +974,7 @@ function App() {
     try {
       if (!writeMapVoices(window.localStorage,next)) throw Error('storage')
       setMapVoices(next)
-      setVoiceDraft(null)
-      setVoiceError(false)
+      closeVoiceEditor()
     } catch { setVoiceError(true) }
   }
 
@@ -1361,12 +1410,14 @@ function App() {
         layout: { 'text-field': ['get', 'name'], 'text-size': 13, 'text-anchor': 'left', 'text-justify': 'auto', 'text-variable-anchor-offset': interactionStudy ? ['left', [1, 0], 'right', [-1, 0], 'bottom', [0, 1], 'top', [0, -1]] : ['left', [1.55, -1.3], 'right', [-1.55, -1.3], 'bottom', [0, -1.7], 'top', [0, 1.7]], 'text-max-width': 12 },
         paint: { 'text-color': initialTokens.typography.architectureLabel, 'text-halo-color': initialTokens.typography.geographicHalo, 'text-halo-width': 1 },
       })
+      installVoiceSurface(map)
       map.addSource('sgm-experience', { type:'geojson', data: { type:'FeatureCollection', features:[] } })
-      map.addLayer({ id:'sgm-trace-line', type:'line', source:'sgm-experience', filter:['==',['get','kind'],'trace-line'], layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':initialTokens.typography.primary,'line-width':2.8,'line-opacity':.8} }, 'building-dots')
+      map.addLayer({ id:'sgm-trace-line', type:'line', source:'sgm-experience', filter:['==',['get','kind'],'trace-line'], layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':initialTokens.typography.primary,'line-width':2.4,'line-opacity':.85,'line-dasharray':[2,1.4]} }, 'building-dots')
       map.addLayer({ id:'sgm-explore-ring', type:'circle', source:'sgm-experience', filter:['==',['get','kind'],'explore'], paint:{'circle-radius':10,'circle-color':initialTokens.typography.primary,'circle-opacity':0,'circle-stroke-color':initialTokens.interaction.selectedIndicator,'circle-stroke-width':2} })
-      map.addLayer({ id:'sgm-trace-point', type:'circle', source:'sgm-experience', filter:['==',['get','kind'],'trace'], paint:{'circle-radius':5.5,'circle-color':initialTokens.typography.primary} })
+      map.addLayer({ id:'sgm-trace-point', type:'circle', source:'sgm-experience', filter:['==',['get','kind'],'trace'], paint:{'circle-radius':6,'circle-color':initialTokens.interaction.selectedIndicator} })
       map.addLayer({ id:'sgm-voice-dot', type:'circle', source:'sgm-experience', filter:['==',['get','kind'],'voice'], paint:{'circle-radius':3.5,'circle-color':initialTokens.interaction.selectedIndicator} })
-      map.addLayer({ id:'sgm-voice-label', type:'symbol', source:'sgm-experience', filter:['==',['get','kind'],'voice'], layout:{'text-field':['get','text'],'text-size':13,'text-anchor':'left','text-offset':[.7,0],'text-max-width':12,'text-allow-overlap':false}, paint:{'text-color':initialTokens.typography.primary} })
+      map.addLayer({ id:'sgm-voice-label', type:'symbol', source:'sgm-experience', filter:['==',['get','kind'],'voice'], layout:{'text-field':['get','text'],'text-size':13,'text-anchor':'left','text-offset':[.7,0],'text-max-width':12,'text-allow-overlap':false,'text-rotation-alignment':'viewport','icon-image':'sgm-voice-surface','icon-text-fit':'both','icon-text-fit-padding':[3,7,3,7],'icon-rotation-alignment':'viewport'}, paint:{'text-color':softPolychromy.day.ink} })
+      map.addLayer({ id:'sgm-voice-draft', type:'circle', source:'sgm-experience', filter:['==',['get','kind'],'voice-draft'], paint:{'circle-radius':12,'circle-opacity':0,'circle-stroke-color':initialTokens.interaction.selectedIndicator,'circle-stroke-width':2} })
       applyMapTheme(map, initialTokens, nightPreviewRef.current, interactionStudy)
       applyProductionTypeScaleToMap(map)
       // Preview: use the same Web font as the interface for map text.
@@ -1407,7 +1458,7 @@ function App() {
       map.on('click', (event) => {
         if (experienceModeRef.current === 'voices' && !collectionOpenRef.current) {
           if (voiceDraftRef.current) return
-          const hit = map.queryRenderedFeatures(event.point,{layers:['sgm-voice-label','sgm-voice-dot']})[0]
+          const hit = map.queryRenderedFeatures([[event.point.x-10,event.point.y-10],[event.point.x+10,event.point.y+10]],{layers:['sgm-voice-label','sgm-voice-dot']})[0]
           const existing = mapVoicesRef.current.find(v => v.id === hit?.properties?.id)
           startVoice(existing?.coordinates ?? [event.lngLat.wrap().lng,event.lngLat.lat],existing)
           return
@@ -1625,7 +1676,7 @@ function App() {
       } else if (collectionOpen) {
         closeCollection()
       } else if (voiceDraft) {
-        setVoiceDraft(null)
+        closeVoiceEditor()
       } else if (searchOpen) {
         closeSearch()
       } else if (expanded) {
@@ -1646,6 +1697,7 @@ function App() {
 
   const openSearch = () => {
     setExperienceMode('browse')
+    setVoiceIndexOpen(false)
     setVoiceDraft(null)
     if (searchOpen) { closeSearch(); return }
     setTextSearch(false)
@@ -1754,7 +1806,7 @@ function App() {
 
   return (
     <main
-      className={`app locale-${locale} state-${surfaceState} ${expanded ? 'details-expanded' : ''} ${nightPreview ? 'night-preview' : ''} ${colorLabEnabled ? 'color-lab-active' : ''} ${interactionStudy ? 'interaction-study' : ''}`}
+      className={`app locale-${locale} state-${surfaceState} ${voiceEditing ? 'is-voice-editing' : ''} ${expanded ? 'details-expanded' : ''} ${nightPreview ? 'night-preview' : ''} ${colorLabEnabled ? 'color-lab-active' : ''} ${interactionStudy ? 'interaction-study' : ''}`}
       style={{ ...colorTokenCssVariables(activeColorTokens), ...(interactionStudy ? { '--interaction-study-ink': activeArchitecture.genericFill, '--interaction-study-stroke': graphicInkWeight, '--experience-sun': softPolychromy[activeScheme].sun } : {}) } as CSSProperties}
       aria-busy={initialMapState !== 'hidden'}
     >
@@ -1855,13 +1907,18 @@ function App() {
               <VisitTrace aria-hidden="true" size={26} weight="regular" />
             </button>
           </div>
-          <div className="map-experience-tools" role="group" aria-label={locale === 'ja' ? '地図の見方' : 'Map perspectives'}>
-             {experienceMode === 'explore' && <><span>{locale === 'ja' ? '気になる建築' : 'Places to explore'} · {buildings.filter(b => experienceSnapshot.buildings[b.id]?.saved).length}</span><button type="button" onClick={() => openCollection('saved')}>{locale === 'ja' ? '一覧' : 'List'}</button></>}
-             {experienceMode === 'trace' && <><span>{locale === 'ja' ? '訪れた建築' : 'Places visited'} · {buildings.filter(b => experienceSnapshot.buildings[b.id]?.visited).length}</span><button type="button" onClick={() => openCollection('visited')}>{locale === 'ja' ? '記録' : 'Records'}</button></>}
-             <button type="button" className="voice-mode-button" aria-pressed={experienceMode === 'voices'} aria-label={locale === 'ja' ? '言葉' : 'Voices'} onClick={() => toggleExperience('voices')}><Voices size={19} aria-hidden="true"/><span>Voices</span></button>
-           </div>
-           {experienceMode === 'voices' && <div className="voice-map-hint"><span>{locale === 'ja' ? '地図をタップして言葉を添える · この端末のみ' : 'Tap the map to leave a voice · This device only'}</span><button type="button" onClick={() => {const p=mapRef.current?.getCenter().wrap(); if(p) startVoice([p.lng,p.lat])}}>{locale === 'ja' ? '地図の中央に追加' : 'Add at center'}</button>{mapVoices.length > 0 && <select aria-label={locale === 'ja' ? '言葉を編集' : 'Edit a voice'} value="" onChange={e=>{const v=mapVoices.find(v=>v.id===e.target.value);if(v) startVoice(v.coordinates,v)}}><option value="">{locale === 'ja' ? '編集' : 'Edit a voice'}</option>{mapVoices.map(v=><option key={v.id} value={v.id}>{v.text}</option>)}</select>}</div>}
-           <button ref={settingsTriggerRef} type="button" className="locate-button experience-settings-trigger" aria-label={locale === 'ja' ? '設定' : 'Settings'} aria-haspopup="dialog" onClick={openSettings}>
+          <div className="map-experience-tools" role="group" aria-label={locale === 'ja' ? '地図の道具' : 'Map tools'}>
+            {experienceMode === 'explore' && <button type="button" className="experience-index-button" onClick={()=>openCollection('saved')}>{locale === 'ja' ? '保存' : 'Saved'} · {buildings.filter(b=>experienceSnapshot.buildings[b.id]?.saved).length}<ArrowRight size={14} aria-hidden="true"/></button>}
+            {experienceMode === 'trace' && <button type="button" className="experience-index-button" onClick={()=>openCollection('visited')}>{locale === 'ja' ? '訪問' : 'Visited'} · {buildings.filter(b=>experienceSnapshot.buildings[b.id]?.visited).length}<ArrowRight size={14} aria-hidden="true"/></button>}
+            <button ref={voiceToolRef} type="button" className="voice-mode-button" aria-pressed={experienceMode === 'voices'} aria-label={locale === 'ja' ? '言葉' : 'Voices'} onClick={()=>toggleExperience('voices')}><Voices size={20} aria-hidden="true"/><span>Voices</span></button>
+            {experienceMode === 'voices' && <button type="button" className="experience-index-button" aria-expanded={voiceIndexOpen} aria-label={locale === 'ja' ? '言葉の一覧・追加' : 'Voice index and add'} onClick={()=>setVoiceIndexOpen(v=>!v)}>{mapVoices.length}<ArrowRight size={14} aria-hidden="true"/></button>}
+          </div>
+          {experienceMode === 'voices' && voiceIndexOpen && <section className="voice-index" aria-label={locale === 'ja' ? '自分の言葉' : 'My voices'}>
+            <header><span>{locale === 'ja' ? 'この端末の言葉' : 'On this device'}</span><button type="button" aria-label={t.cancel} onClick={()=>setVoiceIndexOpen(false)}><X size={18} aria-hidden="true"/></button></header>
+            <button type="button" onClick={()=>{const p=mapRef.current?.getCenter().wrap();if(p)startVoice([p.lng,p.lat])}}>{locale === 'ja' ? '中央に言葉を添える' : 'Add at map center'}</button>
+            {mapVoices.map(v=><button type="button" key={v.id} onClick={()=>{mapRef.current?.easeTo({center:v.coordinates,duration:prefersReducedMotion()?0:250});startVoice(v.coordinates,v)}}>{v.text}<ArrowRight size={14} aria-hidden="true"/></button>)}
+          </section>}
+          <button ref={settingsTriggerRef} type="button" className="locate-button experience-settings-trigger" aria-label={locale === 'ja' ? '設定' : 'Settings'} aria-haspopup="dialog" onClick={openSettings}>
             <Gear aria-hidden="true" size={22} weight="regular" />
           </button>
         </>
@@ -1993,11 +2050,14 @@ function App() {
         </button>
       </div>
 
-      {voiceDraft && !collectionOpen && <form className="map-voice-editor" aria-label={locale === 'ja' ? '言葉を添える' : 'Leave a voice'} onSubmit={e=>{e.preventDefault();saveVoice()}}>
-        <label><span>{locale === 'ja' ? 'この場所で気づいたこと' : 'Something you noticed here'}</span><textarea autoFocus rows={2} maxLength={VOICE_TEXT_LIMIT} value={voiceDraft.text} onChange={e=>setVoiceDraft({...voiceDraft,text:e.target.value})}/></label>
-        <small>{locale === 'ja' ? 'この端末にのみ保存されます。公開されません。' : 'Saved on this device only. Not shared.'}</small>
+      {voiceDraft && !collectionOpen && <form className="map-voice-editor" style={{'--voice-keyboard-inset': `${voiceKeyboardInset}px`} as CSSProperties} aria-label={locale === 'ja' ? '言葉を添える' : 'Leave a voice'} onSubmit={e=>{e.preventDefault();saveVoice()}}>
+        <div className="voice-entry-row">
+          <textarea autoFocus rows={2} aria-label={locale === 'ja' ? 'この場所の言葉' : 'Voice at this place'} placeholder={locale === 'ja' ? 'ここで気づいたこと…' : 'Something you noticed…'} maxLength={VOICE_TEXT_LIMIT} value={voiceDraft.text} onChange={e=>setVoiceDraft({...voiceDraft,text:e.target.value})}/>
+          <button type="submit" aria-label={locale === 'ja' ? '保存' : 'Save'} disabled={!voiceDraft.text.trim()}><CheckCircle size={25} aria-hidden="true"/></button>
+          <button type="button" aria-label={t.cancel} onClick={closeVoiceEditor}><X size={22} aria-hidden="true"/></button>
+        </div>
+        <div className="voice-entry-meta"><small>{locale === 'ja' ? 'この端末のみ・非公開' : 'Private · This device only'}</small>{mapVoices.some(v=>v.id===voiceDraft.id) && <button type="button" onClick={()=>saveVoice(true)}>{locale === 'ja' ? '削除' : 'Delete'}</button>}</div>
         {voiceError && <p role="alert">{t.collectionSaveError}</p>}
-        <div><button type="submit" disabled={!voiceDraft.text.trim()}>{locale === 'ja' ? '保存' : 'Save'}</button><button type="button" onClick={()=>setVoiceDraft(null)}>{t.cancel}</button>{mapVoices.some(v=>v.id===voiceDraft.id) && <button type="button" onClick={()=>saveVoice(true)}>{locale === 'ja' ? '削除' : 'Delete'}</button>}</div>
       </form>}
       {notice && <div className="notice" role="status">{notice}</div>}
 
