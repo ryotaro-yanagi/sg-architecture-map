@@ -1238,3 +1238,8 @@ html[data-appearance='night'] .brand-mark img { filter: invert(1); }
   .interaction-study .experience-settings-trigger:active svg,
   .interaction-study .experience-action:active svg.graphic-glyph { transform: none; }
 }
+
+/* Selection is a contour and ink change, not a filled control surface. */
+.interaction-study .encounter-action[aria-pressed="true"] .encounter-glyph { background: transparent; border-color: currentColor; }
+.interaction-study .collection-toggle.is-active .ui-ring-glyph::before { opacity: 1; transform: scale(1); }
+.interaction-study .experience-action svg.graphic-glyph, .interaction-study .encounter-glyph svg.graphic-glyph { overflow: visible; }
