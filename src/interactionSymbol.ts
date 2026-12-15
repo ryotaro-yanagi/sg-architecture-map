@@ -15,7 +15,7 @@ export const interactionStroke = graphicInk.selectionWeight
 // different coordinate space; at tiny map-dot sizes texture is omitted.
 export function inkTextureMarkup(id: string, scale = 1): string {
   const { frequency, octaves, seed, displacement } = graphicInk.texture
-  return `<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="${frequency / scale}" numOctaves="${octaves}" seed="${seed}" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="${displacement * scale}" xChannelSelector="R" yChannelSelector="G"/></filter>`
+  return `<filter id="${id}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="${-4 * scale}" y="${-4 * scale}" width="${32 * scale}" height="${32 * scale}" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="${frequency / scale}" numOctaves="${octaves}" seed="${seed}" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="${displacement * scale}" xChannelSelector="R" yChannelSelector="G"/></filter>`
 }
 
 export const interactionDotRadius = 5
