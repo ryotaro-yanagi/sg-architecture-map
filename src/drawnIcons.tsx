@@ -52,18 +52,18 @@ export const graphicGlyphs = {
 } satisfies Record<string, InkShape[]>
 
 export type GraphicGlyphName = keyof typeof graphicGlyphs
-export function GraphicGlyph({ name, size = 24, weight: _weight, className, ...props }: DrawnProps & { name: GraphicGlyphName }) {
+export function GraphicGlyph({ glyph, size = 24, weight: _weight, className, ...props }: DrawnProps & { glyph: GraphicGlyphName }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" strokeLinecap="round" strokeLinejoin="round" className={['graphic-glyph', className].filter(Boolean).join(' ')} {...props}>
-    {graphicGlyphs[name].map((shape, index) => {
+    {graphicGlyphs[glyph].map((shape, index) => {
       const ink: InkShape = shape
       return <path key={index} d={ink.d} transform={ink.transform} fill={ink.mode === 'fill' ? 'currentColor' : 'none'} stroke={ink.mode === 'stroke' ? 'currentColor' : 'none'} strokeWidth={ink.mode === 'stroke' ? graphicInkWeight : undefined}/>
     })}
   </svg>
 }
-export const ExploreEyes = (props: DrawnProps) => <GraphicGlyph name="eyes" {...props}/>
-export const VisitTrace = (props: DrawnProps) => <GraphicGlyph name="trace" {...props}/>
-export const Voices = (props: DrawnProps) => <GraphicGlyph name="voices" {...props}/>
-export const SoftArrow = (props: DrawnProps) => <GraphicGlyph name="location" {...props}/>
+export const ExploreEyes = (props: DrawnProps) => <GraphicGlyph glyph="eyes" {...props}/>
+export const VisitTrace = (props: DrawnProps) => <GraphicGlyph glyph="trace" {...props}/>
+export const Voices = (props: DrawnProps) => <GraphicGlyph glyph="voices" {...props}/>
+export const SoftArrow = (props: DrawnProps) => <GraphicGlyph glyph="location" {...props}/>
 /** MapLibre DOM marker and React locate control share the exact path. */
 export const createSoftArrowSvg = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="${softArrowPath}" fill="currentColor" stroke="none"/></svg>`
 
