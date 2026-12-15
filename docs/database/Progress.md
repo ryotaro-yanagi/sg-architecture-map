@@ -4,16 +4,16 @@ Replace this short file after each saved batch; do not append history here. Read
 
 ## State — 2026-12-15 SGT
 
-Batch 59: user-approved private-house scope and non-public default applied; 93 practice-only houses excluded from active scope (records/IDs retained), 99 building-award-tagged houses retained internally with withheld disclosure and blank public location. No new building research. [Evidence](history/2026-12-15-batch-59.md).
+Batch 60: AHA 2026 entire named release, RT+Q older award list, CIAP 2014 award supplement: 18 dispositions, one new NUH Medical Centre (2013). [Evidence](history/2026-12-15-batch-60.md).
 
-- Active buildings: 766; register rows: 881; coordinate pairs: 249.
-- Source inventory: 189; source items: 2128 (historical dispositions preserved).
-- Field counts (active denominator 766): architects 750; year_researched 765; year_numeric 605; building_type 766; location 722; public_location 626; collections 758; basic_five 564; coordinates 249.
-- Private houses: 99 internal-only; 667 other active candidates. Three legacy generic residential classifications await ordinary type review, not private-address research.
+- Active buildings: 767; register rows: 882; coordinate pairs: 249.
+- Source inventory: 192; source items: 2146.
+- Field counts (active denominator 767): architects 751; year_researched 766; year_numeric 606; building_type 767; location 723; public_location 627; collections 759; basic_five 565; coordinates 249.
+- Private houses: 99 internal-only; 668 other active candidates. AHA 2026 six named recipients now reconciled. No SIA ADA edition in 2018. Full 2014 official list old link inaccessible.
 
 ## Next action
 
-1. Reconcile 33 Robin identity only on new decisive developer/architect evidence; do not let this exception block list work.
-2. Audit source queue using actual SourceItems and SourceInventory together. Prioritize genuinely unprocessed award lists (SIA/AHA) or eligible official non-house portfolio lists; AEP only with a new supported access route. Do not repeat Tangguanbee, Akitek Tenggara, Archurban, Raymond Woo or WLA follow-ups already processed in Batches 54–58. Separate mapping and descriptive gaps from source discovery; no private-house research except qualifying award identification.
+1. Find a genuinely new official older SIA award archive (2010 or other pre-2011 editions) or official practice award list not already represented in SourceItems. Avoid retrying the 2014 legacy link or repeating earlier lists; AHA 2026 complete named release is processed.
+2. 33 Robin identity, earlier holds and generic residential type checks only with new evidence; do not let exceptions block list work. No private-house address research. Separate mapping and descriptive gap tasks from discovery.
 
 No main, existing IDs or production changes.
