@@ -2006,6 +2006,14 @@ function App() {
                 building={selected}
                 locale={locale}
                 t={t}
+                mode={experienceMode}
+                onRecorded={(keyboardActivated) => {
+                  if (keyboardActivated) {
+                    collectionOriginRef.current = experienceMode === 'trace' ? 'visited' : 'saved'
+                    collectionFocusTargetRef.current = 'trigger'
+                  }
+                  releasePreview()
+                }}
                 onDetails={(keyboardActivated) => transitionSurfaceDepth(true, keyboardActivated)}
                 onClose={releasePreview}
               />
@@ -2343,11 +2351,12 @@ function useBuildingCollection(building: Building, t: Translation) {
     )
     const result = collectionStateStore.updateBuildingState(building.id, updateWithInitialDate)
     setCollectionError(result.ok ? null : t.collectionSaveError)
+    return result.ok
   }
   return { collectionState, collectionError, updateCollectionState }
 }
 
-function PreviewCard({ building, locale, t, onDetails, onClose }: LocalizedProps & { onDetails: (keyboardActivated: boolean) => void; onClose: () => void }) {
+function PreviewCard({ building, locale, t, mode, onRecorded, onDetails, onClose }: LocalizedProps & { mode: ExperienceMode; onRecorded: (keyboardActivated: boolean) => void; onDetails: (keyboardActivated: boolean) => void; onClose: () => void }) {
   const copy = getBuildingCopy(locale, building.id, building.name)
   const { collectionState, collectionError, updateCollectionState } = useBuildingCollection(building, t)
   return (
@@ -2356,15 +2365,19 @@ function PreviewCard({ building, locale, t, onDetails, onClose }: LocalizedProps
       <h1>{copy.name}</h1>
       <div className="encounter-tags"><span>{t.types[building.buildingType]}</span></div>
       <PerspectiveMarks buildingId={building.id} locale={locale}/>
-      <div className="encounter-actions" role="group" aria-label={t.collectionActions}>
-        <button type="button" className="encounter-action" aria-pressed={collectionState.saved} onClick={() => updateCollectionState({ saved: !collectionState.saved })}>
-          <span className="encounter-glyph"><ExploreEyes aria-hidden="true" size={23} weight={collectionState.saved ? 'fill' : 'regular'}/></span>
-          <span>{locale === 'ja' ? '保存' : 'Pick up'}</span>
-        </button>
-        <button type="button" className="encounter-action" aria-pressed={collectionState.visited} onClick={() => updateCollectionState({ visited: !collectionState.visited })}>
-          <span className="encounter-glyph"><VisitTrace aria-hidden="true" size={23} weight={collectionState.visited ? 'fill' : 'regular'}/></span>
-          <span>{t.visited}</span>
-        </button>
+      <div className={`encounter-actions ${mode === 'explore' || mode === 'trace' ? 'is-focused-tool' : ''}`} role="group" aria-label={t.collectionActions}>
+        {mode !== 'trace' && <button type="button" className="encounter-action" aria-pressed={collectionState.saved} aria-label={collectionState.saved ? (locale === 'ja' ? '保存を解除' : 'Remove saved place') : (locale === 'ja' ? '保存する' : 'Pick up')} onClick={event => {
+          if (updateCollectionState({ saved: !collectionState.saved }) && mode === 'explore') onRecorded(event.detail === 0)
+        }}>
+          <span className="encounter-glyph"><ExploreEyes aria-hidden="true" size={23}/></span>
+          <span>{collectionState.saved ? (locale === 'ja' ? '保存済み' : 'Picked up') : 'Pick up'}</span>
+        </button>}
+        {mode !== 'explore' && <button type="button" className="encounter-action" aria-pressed={collectionState.visited} aria-label={collectionState.visited ? t.removeVisitedBuilding : t.markVisited} onClick={event => {
+          if (updateCollectionState({ visited: !collectionState.visited }) && mode === 'trace') onRecorded(event.detail === 0)
+        }}>
+          <span className="encounter-glyph"><VisitTrace aria-hidden="true" size={23}/></span>
+          <span>{collectionState.visited ? t.visited : t.markVisited}</span>
+        </button>}
         <button type="button" className="encounter-action preview-details" onClick={event => onDetails(event.detail === 0)}>
           <span className="encounter-glyph"><ArrowRight aria-hidden="true" size={23}/></span>
           <span>{locale === 'ja' ? '詳細' : 'Details'}</span>
