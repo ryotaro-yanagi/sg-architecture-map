@@ -1,9 +1,8 @@
 import { Component, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties } from 'react'
 import GenerativeLoading from './GenerativeLoading'
-import { ArrowLeft, ArrowRight, ArrowSquareOut, CheckCircle, Cloud, CloudRain, CloudSun, DownloadSimple, Gear, Info, Lightning, MagnifyingGlass, Moon, NavigationArrow, Notebook, ShareNetwork, Sneaker, Sun, X, drawnCategoryPaths, drawnGenericBuildingPath } from './drawnIcons'
+import { ArrowLeft, ArrowRight, ArrowSquareOut, CheckCircle, Cloud, CloudRain, CloudSun, DownloadSimple, Gear, Info, Lightning, MagnifyingGlass, Moon, NavigationArrow, ExploreEyes, VisitTrace, SoftArrow, createSoftArrowSvg, ShareNetwork, Sun, X, drawnCategoryPaths, drawnGenericBuildingPath } from './drawnIcons'
 import * as maplibregl from 'maplibre-gl'
-import { mountLocationCharacter } from './locationCharacter'
 import { flushSync } from 'react-dom'
 import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl'
 import data from './data/buildings.json'
@@ -747,7 +746,7 @@ function App() {
   const mapContainer = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
   const userMarkerRef = useRef<maplibregl.Marker | null>(null)
-  const userMarkerZoomCleanupRef = useRef<(() => void) | null>(null)
+
   const selectedMarkerRef = useRef<maplibregl.Marker | null>(null)
   const detailBackRef = useRef<HTMLButtonElement>(null)
   const visitTriggerRef = useRef<HTMLButtonElement>(null)
@@ -1415,8 +1414,7 @@ function App() {
       disposeMrtNetwork?.()
       if (readyTimeout !== undefined) window.clearTimeout(readyTimeout)
       map.off('rotate', syncBearing)
-      userMarkerZoomCleanupRef.current?.()
-      userMarkerZoomCleanupRef.current = null
+
       userMarkerRef.current?.remove()
       selectedMarkerRef.current?.remove()
       map.remove()
@@ -1648,34 +1646,17 @@ function App() {
           return
         }
 
-        userMarkerZoomCleanupRef.current?.()
-        userMarkerZoomCleanupRef.current = null
         userMarkerRef.current?.remove()
 
-        // Same map coordinate and center anchor as the previous marker.
-        // Only the appearance of the marker is replaced.
+        // A static Soft Arrow uses the same geometry and ink as Locate.
+        // The marker stays centered on the actual geolocation coordinate.
         const element = document.createElement('div')
-        element.className = 'user-location-marker'
-        element.setAttribute('aria-label', locale === 'ja'
-          ? '現在地のキャラクター。タップすると反応します'
-          : 'Your current-location character. Tap to interact')
+        element.className = 'user-location-marker user-location-marker--soft-arrow'
+        element.setAttribute('aria-label', locale === 'ja' ? '現在地' : 'Your current location')
         element.setAttribute('role', 'img')
-        const body = document.createElement('div')
-        body.className = 'user-location-blob user-location-blob--character'
-        element.append(body)
+        element.innerHTML = createSoftArrowSvg()
         userMarkerRef.current = new maplibregl.Marker({ element, anchor: 'center' })
           .setLngLat(location).addTo(map)
-
-        try {
-          userMarkerZoomCleanupRef.current = mountLocationCharacter({ map, body })
-        } catch (error) {
-          // If an SVG API is unavailable, keep current location visible rather
-          // than losing the marker; the next location tap can retry.
-          console.error('Location character unavailable; using static location marker', error)
-          body.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46.5" fill="#FF4534" stroke="#FFFFFF" stroke-width="5"/><ellipse cx="39.5" cy="40" rx="4.5" ry="11.5" fill="#FFFFFF"/><ellipse cx="60.5" cy="40" rx="4.5" ry="11.5" fill="#FFFFFF"/></svg>'
-          body.classList.remove('user-location-blob--character')
-          body.style.setProperty('--location-scale', String(Math.min(1, 0.73 + Math.max(0, map.getZoom() - 14) * .07)))
-        }
 
         const wide = window.matchMedia('(min-width: 720px)').matches
         map.flyTo({
@@ -1790,10 +1771,10 @@ function App() {
               <MagnifyingGlass aria-hidden="true" size={26} weight="regular" />
             </button>
             <button ref={visitTriggerRef} className="experience-action ui-ring-control" type="button" onClick={() => openCollection('saved')} aria-label={t.wantToVisit} aria-haspopup="dialog" title={t.wantToVisit}>
-              <Sneaker aria-hidden="true" size={26} weight="regular" />
+              <ExploreEyes aria-hidden="true" size={26} weight="regular" />
             </button>
             <button ref={notebookTriggerRef} className="experience-action ui-ring-control" type="button" onClick={() => openCollection('visited')} aria-label={t.myRecord} aria-haspopup="dialog" title={t.myRecord}>
-              <Notebook aria-hidden="true" size={26} weight="regular" />
+              <VisitTrace aria-hidden="true" size={26} weight="regular" />
             </button>
           </div>
           <button ref={settingsTriggerRef} type="button" className="locate-button experience-settings-trigger" aria-label={locale === 'ja' ? '設定' : 'Settings'} aria-haspopup="dialog" onClick={openSettings}>
@@ -1924,7 +1905,7 @@ function App() {
           <span aria-hidden="true" className="compass-north" style={{ transform: `rotate(${-mapBearing}deg)` }}>N</span>
         </button>
         <button className={`locate-button ${locating ? 'loading' : ''}`} onClick={locate} disabled={locating} aria-label={locating ? t.locating : t.locate}>
-          <NavigationArrow aria-hidden="true" size={20} weight={interactionStudy ? "regular" : "fill"} />
+          <SoftArrow aria-hidden="true" size={20} />
         </button>
       </div>
 
@@ -2227,11 +2208,11 @@ function PreviewCard({ building, locale, t, onDetails, onClose }: LocalizedProps
       <PerspectiveMarks buildingId={building.id} locale={locale}/>
       <div className="encounter-actions" role="group" aria-label={t.collectionActions}>
         <button type="button" className="encounter-action" aria-pressed={collectionState.saved} onClick={() => updateCollectionState({ saved: !collectionState.saved })}>
-          <span className="encounter-glyph"><Sneaker aria-hidden="true" size={23} weight={collectionState.saved ? 'fill' : 'regular'}/></span>
+          <span className="encounter-glyph"><ExploreEyes aria-hidden="true" size={23} weight={collectionState.saved ? 'fill' : 'regular'}/></span>
           <span>{locale === 'ja' ? '保存' : 'Pick up'}</span>
         </button>
         <button type="button" className="encounter-action" aria-pressed={collectionState.visited} onClick={() => updateCollectionState({ visited: !collectionState.visited })}>
-          <span className="encounter-glyph"><CheckCircle aria-hidden="true" size={23} weight={collectionState.visited ? 'fill' : 'regular'}/></span>
+          <span className="encounter-glyph"><VisitTrace aria-hidden="true" size={23} weight={collectionState.visited ? 'fill' : 'regular'}/></span>
           <span>{t.visited}</span>
         </button>
         <button type="button" className="encounter-action preview-details" onClick={event => onDetails(event.detail === 0)}>
@@ -2270,10 +2251,10 @@ function DetailContent({ building, locale, t, onClose, backRef }: LocalizedProps
       <section className="collection-actions" aria-label={t.collectionActions}>
         <div className="collection-toggle-row">
           <button type="button" className={`collection-toggle ${collectionState.saved ? 'is-active' : ''}`} aria-pressed={collectionState.saved} onClick={() => updateCollectionState({ saved: !collectionState.saved })}>
-            <span className="collection-toggle-glyph ui-ring-glyph" aria-hidden="true"><Sneaker size={20} weight={collectionState.saved ? 'fill' : 'regular'} /></span><span>{t.wantToVisit}</span>
+            <span className="collection-toggle-glyph ui-ring-glyph" aria-hidden="true"><ExploreEyes size={20} weight={collectionState.saved ? 'fill' : 'regular'} /></span><span>{t.wantToVisit}</span>
           </button>
           <button type="button" className={`collection-toggle ${collectionState.visited ? 'is-active' : ''}`} aria-pressed={collectionState.visited} onClick={() => updateCollectionState({ visited: !collectionState.visited })}>
-            <span className="collection-toggle-glyph ui-ring-glyph" aria-hidden="true"><CheckCircle size={20} weight={collectionState.visited ? 'fill' : 'regular'} /></span><span>{t.visited}</span>
+            <span className="collection-toggle-glyph ui-ring-glyph" aria-hidden="true"><VisitTrace size={20} weight={collectionState.visited ? 'fill' : 'regular'} /></span><span>{t.visited}</span>
           </button>
         </div>
         {collectionError && <p className="collection-error" role="alert">{collectionError}</p>}
