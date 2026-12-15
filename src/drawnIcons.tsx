@@ -1,4 +1,6 @@
-import type { SVGProps } from 'react'
+import { useId } from 'react'
+import type { SVGProps, ReactNode } from 'react'
+import { graphicInk, inkTextureMarkup } from './interactionSymbol'
 import type { MapCategory } from './buildingCategories'
 
 type DrawnProps = SVGProps<SVGSVGElement> & { size?: number | string; weight?: 'regular' | 'fill' }
@@ -12,7 +14,7 @@ const paths = {
   "CloudRain": "M5.7 14.7Q2.4 14.4 3 11Q3.5 8.3 7.2 8.4Q8 3.5 12.7 4.2Q16.7 4.4 17.6 8.5Q21.8 8.5 21 12.2Q20.4 15 17.1 14.8Z M7 17.5L6 20.5 M12 17.7L11 21 M17 17.5L16 20.6",
   "CloudSun": "M3.3 10.1Q2.8 6.3 6.8 5.8Q10.2 5.7 11.4 8.7 M6.8 2.2V3.5 M2 5L3.4 6 M11.4 4.5L10.3 5.8 M7.8 19Q3.8 18.7 5 15Q5.8 12.5 9 12.6Q10.2 8.3 14.4 9Q17.6 9.4 18.3 13Q22 12.7 21 16.8Q20.2 19 17.2 19Z",
   "Lightning": "M13.8 2.5L5 13.2L11.4 13L10.3 21.5L19 10.3L12.8 10.5Z",
-  "Gear": "M9.7 3L14.3 3.1L15 6L17.4 7.4L20.3 6.7L22 11L19.8 13L19.4 15.8L20.6 18.2L17 21L14.5 19.3L11.6 19.6L9.1 21L5.8 18L6.5 15.3L5.2 13L2.5 12L3.8 7.6L6.8 7.5L9 5.8Z M15.3 12Q15.3 15.4 11.9 15.4Q8.5 15.3 8.6 11.9Q8.7 8.6 12 8.7Q15.4 8.7 15.3 12Z",
+  "Gear": "M9 4.2Q9 2.6 12 2.7Q15 2.7 15 4.3L15.3 6Q17 6.5 18 7.7L19.6 7.2Q21 6.7 22 9.3Q23 11.8 21.4 12.5L20 13.2Q19.8 15 18.9 16.4L19.5 18Q20.1 19.5 17.5 20.7Q15.3 22 14.3 20.6L13.3 19.4Q11.5 19.8 10 19.3L8.8 20.5Q7.6 21.6 5.5 19.8Q3.5 18.2 4.3 16.8L5.1 15.5Q4.2 14 4.2 12.6L2.8 11.8Q1.4 11 2.5 8.5Q3.6 6 5.1 6.7L6.7 7.2Q7.7 6.2 9 5.7Z M15.2 12Q15.2 15.3 12 15.3Q8.7 15.3 8.7 12Q8.7 8.7 12 8.7Q15.2 8.7 15.2 12Z",
   "ArrowLeft": "M20 12.1L4 11.8L10.5 5 M4 11.8L10.6 19",
   "ArrowRight": "M4 11.9L20 12.2L13.5 5 M20 12.2L13.4 19",
   "X": "M5.5 5L18.2 18.7 M18.5 5.5L5.2 18.3",
@@ -30,7 +32,7 @@ const paths = {
  * shapes are stroked. All use currentColor and the same rounded ink.
  * No backgrounds, halos, independent palette or continuous animation.
  */
-export const graphicInkWeight = 1.65
+export const graphicInkWeight = graphicInk.weight
 export const softArrowPath = 'M3.2 10.8Q1.2 9.6 4.2 8.2L20.2 2.2Q23.2 1.1 22 4.2L16.1 20.2Q15 23.2 13.5 20.3L10.8 13.6Z'
 type InkShape = { d: string; mode: 'stroke' | 'fill'; transform?: string }
 const sole = 'M-2.5-4C-2.8-7 3-7 2.8-3.9L1.5.9Q3.4 5.5 0 5.7Q-3.4 5.7-1.8 1.5Z'
@@ -51,28 +53,42 @@ export const graphicGlyphs = {
   location: [{ d: softArrowPath, mode: 'fill' }],
 } satisfies Record<string, InkShape[]>
 
+/** One material for both old symbols and new silhouettes. The filter is
+ * static and local to each SVG; it never changes a glyph's geometry. */
+export function InkSvg({ children, inkScale = 1, texture = true, className, ...props }: SVGProps<SVGSVGElement> & { children: ReactNode; inkScale?: number; texture?: boolean }) {
+  const id = 'ink-' + useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  return <svg viewBox="0 0 24 24" fill="none" strokeLinecap="round" strokeLinejoin="round" className={['graphic-glyph', className].filter(Boolean).join(' ')} {...props}>
+    {texture && <defs dangerouslySetInnerHTML={{ __html: inkTextureMarkup(id, inkScale) }}/>}
+    <g filter={texture ? `url(#${id})` : undefined}>{children}</g>
+  </svg>
+}
+export function InkPath({ d, ...props }: DrawnProps & { d?: string }) {
+  const { size = 24, weight: _weight, ...svgProps } = props
+  return <InkSvg width={size} height={size} {...svgProps}><path d={d} stroke="currentColor" strokeWidth={graphicInkWeight}/></InkSvg>
+}
+
 export type GraphicGlyphName = keyof typeof graphicGlyphs
 export function GraphicGlyph({ glyph, size = 24, weight: _weight, className, ...props }: DrawnProps & { glyph: GraphicGlyphName }) {
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" strokeLinecap="round" strokeLinejoin="round" className={['graphic-glyph', className].filter(Boolean).join(' ')} {...props}>
+  return <InkSvg width={size} height={size} className={className} {...props}>
     {graphicGlyphs[glyph].map((shape, index) => {
       const ink: InkShape = shape
       return <path key={index} d={ink.d} transform={ink.transform} fill={ink.mode === 'fill' ? 'currentColor' : 'none'} stroke={ink.mode === 'stroke' ? 'currentColor' : 'none'} strokeWidth={ink.mode === 'stroke' ? graphicInkWeight : undefined}/>
     })}
-  </svg>
+  </InkSvg>
 }
 export const ExploreEyes = (props: DrawnProps) => <GraphicGlyph glyph="eyes" {...props}/>
 export const VisitTrace = (props: DrawnProps) => <GraphicGlyph glyph="trace" {...props}/>
 export const Voices = (props: DrawnProps) => <GraphicGlyph glyph="voices" {...props}/>
 export const SoftArrow = (props: DrawnProps) => <GraphicGlyph glyph="location" {...props}/>
 /** MapLibre DOM marker and React locate control share the exact path. */
-export const createSoftArrowSvg = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="${softArrowPath}" fill="currentColor" stroke="none"/></svg>`
+export const createSoftArrowSvg = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><defs>${inkTextureMarkup('location-ink')}</defs><path d="${softArrowPath}" fill="currentColor" stroke="none" filter="url(#location-ink)"/></svg>`
 
 function makeIcon(name: keyof typeof paths) {
   return function DrawnIcon({ size = 24, weight = 'regular', ...props }: DrawnProps) {
     const active = weight === 'fill'
-    return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={graphicInkWeight} strokeLinecap="round" strokeLinejoin="round" {...props}>
-      {active && name === 'CheckCircle' ? <><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><path d="M7.8 12L10.5 15.1L16.5 8.9" stroke="var(--drawn-icon-cutout, white)"/></> : <path d={paths[name]} fill={active && name === 'NavigationArrow' ? 'currentColor' : 'none'} strokeWidth={active && name === 'Sneaker' ? 2.7 : graphicInkWeight}/>}
-    </svg>
+    return <InkSvg width={size} height={size} stroke="currentColor" strokeWidth={graphicInkWeight} {...props}>
+      {active && name === 'CheckCircle' ? <><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><path d="M7.8 12L10.5 15.1L16.5 8.9" stroke="var(--drawn-icon-cutout, var(--paper))"/></> : <path d={paths[name]} fill={active && name === 'NavigationArrow' ? 'currentColor' : 'none'} strokeWidth={active && name === 'Sneaker' ? 2.7 : graphicInkWeight}/>}
+    </InkSvg>
   }
 }
 export const MagnifyingGlass = makeIcon('MagnifyingGlass')
