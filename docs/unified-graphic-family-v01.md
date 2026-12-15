@@ -10,3 +10,13 @@ Decision: E06 Eyes (Explore / existing Pick up), T04 continuous footprints (Trac
 - Next: verify iPhone/Safari, day/night, selected vs unselected saved and visited controls, location permission handling, and keyboard/reduced motion. Then unify optical weight and ink texture across all existing paths. Voices and map-based Trace/Explore behaviour are separate experience work. The Soft Arrow here is a new normalization of the study shape, not a verified prior asset.
 
 References: Josef Albers (color in context), Jacques Bertin (visual hierarchy), UMA/design farm (inclusive color and familiar motifs), IORAMA (organic illustration/interface), tldraw (controlled ink texture). No imported artwork or new dependencies.
+
+## v02 — Common Ink
+
+The selected E06/T04/V04 geometries are unchanged. `src/interactionSymbol.ts` is the shared material source: 24-unit space, 1.8-unit ordinary strokes, 2.2-unit map selection stroke, fixed seed 45, 0.38-unit edge displacement. A tiny dot is deliberately untextured: it must stay a legible point at street zoom. This is a scale exception, not a different visual style.
+
+`InkSvg` now renders the utility glyphs, the new silhouettes, the category/perspective UI glyphs, and the existing static logo. The latter retains its previously approved path and 0.95-unit stroke; it uses the same texture scaled to the 52-unit viewBox. The loading animation retains its original trajectory and rounded stroke without a live texture filter to avoid per-frame filter costs. The selection ring and DOM location arrow use the same material definition. A colored outline rather than an opaque panel identifies selected record actions. No idle animation or new colors are added.
+
+The updated mobile specimen compares the entire icon family at 20–32px, utility/category/perspective icons, Day/Night, and texture on/off. It uses a schematic map, not the real app. Check the actual app and specimen on iPhone Safari before merging. The filter is a subtle deterministic edge treatment, not a physical simulation of ink; tune only after visually testing at device pixel ratio.
+
+The test suite now contains a shared-ink invariant test. Vercel builds are tracked separately from the test suite. Voices remains a glyph, and Explore/Trace map-first interaction and voice visibility/privacy remain separate product design work; no notes or public sharing data are created.
