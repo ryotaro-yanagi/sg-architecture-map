@@ -24,11 +24,54 @@ const paths = {
   "ShareNetwork": "M8 11L16 6.3 M8 13L16 17.7 M8.5 12A3 3 0 1 1 2.5 12A3 3 0 1 1 8.5 12Z M21 5A3 3 0 1 1 15 5A3 3 0 1 1 21 5Z M21 19A3 3 0 1 1 15 19A3 3 0 1 1 21 19Z"
 } as const
 
+
+/** Unified icon family v01 — E06 / T04 / V04 / Soft Arrow.
+ * One 24-unit geometry space. Closed shapes are filled, open/outline
+ * shapes are stroked. All use currentColor and the same rounded ink.
+ * No backgrounds, halos, independent palette or continuous animation.
+ */
+export const graphicInkWeight = 1.65
+export const softArrowPath = 'M3.2 10.8Q1.2 9.6 4.2 8.2L20.2 2.2Q23.2 1.1 22 4.2L16.1 20.2Q15 23.2 13.5 20.3L10.8 13.6Z'
+type InkShape = { d: string; mode: 'stroke' | 'fill'; transform?: string }
+const sole = 'M-2.5-4C-2.8-7 3-7 2.8-3.9L1.5.9Q3.4 5.5 0 5.7Q-3.4 5.7-1.8 1.5Z'
+export const graphicGlyphs = {
+  eyes: [
+    { d: 'M3.2 13.2C2.5 8.5 4.4 5.3 7.5 5.1C10.1 4.9 11.1 8 11.5 11.8C12 16.3 10.3 19 7.3 19.1C4.3 19.2 3.7 16.5 3.2 13.2Z', mode: 'stroke' },
+    { d: 'M13.5 12.2C12.8 7.5 14.4 4.5 17.5 4.3C20.3 4 21.6 7.1 22 10.8C22.5 15.3 20.8 18.1 17.8 18.1C14.8 18.2 14 15.5 13.5 12.2Z', mode: 'stroke' },
+    { d: 'M10.1 10.3A1.65 1.65 0 1 1 6.8 10.3A1.65 1.65 0 1 1 10.1 10.3Z M20.5 9.4A1.65 1.65 0 1 1 17.2 9.4A1.65 1.65 0 1 1 20.5 9.4Z', mode: 'fill' },
+  ],
+  trace: [
+    { d: sole, mode: 'fill', transform: 'translate(7.4 16.1) rotate(-15)' },
+    { d: sole, mode: 'fill', transform: 'translate(16.2 8.1) rotate(12)' },
+  ],
+  voices: [
+    { d: 'M2.2 7.5Q2 3.8 6.1 3.8H13.8Q17.7 3.8 17.7 7.5Q17.7 11 13.8 11H6Q2.2 11 2.2 7.5Z', mode: 'fill' },
+    { d: 'M9.2 17Q9.2 14.4 12.2 14.4H18.5Q21.5 14.4 21.5 17Q21.5 19.8 18.5 19.8H12.2Q9.2 19.8 9.2 17Z', mode: 'fill' },
+  ],
+  location: [{ d: softArrowPath, mode: 'fill' }],
+} satisfies Record<string, InkShape[]>
+
+export type GraphicGlyphName = keyof typeof graphicGlyphs
+export function GraphicGlyph({ name, size = 24, weight: _weight, className, ...props }: DrawnProps & { name: GraphicGlyphName }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" strokeLinecap="round" strokeLinejoin="round" className={['graphic-glyph', className].filter(Boolean).join(' ')} {...props}>
+    {graphicGlyphs[name].map((shape, index) => {
+      const ink: InkShape = shape
+      return <path key={index} d={ink.d} transform={ink.transform} fill={ink.mode === 'fill' ? 'currentColor' : 'none'} stroke={ink.mode === 'stroke' ? 'currentColor' : 'none'} strokeWidth={ink.mode === 'stroke' ? graphicInkWeight : undefined}/>
+    })}
+  </svg>
+}
+export const ExploreEyes = (props: DrawnProps) => <GraphicGlyph name="eyes" {...props}/>
+export const VisitTrace = (props: DrawnProps) => <GraphicGlyph name="trace" {...props}/>
+export const Voices = (props: DrawnProps) => <GraphicGlyph name="voices" {...props}/>
+export const SoftArrow = (props: DrawnProps) => <GraphicGlyph name="location" {...props}/>
+/** MapLibre DOM marker and React locate control share the exact path. */
+export const createSoftArrowSvg = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="${softArrowPath}" fill="currentColor" stroke="none"/></svg>`
+
 function makeIcon(name: keyof typeof paths) {
   return function DrawnIcon({ size = 24, weight = 'regular', ...props }: DrawnProps) {
     const active = weight === 'fill'
-    return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      {active && name === 'CheckCircle' ? <><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><path d="M7.8 12L10.5 15.1L16.5 8.9" stroke="var(--drawn-icon-cutout, white)"/></> : <path d={paths[name]} fill={active && name === 'NavigationArrow' ? 'currentColor' : 'none'} strokeWidth={active && name === 'Sneaker' ? 2.7 : 1.65}/>}
+    return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={graphicInkWeight} strokeLinecap="round" strokeLinejoin="round" {...props}>
+      {active && name === 'CheckCircle' ? <><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><path d="M7.8 12L10.5 15.1L16.5 8.9" stroke="var(--drawn-icon-cutout, white)"/></> : <path d={paths[name]} fill={active && name === 'NavigationArrow' ? 'currentColor' : 'none'} strokeWidth={active && name === 'Sneaker' ? 2.7 : graphicInkWeight}/>}
     </svg>
   }
 }
