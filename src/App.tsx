@@ -1,7 +1,7 @@
 import { Component, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties } from 'react'
 import GenerativeLoading from './GenerativeLoading'
-import { ArrowLeft, ArrowRight, ArrowSquareOut, CheckCircle, Cloud, CloudRain, CloudSun, DownloadSimple, Gear, Info, Lightning, MagnifyingGlass, Moon, NavigationArrow, ExploreEyes, VisitTrace, SoftArrow, createSoftArrowSvg, ShareNetwork, Sun, X, drawnCategoryPaths, drawnGenericBuildingPath } from './drawnIcons'
+import { ArrowLeft, ArrowRight, ArrowSquareOut, CheckCircle, Cloud, CloudRain, CloudSun, DownloadSimple, Gear, Info, Lightning, MagnifyingGlass, Moon, NavigationArrow, ExploreEyes, VisitTrace, SoftArrow, createSoftArrowSvg, InkPath, graphicInkWeight, ShareNetwork, Sun, X, drawnCategoryPaths, drawnGenericBuildingPath } from './drawnIcons'
 import * as maplibregl from 'maplibre-gl'
 import { flushSync } from 'react-dom'
 import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl'
@@ -15,7 +15,7 @@ import ColorLabPanel from './ColorLabPanel'
 import { cloneColorTokens, colorTokenCssVariables, createInteractionStudyTokens, softPolychromy, readColorLabDraft, saveColorLabDraft } from './colorTokens'
 import type { ArchitectureColorTokens, ColorSchemeTokens, ColorTokens } from './colorTokens'
 import { categoryColor, getMapCategory, mapCategories } from './buildingCategories'
-import { createInteractionSketchSvg, interactionStroke } from './interactionSymbol'
+import { createInteractionSketchSvg } from './interactionSymbol'
 import { applySingaporeFocus } from './singaporeFocus'
 import { applyRailStationLabels, getCartographyStudyCamera, getCartographyReviewZoom, snapshotCartographyLayers, railStationLabelLayerId } from './cartographyRail'
 import { applyMrtPilotAppearance, installMrtPilot, isMrtPilotEnabled } from './mrtPilot'
@@ -1677,7 +1677,7 @@ function App() {
   return (
     <main
       className={`app locale-${locale} state-${surfaceState} ${expanded ? 'details-expanded' : ''} ${nightPreview ? 'night-preview' : ''} ${colorLabEnabled ? 'color-lab-active' : ''} ${interactionStudy ? 'interaction-study' : ''}`}
-      style={{ ...colorTokenCssVariables(activeColorTokens), ...(interactionStudy ? { '--interaction-study-ink': activeArchitecture.genericFill, '--interaction-study-stroke': interactionStroke, '--experience-sun': softPolychromy[activeScheme].sun } : {}) } as CSSProperties}
+      style={{ ...colorTokenCssVariables(activeColorTokens), ...(interactionStudy ? { '--interaction-study-ink': activeArchitecture.genericFill, '--interaction-study-stroke': graphicInkWeight, '--experience-sun': softPolychromy[activeScheme].sun } : {}) } as CSSProperties}
       aria-busy={initialMapState !== 'hidden'}
     >
       <div className="sgm-stage">
@@ -1710,7 +1710,7 @@ function App() {
                 {mapCategories.map((category) => {
                   const labels = locale === 'ja' ? ['文化・公共','複合用途','商業','教育','宿泊','住宅'] : ['Civic & culture','Mixed use','Commercial','Education','Hospitality','Residential']
                   return <button type="button" key={category} aria-pressed={categoryFilter.includes(category)} onClick={() => setCategoryFilter(current => current.includes(category) ? current.filter(item => item !== category) : [...current, category])}>
-                    <span className="explore-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={drawnCategoryPaths[category]} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
+                    <span className="explore-symbol"><InkPath aria-hidden="true" d={drawnCategoryPaths[category]}/></span>
                     <span>{labels[mapCategories.indexOf(category)]}</span>
                   </button>
                 })}
@@ -1996,7 +1996,7 @@ function CollectionView({ locale, t, closeRef, shareTriggerRef, shareCloseRef, s
           {items.map((building) => {
             const copy = getBuildingCopy(locale, building.id, building.name)
             return <li key={building.id}><button type="button" onClick={(event) => onChoose(building, event.detail === 0)}>
-              <svg className="pickup-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d={(getMapCategory(building.buildingType) ? drawnCategoryPaths[getMapCategory(building.buildingType)!] : drawnGenericBuildingPath)} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              <InkPath className="pickup-symbol" aria-hidden="true" d={(getMapCategory(building.buildingType) ? drawnCategoryPaths[getMapCategory(building.buildingType)!] : drawnGenericBuildingPath)}/>
               <span><strong>{copy.name}</strong><PerspectiveMarks buildingId={building.id} locale={locale}/>{pickupView === 'index' && <small>{copy.previewArchitectCredit ?? copy.architectCredit}</small>}</span>
               {snapshot.buildings[building.id]?.visited && <CheckCircle className="pickup-visited" aria-label={t.visited} size={15} />}
             </button></li>
@@ -2163,7 +2163,7 @@ type LocalizedProps = { building: Building; locale: Locale; t: Translation }
 
 function PerspectiveGlyph({ id }: { id: PerspectiveId }) {
   const p = perspectives.find(item => item.id === id)
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d={p?.path} stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
+  return <InkPath aria-hidden="true" d={p?.path}/>
 }
 function PerspectiveMarks({ buildingId, locale }: { buildingId: string; locale: Locale }) {
   const ids = getPerspectiveIds(buildingId)
