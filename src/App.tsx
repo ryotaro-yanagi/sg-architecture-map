@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 import GenerativeLoading from './GenerativeLoading'
 import { ArrowLeft, ArrowRight, ArrowSquareOut, CheckCircle, Cloud, CloudRain, CloudSun, DownloadSimple, Gear, Info, Lightning, MagnifyingGlass, Moon, NavigationArrow, Notebook, ShareNetwork, Sneaker, Sun, X, drawnCategoryPaths, drawnGenericBuildingPath } from './drawnIcons'
 import * as maplibregl from 'maplibre-gl'
-import { mountLocationCharacter } from './locationCharacter'
+import { softArrowPath, softArrowViewBox, createSoftArrowSvg } from './softArrow'
 import { flushSync } from 'react-dom'
 import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl'
 import data from './data/buildings.json'
@@ -13,7 +13,7 @@ import type { Locale, Translation } from './i18n'
 import { parseWeatherPayloads } from './weather'
 import type { WeatherState } from './weather'
 import ColorLabPanel from './ColorLabPanel'
-import { cloneColorTokens, colorTokenCssVariables, createInteractionStudyTokens, softPolychromy, readColorLabDraft, saveColorLabDraft } from './colorTokens'
+import { cloneColorTokens, colorTokenCssVariables, createInteractionStudyTokens, readColorLabDraft, saveColorLabDraft } from './colorTokens'
 import type { ArchitectureColorTokens, ColorSchemeTokens, ColorTokens } from './colorTokens'
 import { categoryColor, getMapCategory, mapCategories } from './buildingCategories'
 import { createInteractionSketchSvg, interactionStroke } from './interactionSymbol'
@@ -747,7 +747,6 @@ function App() {
   const mapContainer = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
   const userMarkerRef = useRef<maplibregl.Marker | null>(null)
-  const userMarkerZoomCleanupRef = useRef<(() => void) | null>(null)
   const selectedMarkerRef = useRef<maplibregl.Marker | null>(null)
   const detailBackRef = useRef<HTMLButtonElement>(null)
   const visitTriggerRef = useRef<HTMLButtonElement>(null)
@@ -1415,8 +1414,6 @@ function App() {
       disposeMrtNetwork?.()
       if (readyTimeout !== undefined) window.clearTimeout(readyTimeout)
       map.off('rotate', syncBearing)
-      userMarkerZoomCleanupRef.current?.()
-      userMarkerZoomCleanupRef.current = null
       userMarkerRef.current?.remove()
       selectedMarkerRef.current?.remove()
       map.remove()
@@ -1648,34 +1645,18 @@ function App() {
           return
         }
 
-        userMarkerZoomCleanupRef.current?.()
-        userMarkerZoomCleanupRef.current = null
         userMarkerRef.current?.remove()
 
-        // Same map coordinate and center anchor as the previous marker.
-        // Only the appearance of the marker is replaced.
+        // A fixed screen-oriented gesture, not a compass or heading indicator.
+        // The center anchor remains the actual geolocation coordinate.
         const element = document.createElement('div')
-        element.className = 'user-location-marker'
-        element.setAttribute('aria-label', locale === 'ja'
-          ? '現在地のキャラクター。タップすると反応します'
-          : 'Your current-location character. Tap to interact')
+        element.className = 'user-location-marker soft-arrow-marker'
+        element.setAttribute('aria-label', locale === 'ja' ? '現在地' : 'Current location')
         element.setAttribute('role', 'img')
-        const body = document.createElement('div')
-        body.className = 'user-location-blob user-location-blob--character'
-        element.append(body)
-        userMarkerRef.current = new maplibregl.Marker({ element, anchor: 'center' })
-          .setLngLat(location).addTo(map)
-
-        try {
-          userMarkerZoomCleanupRef.current = mountLocationCharacter({ map, body })
-        } catch (error) {
-          // If an SVG API is unavailable, keep current location visible rather
-          // than losing the marker; the next location tap can retry.
-          console.error('Location character unavailable; using static location marker', error)
-          body.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46.5" fill="#FF4534" stroke="#FFFFFF" stroke-width="5"/><ellipse cx="39.5" cy="40" rx="4.5" ry="11.5" fill="#FFFFFF"/><ellipse cx="60.5" cy="40" rx="4.5" ry="11.5" fill="#FFFFFF"/></svg>'
-          body.classList.remove('user-location-blob--character')
-          body.style.setProperty('--location-scale', String(Math.min(1, 0.73 + Math.max(0, map.getZoom() - 14) * .07)))
-        }
+        element.innerHTML = createSoftArrowSvg()
+        userMarkerRef.current = new maplibregl.Marker({
+          element, anchor: 'center', rotationAlignment: 'viewport', pitchAlignment: 'viewport',
+        }).setLngLat(location).addTo(map)
 
         const wide = window.matchMedia('(min-width: 720px)').matches
         map.flyTo({
@@ -1696,7 +1677,7 @@ function App() {
   return (
     <main
       className={`app locale-${locale} state-${surfaceState} ${expanded ? 'details-expanded' : ''} ${nightPreview ? 'night-preview' : ''} ${colorLabEnabled ? 'color-lab-active' : ''} ${interactionStudy ? 'interaction-study' : ''}`}
-      style={{ ...colorTokenCssVariables(activeColorTokens), ...(interactionStudy ? { '--interaction-study-ink': activeArchitecture.genericFill, '--interaction-study-stroke': interactionStroke, '--experience-sun': softPolychromy[activeScheme].sun } : {}) } as CSSProperties}
+      style={{ ...colorTokenCssVariables(activeColorTokens), ...(interactionStudy ? { '--interaction-study-ink': activeArchitecture.genericFill, '--interaction-study-stroke': interactionStroke } : {}) } as CSSProperties}
       aria-busy={initialMapState !== 'hidden'}
     >
       <div className="sgm-stage">
@@ -1924,7 +1905,9 @@ function App() {
           <span aria-hidden="true" className="compass-north" style={{ transform: `rotate(${-mapBearing}deg)` }}>N</span>
         </button>
         <button className={`locate-button ${locating ? 'loading' : ''}`} onClick={locate} disabled={locating} aria-label={locating ? t.locating : t.locate}>
-          <NavigationArrow aria-hidden="true" size={20} weight={interactionStudy ? "regular" : "fill"} />
+          <svg viewBox={softArrowViewBox} aria-hidden="true" focusable="false" className="soft-arrow-icon">
+            <path d={softArrowPath} fill="currentColor" />
+          </svg>
         </button>
       </div>
 

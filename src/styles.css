@@ -1185,12 +1185,31 @@ html[data-appearance='night'] .brand-mark img { filter: invert(1); }
 
 /* Selection is the key ink; ordinary symbols remain the shared interaction ink.
    Existing filled/check/outline distinctions remain independent of color. */
-/* The small location avatar carries the warm experience color, without
-   changing its morph, gaze, coordinates or the shape of its eyes. */
-.interaction-study .user-location-blob { filter: none; }
-.interaction-study .user-location-blob svg > path:first-child,
-.interaction-study .user-location-blob:not(.user-location-blob--character) svg > circle:first-child {
-  fill: var(--experience-sun);
+/* Soft Arrow: shared Ink, no independent state colors. Animate only the
+   inner glyph on successful acquisition; MapLibre owns the GPS anchor. */
+.soft-arrow-marker {
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+}
+.soft-arrow-marker svg {
+  display: block;
+  width: 32px;
+  height: 32px;
+  transform-origin: center;
+  animation: soft-arrow-arrive 600ms ease-out both;
+}
+@keyframes soft-arrow-arrive {
+  0% { transform: scale(.3); opacity: 0; }
+  45% { transform: scale(1.2, .86); opacity: 1; }
+  72% { transform: scale(.94, 1.06); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .soft-arrow-marker svg { animation: none; }
+}
+@media (forced-colors: active) {
+  .soft-arrow-marker { forced-color-adjust: auto; color: CanvasText; }
 }
 .interaction-study .experience-action[aria-pressed="true"],
 .interaction-study .encounter-action[aria-pressed="true"] .encounter-glyph,
