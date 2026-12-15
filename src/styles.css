@@ -1197,3 +1197,44 @@ html[data-appearance='night'] .brand-mark img { filter: invert(1); }
 .interaction-study .collection-toggle.is-active .collection-toggle-glyph {
   color: var(--accent);
 }
+
+
+/* Unified graphic family — one ink, no resting surface or white outline. */
+.user-location-marker--soft-arrow {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--ink);
+}
+.user-location-marker--soft-arrow svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: soft-arrow-appear 240ms cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes soft-arrow-appear {
+  0% { opacity: 0; transform: scale(.82); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.interaction-study .map-tools .locate-button {
+  color: var(--ink);
+}
+.interaction-study .map-tools .locate-button:active,
+.interaction-study .experience-settings-trigger:active {
+  background: transparent;
+}
+.interaction-study .map-tools .locate-button:active svg,
+.interaction-study .experience-settings-trigger:active svg,
+.interaction-study .experience-action:active svg.graphic-glyph {
+  transform: scale(.9);
+}
+.interaction-study .graphic-glyph { transition: transform 120ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .user-location-marker--soft-arrow svg { animation: none; }
+  .interaction-study .graphic-glyph { transition: none; }
+  .interaction-study .map-tools .locate-button:active svg,
+  .interaction-study .experience-settings-trigger:active svg,
+  .interaction-study .experience-action:active svg.graphic-glyph { transform: none; }
+}
