@@ -43,3 +43,10 @@ export function createExperienceFeatures(mode: ExperienceMode, places: readonly 
   }
   return result
 }
+
+// Refuse one-tap marking when the camera is too far away or a second point is
+// almost as close. The caller retains the identification preview in that case.
+export function canMarkDirectly(zoom: number, distances: readonly number[], minimumZoom = 13.5): boolean {
+  const first = distances[0], second = distances[1]
+  return zoom >= minimumZoom && first !== undefined && first <= 16 && (second === undefined || second-first >= 8)
+}

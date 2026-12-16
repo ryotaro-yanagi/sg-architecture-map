@@ -7,7 +7,7 @@ export const graphicInk = {
   viewBox: 24,
   weight: 1.8,
   selectionWeight: 2.2,
-  texture: { frequency: .72, octaves: 2, seed: 45, displacement: .38 },
+  texture: { frequency: .55, octaves: 2, seed: 45, displacement: .68 },
 } as const
 export const interactionStroke = graphicInk.selectionWeight
 

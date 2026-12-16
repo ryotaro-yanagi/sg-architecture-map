@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createExperienceFeatures, readMapVoices, writeMapVoices, VOICE_KEY } from '../src/mapExperience.ts'
+import { canMarkDirectly, createExperienceFeatures, readMapVoices, writeMapVoices, VOICE_KEY } from '../src/mapExperience.ts'
 import type { CollectionSnapshot } from '../src/collectionState.ts'
 
 const places = [
@@ -36,4 +36,13 @@ test('Voice storage stays separate and rejects malformed and duplicate entries',
   data.set(VOICE_KEY,JSON.stringify([voice,voice,{...voice,id:'bad',coordinates:[500,0]},{...voice,id:'empty',text:' '}]))
   assert.deepEqual(readMapVoices(store),[voice])
   assert.equal(writeMapVoices({setItem:()=>{throw Error('storage unavailable')}},[voice]),false)
+})
+
+test('Direct map marking requires a nearby unambiguous target at street scale',()=>{
+  assert.equal(canMarkDirectly(14,[3,15]),true)
+  assert.equal(canMarkDirectly(13,[3]),false)
+  assert.equal(canMarkDirectly(16,[4,8]),false)
+  assert.equal(canMarkDirectly(16,[17]),false)
+  assert.equal(canMarkDirectly(16,[]),false)
+  assert.equal(canMarkDirectly(16,[6]),true)
 })

@@ -1,7 +1,7 @@
 import { Component, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties } from 'react'
 import GenerativeLoading from './GenerativeLoading'
-import { ArrowLeft, ArrowRight, ArrowSquareOut, CheckCircle, Cloud, CloudRain, CloudSun, DownloadSimple, Gear, Info, Lightning, MagnifyingGlass, Moon, NavigationArrow, ExploreEyes, VisitTrace, Voices, SoftArrow, createSoftArrowSvg, InkPath, InkSvg, graphicInkWeight, ShareNetwork, Sun, X, drawnCategoryPaths, drawnGenericBuildingPath } from './drawnIcons'
+import { ArrowLeft, ArrowRight, ArrowSquareOut, CheckCircle, Cloud, CloudRain, CloudSun, DownloadSimple, Gear, Info, Lightning, MagnifyingGlass, Moon, NavigationArrow, ExploreEyes, VisitTrace, Voices, SoftArrow, NorthMark, ListMark, PlusMark, TrashMark, graphicGlyphs, createSoftArrowSvg, InkPath, InkSvg, graphicInkWeight, ShareNetwork, Sun, X, drawnCategoryPaths, drawnGenericBuildingPath } from './drawnIcons'
 import * as maplibregl from 'maplibre-gl'
 import { flushSync } from 'react-dom'
 import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl'
@@ -15,7 +15,7 @@ import ColorLabPanel from './ColorLabPanel'
 import { cloneColorTokens, colorTokenCssVariables, createInteractionStudyTokens, softPolychromy, readColorLabDraft, saveColorLabDraft } from './colorTokens'
 import type { ArchitectureColorTokens, ColorSchemeTokens, ColorTokens } from './colorTokens'
 import { categoryColor, getMapCategory, mapCategories } from './buildingCategories'
-import { createInteractionSketchSvg } from './interactionSymbol'
+import { createInteractionSketchSvg, interactionSketchPath } from './interactionSymbol'
 import { applySingaporeFocus } from './singaporeFocus'
 import { applyRailStationLabels, getCartographyStudyCamera, getCartographyReviewZoom, snapshotCartographyLayers, railStationLabelLayerId } from './cartographyRail'
 import { applyMrtPilotAppearance, installMrtPilot, isMrtPilotEnabled } from './mrtPilot'
@@ -25,7 +25,7 @@ import { perspectives, getPerspectiveIds, getPerspectiveEvidence } from './persp
 import type { PerspectiveId } from './perspectives'
 import { addInitialVisitDate, createArchitectureRecordGroups, getWantToVisitBuildings } from './architectureRecord'
 import { collectionStateStore } from './collection'
-import { createExperienceFeatures, readMapVoices, writeMapVoices, VOICE_LIMIT, VOICE_TEXT_LIMIT } from './mapExperience'
+import { canMarkDirectly, createExperienceFeatures, readMapVoices, writeMapVoices, VOICE_LIMIT, VOICE_TEXT_LIMIT } from './mapExperience'
 import type { ExperienceMode, MapVoice } from './mapExperience'
 import type { CollectionUpdate } from './collection'
 import { canShareRecordFile, createShareRecordFile, generateShareRecordPng, SHARE_RECORD_FILENAME } from './shareRecordExport'
@@ -697,23 +697,25 @@ const readRestoredMapState = (): RestoredMapState | null => {
   }
 }
 
-const installVoiceSurface = (map: MapLibreMap) => {
-  const canvas = document.createElement('canvas')
-  canvas.width = 64
-  canvas.height = 40
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return
-  ctx.fillStyle = softPolychromy.day.sun
-  ctx.beginPath()
-  ctx.moveTo(20,0)
-  ctx.lineTo(44,0)
-  ctx.quadraticCurveTo(64,0,64,20)
-  ctx.quadraticCurveTo(64,40,44,40)
-  ctx.lineTo(20,40)
-  ctx.quadraticCurveTo(0,40,0,20)
-  ctx.quadraticCurveTo(0,0,20,0)
-  ctx.fill()
-  map.addImage('sgm-voice-surface',ctx.getImageData(0,0,64,40),{pixelRatio:2,stretchX:[[20,44]],stretchY:[[16,24]],content:[20,8,44,32]})
+// The exact toolbar geometry is painted onto the map in the same ink.
+// Tiny map marks keep the drawn path, without a raster texture filter.
+const installExperienceMarks = (map: MapLibreMap, color: string) => {
+  for (const [id, glyph] of [['sgm-saved-mark','saved'],['sgm-visited-mark','trace']] as const) {
+    const canvas = document.createElement('canvas')
+    canvas.width = 72
+    canvas.height = 72
+    const ctx = canvas.getContext('2d')
+    if (!ctx) continue
+    ctx.scale(3,3)
+    ctx.strokeStyle = color
+    ctx.lineWidth = graphicInkWeight
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    for (const shape of graphicGlyphs[glyph]) ctx.stroke(new Path2D(shape.d))
+    const image = ctx.getImageData(0,0,72,72)
+    if (map.hasImage(id)) map.updateImage(id,image)
+    else map.addImage(id,image,{pixelRatio:3})
+  }
 }
 
 const featureCollection = (selectedId: string | null, locale: Locale, architecture: ArchitectureColorTokens): GeoJSON.FeatureCollection => ({
@@ -818,8 +820,27 @@ function App() {
   const [voiceError, setVoiceError] = useState(false)
   const [voiceIndexOpen, setVoiceIndexOpen] = useState(false)
   const voiceToolRef = useRef<HTMLButtonElement>(null)
+  const voiceIndexTriggerRef = useRef<HTMLButtonElement>(null)
+  const voiceIndexPanelRef = useRef<HTMLElement>(null)
+  const [voiceAnchor,setVoiceAnchor] = useState({x:0,y:0})
   const [voiceKeyboardInset, setVoiceKeyboardInset] = useState(0)
   const voiceEditing = voiceDraft !== null
+  useEffect(() => {
+    if (voiceIndexOpen) voiceIndexPanelRef.current?.querySelector<HTMLButtonElement>('button')?.focus({preventScroll:true})
+  },[voiceIndexOpen])
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !voiceDraft) return
+    const coordinates = voiceDraft.coordinates
+    const update = () => {
+      const p = map.project(coordinates)
+      setVoiceAnchor({x:p.x,y:p.y})
+    }
+    update()
+    map.on('move',update)
+    map.on('resize',update)
+    return () => {map.off('move',update);map.off('resize',update)}
+  },[voiceDraft?.id,voiceDraft?.coordinates])
   useEffect(() => {
     const viewport = window.visualViewport
     if (!voiceEditing || !viewport) { setVoiceKeyboardInset(0); return }
@@ -871,6 +892,8 @@ function App() {
 
   const selected = buildings.find((building) => building.id === selectedId) ?? null
   const surfaceState = collectionOpen ? 'collection' : expanded ? 'detail' : selected ? 'preview' : searchOpen ? 'search' : 'explore'
+  const savedCount = buildings.filter(b=>experienceSnapshot.buildings[b.id]?.saved).length
+  const visitedCount = buildings.filter(b=>experienceSnapshot.buildings[b.id]?.visited).length
   const results = useMemo(() => {
     const normalizeSearch = (value: string) =>
       value.normalize('NFKC').replace(/[‘’]/g, "'").toLocaleLowerCase(locale)
@@ -911,13 +934,14 @@ function App() {
     if (!map) return
     const matchingIds = buildings.filter(b => getPerspectiveIds(b.id).some(id => perspectiveFilter.includes(id))).map(b => b.id)
     const categoryOpacity = categoryMode === 'perspectives' ? (perspectiveFilter.length ? ['case', ['in', ['get', 'id'], ['literal', matchingIds]], 1, 0.18] : 1) : (categoryFilter.length ? ['case', ['in', ['get', 'mapCategory'], ['literal', categoryFilter]], 1, 0.18] : 1)
-    const visitedIds = buildings.filter(b => experienceSnapshot.buildings[b.id]?.visited).map(b=>b.id)
-    const opacity = hasSearchQuery ? ['case', ['in', ['get','id'], ['literal', results.map(b => b.id)]], 1, .16] : experienceMode === 'trace' && visitedIds.length > 0 ? ['case',['in',['get','id'],['literal',visitedIds]],1,.24] : categoryOpacity
+    const markedIds = buildings.filter(b => experienceMode === 'trace' ? experienceSnapshot.buildings[b.id]?.visited : experienceSnapshot.buildings[b.id]?.saved).map(b=>b.id)
+    const marking = experienceMode === 'trace' || experienceMode === 'explore'
+    const opacity = hasSearchQuery ? ['case', ['in', ['get','id'], ['literal', results.map(b => b.id)]], 1, .16] : marking ? ['case',['in',['get','id'],['literal',markedIds]],0,.42] : experienceMode === 'voices' ? (voiceEditing ? .16 : .45) : categoryOpacity
     setPaint(map, 'building-dots', 'circle-opacity', opacity)
     setPaint(map, 'building-dots', 'circle-stroke-opacity', opacity)
     setPaint(map, 'building-pins', 'icon-opacity', opacity)
-    setPaint(map, 'building-labels', 'text-opacity', opacity)
-  }, [categoryFilter, perspectiveFilter, categoryMode, initialMapState, hasSearchQuery, results, experienceMode, experienceSnapshot])
+    setPaint(map, 'building-labels', 'text-opacity', marking ? .55 : opacity)
+  }, [categoryFilter, perspectiveFilter, categoryMode, initialMapState, hasSearchQuery, results, experienceMode, experienceSnapshot, voiceEditing])
 
   useEffect(() => {
     const map = mapRef.current
@@ -928,10 +952,11 @@ function App() {
       features.features.push({type:'Feature',geometry:{type:'Point',coordinates:voiceDraft.coordinates},properties:{kind:'voice-draft'}})
     }
     source.setData(features)
-    setPaint(map,'sgm-explore-ring','circle-stroke-color',activeColorTokens.interaction.selectedIndicator)
+    installExperienceMarks(map,activeColorTokens.interaction.selectedIndicator)
     setPaint(map,'sgm-trace-line','line-color',activeColorTokens.interaction.selectedIndicator)
-    setPaint(map,'sgm-trace-point','circle-color',activeColorTokens.interaction.selectedIndicator)
     setPaint(map,'sgm-voice-dot','circle-color',activeColorTokens.interaction.selectedIndicator)
+    setPaint(map,'sgm-voice-label','text-color',activeColorTokens.typography.primary)
+    setPaint(map,'sgm-voice-label','text-halo-color',activeColorTokens.neutral.canvas)
     setPaint(map,'sgm-voice-draft','circle-stroke-color',activeColorTokens.interaction.selectedIndicator)
   }, [experienceMode, experienceSnapshot, mapVoices, voiceDraft?.coordinates, initialMapState, activeColorTokens])
 
@@ -940,12 +965,10 @@ function App() {
     setExperienceMode(next)
     setVoiceIndexOpen(false)
     setVoiceDraft(null)
-    if (next === 'voices' && mapVoices.length === 0) setNotice(locale === 'ja' ? '地図の好きな場所をタップ' : 'Tap a place to leave a voice')
-    else if (next === 'explore' && !Object.values(experienceSnapshot.buildings).some(b=>b.saved)) setNotice(locale === 'ja' ? '建築を選んで Pick up' : 'Choose a building to pick up')
-    else if (next === 'trace' && !Object.values(experienceSnapshot.buildings).some(b=>b.visited)) setNotice(locale === 'ja' ? '訪れた建築を記録する' : 'Mark a place you visited')
-    else setNotice(null)
+    setNotice(null)
     setVoiceError(false)
     setSearchOpen(false)
+    setTextSearch(false)
     setQuery('')
     setCategoryFilter([])
     setPerspectiveFilter([])
@@ -959,6 +982,8 @@ function App() {
     setVoiceError(false)
     setNotice(null)
     setVoiceIndexOpen(false)
+    const p = mapRef.current?.project(coordinates)
+    if (p) setVoiceAnchor({x:p.x,y:p.y})
     setVoiceDraft(existing ?? { id: crypto.randomUUID?.() ?? String(Date.now()) + Math.random().toString(36).slice(2), coordinates, text: '' })
   }
   const closeVoiceEditor = () => {
@@ -1410,13 +1435,13 @@ function App() {
         layout: { 'text-field': ['get', 'name'], 'text-size': 13, 'text-anchor': 'left', 'text-justify': 'auto', 'text-variable-anchor-offset': interactionStudy ? ['left', [1, 0], 'right', [-1, 0], 'bottom', [0, 1], 'top', [0, -1]] : ['left', [1.55, -1.3], 'right', [-1.55, -1.3], 'bottom', [0, -1.7], 'top', [0, 1.7]], 'text-max-width': 12 },
         paint: { 'text-color': initialTokens.typography.architectureLabel, 'text-halo-color': initialTokens.typography.geographicHalo, 'text-halo-width': 1 },
       })
-      installVoiceSurface(map)
+      installExperienceMarks(map,initialTokens.interaction.selectedIndicator)
       map.addSource('sgm-experience', { type:'geojson', data: { type:'FeatureCollection', features:[] } })
-      map.addLayer({ id:'sgm-trace-line', type:'line', source:'sgm-experience', filter:['==',['get','kind'],'trace-line'], layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':initialTokens.typography.primary,'line-width':2.4,'line-opacity':.85,'line-dasharray':[2,1.4]} }, 'building-dots')
-      map.addLayer({ id:'sgm-explore-ring', type:'circle', source:'sgm-experience', filter:['==',['get','kind'],'explore'], paint:{'circle-radius':10,'circle-color':initialTokens.typography.primary,'circle-opacity':0,'circle-stroke-color':initialTokens.interaction.selectedIndicator,'circle-stroke-width':2} })
-      map.addLayer({ id:'sgm-trace-point', type:'circle', source:'sgm-experience', filter:['==',['get','kind'],'trace'], paint:{'circle-radius':6,'circle-color':initialTokens.interaction.selectedIndicator} })
-      map.addLayer({ id:'sgm-voice-dot', type:'circle', source:'sgm-experience', filter:['==',['get','kind'],'voice'], paint:{'circle-radius':3.5,'circle-color':initialTokens.interaction.selectedIndicator} })
-      map.addLayer({ id:'sgm-voice-label', type:'symbol', source:'sgm-experience', filter:['==',['get','kind'],'voice'], layout:{'text-field':['get','text'],'text-size':13,'text-anchor':'left','text-offset':[.7,0],'text-max-width':12,'text-allow-overlap':false,'text-rotation-alignment':'viewport','icon-image':'sgm-voice-surface','icon-text-fit':'both','icon-text-fit-padding':[3,7,3,7],'icon-rotation-alignment':'viewport'}, paint:{'text-color':softPolychromy.day.ink} })
+      map.addLayer({ id:'sgm-trace-line', type:'line', source:'sgm-experience', filter:['==',['get','kind'],'trace-line'], layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':initialTokens.typography.primary,'line-width':['interpolate',['linear'],['zoom'],9,1.1,13.5,1.5,18,1.8],'line-opacity':.6,'line-dasharray':[1.2,2]} }, 'building-dots')
+      map.addLayer({ id:'sgm-explore-ring', type:'symbol', source:'sgm-experience', filter:['==',['get','kind'],'explore'], layout:{'icon-image':'sgm-saved-mark','icon-size':['interpolate',['linear'],['zoom'],9,.52,13.5,.78,18,1],'icon-overlap':'always','icon-ignore-placement':true,'icon-rotation-alignment':'viewport'} })
+      map.addLayer({ id:'sgm-trace-point', type:'symbol', source:'sgm-experience', filter:['==',['get','kind'],'trace'], layout:{'icon-image':'sgm-visited-mark','icon-size':['interpolate',['linear'],['zoom'],9,.55,13.5,.8,18,1],'icon-overlap':'always','icon-ignore-placement':true,'icon-rotation-alignment':'viewport'} })
+      map.addLayer({ id:'sgm-voice-dot', type:'circle', source:'sgm-experience', filter:['==',['get','kind'],'voice'], paint:{'circle-radius':3,'circle-color':initialTokens.interaction.selectedIndicator} })
+      map.addLayer({ id:'sgm-voice-label', type:'symbol', source:'sgm-experience', minzoom:12.5, filter:['==',['get','kind'],'voice'], layout:{'text-field':['get','text'],'text-size':['interpolate',['linear'],['zoom'],12.5,13,16,15,19,16],'text-variable-anchor':['left','right','top','bottom'],'text-radial-offset':.75,'text-justify':'auto','text-max-width':12,'text-allow-overlap':false,'text-rotation-alignment':'viewport'}, paint:{'text-color':initialTokens.typography.primary,'text-halo-color':initialTokens.neutral.canvas,'text-halo-width':1.2} })
       map.addLayer({ id:'sgm-voice-draft', type:'circle', source:'sgm-experience', filter:['==',['get','kind'],'voice-draft'], paint:{'circle-radius':12,'circle-opacity':0,'circle-stroke-color':initialTokens.interaction.selectedIndicator,'circle-stroke-width':2} })
       applyMapTheme(map, initialTokens, nightPreviewRef.current, interactionStudy)
       applyProductionTypeScaleToMap(map)
@@ -1455,6 +1480,7 @@ function App() {
         window.requestAnimationFrame(() => revealBuilding(map, deepLinkedBuilding.coordinates))
       }
 
+      let lastDirectMark = {id:'',time:0}
       map.on('click', (event) => {
         if (experienceModeRef.current === 'voices' && !collectionOpenRef.current) {
           if (voiceDraftRef.current) return
@@ -1472,13 +1498,30 @@ function App() {
             event.point.y <= currentPoint.y)
           ? currentBuilding
           : null
-        const nearest = currentPin ?? buildings
+        const candidates = buildings
           .map((building) => {
             const point = map.project(building.coordinates)
             return { building, distance: Math.hypot(point.x - event.point.x, point.y - event.point.y) }
           })
           .filter(({ distance }) => distance <= 26)
-          .sort((a, b) => a.distance - b.distance)[0]?.building
+          .sort((a, b) => a.distance - b.distance)
+        const nearest = currentPin ?? candidates[0]?.building
+        const mode = experienceModeRef.current
+        // At close scale a deliberately selected tool can mark an unambiguous
+        // point directly. Dense/overview points use the identification preview.
+        if (nearest && !selectedIdRef.current && !collectionOpenRef.current &&
+            (mode === 'explore' || mode === 'trace') &&
+            canMarkDirectly(map.getZoom(),candidates.map(candidate=>candidate.distance),markerSwitchZoom)) {
+          const time = performance.now()
+          if (lastDirectMark.id === nearest.id && time - lastDirectMark.time < 450) return
+          lastDirectMark = {id:nearest.id,time}
+          const state = collectionStateStore.getBuildingState(nearest.id)
+          if (state.visited && state.visitDate === null) undatedVisitedIdsThisSession.add(nearest.id)
+          const update = mode === 'trace' ? {visited:!state.visited} : {saved:!state.saved}
+          const result = collectionStateStore.updateBuildingState(nearest.id,addInitialVisitDate(state,update,new Date(),undatedVisitedIdsThisSession.has(nearest.id)))
+          if (!result.ok) setNotice(t.collectionSaveError)
+          return
+        }
         if (nearest) {
           // Detail remains nonmodal: map gestures and the current pin keep the
           // record open. In Preview the current pin toggles closed; choosing a
@@ -1677,6 +1720,9 @@ function App() {
         closeCollection()
       } else if (voiceDraft) {
         closeVoiceEditor()
+      } else if (voiceIndexOpen) {
+        setVoiceIndexOpen(false)
+        window.requestAnimationFrame(()=>voiceIndexTriggerRef.current?.focus({preventScroll:true}))
       } else if (searchOpen) {
         closeSearch()
       } else if (expanded) {
@@ -1687,7 +1733,7 @@ function App() {
     }
     window.addEventListener('keydown', closeLayer)
     return () => window.removeEventListener('keydown', closeLayer)
-  }, [collectionOpen, expanded, searchOpen, shareOpen, voiceDraft, experienceMode])
+  }, [collectionOpen, expanded, searchOpen, shareOpen, voiceDraft, voiceIndexOpen, experienceMode])
 
   useEffect(() => {
     if (!notice) return
@@ -1699,6 +1745,7 @@ function App() {
     setExperienceMode('browse')
     setVoiceIndexOpen(false)
     setVoiceDraft(null)
+    setNotice(null)
     if (searchOpen) { closeSearch(); return }
     setTextSearch(false)
     setSelectedId(null)
@@ -1736,6 +1783,11 @@ function App() {
   }
 
   const goHome = () => {
+    setExperienceMode('browse')
+    setVoiceIndexOpen(false)
+    setVoiceDraft(null)
+    setVoiceError(false)
+    setNotice(null)
     setCategoryFilter([])
     setPerspectiveFilter([])
     setSelectedId(null)
@@ -1806,7 +1858,7 @@ function App() {
 
   return (
     <main
-      className={`app locale-${locale} state-${surfaceState} ${voiceEditing ? 'is-voice-editing' : ''} ${expanded ? 'details-expanded' : ''} ${nightPreview ? 'night-preview' : ''} ${colorLabEnabled ? 'color-lab-active' : ''} ${interactionStudy ? 'interaction-study' : ''}`}
+      className={`app locale-${locale} state-${surfaceState} ${voiceEditing ? 'is-voice-editing' : ''} ${voiceIndexOpen ? 'is-voice-index' : ''} ${experienceMode !== 'browse' ? 'is-ink-mode' : ''} ${expanded ? 'details-expanded' : ''} ${nightPreview ? 'night-preview' : ''} ${colorLabEnabled ? 'color-lab-active' : ''} ${interactionStudy ? 'interaction-study' : ''}`}
       style={{ ...colorTokenCssVariables(activeColorTokens), ...(interactionStudy ? { '--interaction-study-ink': activeArchitecture.genericFill, '--interaction-study-stroke': graphicInkWeight, '--experience-sun': softPolychromy[activeScheme].sun } : {}) } as CSSProperties}
       aria-busy={initialMapState !== 'hidden'}
     >
@@ -1895,33 +1947,53 @@ function App() {
       </div>
 
       {(surfaceState === 'explore' || surfaceState === 'search') && (
-        <>
-          <div className="experience-actions experience-action-bar" role="group" aria-label={locale === 'ja' ? '建築を巡る' : 'Architecture experiences'}>
-            <button ref={searchTriggerRef} className="experience-action ui-ring-control" type="button" onClick={openSearch} aria-pressed={searchOpen} aria-label={t.searchLabel} title={locale === 'ja' ? '検索' : 'Discover'}>
-              <MagnifyingGlass aria-hidden="true" size={26} weight="regular" />
-            </button>
-            <button ref={visitTriggerRef} className="experience-action ui-ring-control" type="button" onClick={() => toggleExperience('explore')} aria-label={locale === 'ja' ? '探索' : 'Explore'} aria-pressed={experienceMode === 'explore'} title="Explore">
-              <ExploreEyes aria-hidden="true" size={26} weight="regular" />
-            </button>
-            <button ref={notebookTriggerRef} className="experience-action ui-ring-control" type="button" onClick={() => toggleExperience('trace')} aria-label={locale === 'ja' ? '足跡' : 'Trace'} aria-pressed={experienceMode === 'trace'} title="Trace">
-              <VisitTrace aria-hidden="true" size={26} weight="regular" />
-            </button>
-          </div>
-          <div className="map-experience-tools" role="group" aria-label={locale === 'ja' ? '地図の道具' : 'Map tools'}>
-            {experienceMode === 'explore' && <button type="button" className="experience-index-button" onClick={()=>openCollection('saved')}>{locale === 'ja' ? '保存' : 'Saved'} · {buildings.filter(b=>experienceSnapshot.buildings[b.id]?.saved).length}<ArrowRight size={14} aria-hidden="true"/></button>}
-            {experienceMode === 'trace' && <button type="button" className="experience-index-button" onClick={()=>openCollection('visited')}>{locale === 'ja' ? '訪問' : 'Visited'} · {buildings.filter(b=>experienceSnapshot.buildings[b.id]?.visited).length}<ArrowRight size={14} aria-hidden="true"/></button>}
-            <button ref={voiceToolRef} type="button" className="voice-mode-button" aria-pressed={experienceMode === 'voices'} aria-label={locale === 'ja' ? '言葉' : 'Voices'} onClick={()=>toggleExperience('voices')}><Voices size={20} aria-hidden="true"/><span>Voices</span></button>
-            {experienceMode === 'voices' && <button type="button" className="experience-index-button" aria-expanded={voiceIndexOpen} aria-label={locale === 'ja' ? '言葉の一覧・追加' : 'Voice index and add'} onClick={()=>setVoiceIndexOpen(v=>!v)}>{mapVoices.length}<ArrowRight size={14} aria-hidden="true"/></button>}
-          </div>
-          {experienceMode === 'voices' && voiceIndexOpen && <section className="voice-index" aria-label={locale === 'ja' ? '自分の言葉' : 'My voices'}>
-            <header><span>{locale === 'ja' ? 'この端末の言葉' : 'On this device'}</span><button type="button" aria-label={t.cancel} onClick={()=>setVoiceIndexOpen(false)}><X size={18} aria-hidden="true"/></button></header>
-            <button type="button" onClick={()=>{const p=mapRef.current?.getCenter().wrap();if(p)startVoice([p.lng,p.lat])}}>{locale === 'ja' ? '中央に言葉を添える' : 'Add at map center'}</button>
-            {mapVoices.map(v=><button type="button" key={v.id} onClick={()=>{mapRef.current?.easeTo({center:v.coordinates,duration:prefersReducedMotion()?0:250});startVoice(v.coordinates,v)}}>{v.text}<ArrowRight size={14} aria-hidden="true"/></button>)}
+        <div className={`instrument-rail ${voiceEditing || (searchOpen && textSearch && keyboardInset > 0) ? 'is-rail-hidden' : ''}`}>
+          {experienceMode === 'voices' && voiceIndexOpen && <section ref={voiceIndexPanelRef} className="voice-index" aria-label={locale === 'ja' ? '自分のメモ（非公開）' : 'My private notes'}>
+            <div className="voice-index-actions">
+              <button type="button" aria-label={locale === 'ja' ? '中央にメモを追加' : 'Add note at center'} onClick={()=>{const p=mapRef.current?.getCenter().wrap();if(p)startVoice([p.lng,p.lat])}}><PlusMark size={21} aria-hidden="true"/></button>
+              <button type="button" aria-label={t.cancel} onClick={()=>{setVoiceIndexOpen(false);window.requestAnimationFrame(()=>voiceIndexTriggerRef.current?.focus({preventScroll:true}))}}><X size={20} aria-hidden="true"/></button>
+            </div>
+            {mapVoices.map(v=><button type="button" key={v.id} onClick={()=>{const map=mapRef.current;if(map)map.easeTo({center:v.coordinates,zoom:Math.max(14,map.getZoom()),duration:prefersReducedMotion()?0:250});startVoice(v.coordinates,v)}}>{v.text}</button>)}
           </section>}
           <button ref={settingsTriggerRef} type="button" className="locate-button experience-settings-trigger" aria-label={locale === 'ja' ? '設定' : 'Settings'} aria-haspopup="dialog" onClick={openSettings}>
-            <Gear aria-hidden="true" size={22} weight="regular" />
+            <Gear aria-hidden="true" size={24} />
           </button>
-        </>
+          <div className="experience-actions experience-action-bar" role="group" aria-label={locale === 'ja' ? '地図の道具' : 'Map tools'}>
+            <div className="tool-slot">
+              <button ref={searchTriggerRef} className="experience-action ui-ring-control" type="button" onClick={openSearch} aria-pressed={searchOpen} aria-label={t.searchLabel}><InkPath d={interactionSketchPath} className="tool-state-outline" aria-hidden="true" size={44}/><MagnifyingGlass aria-hidden="true" size={25}/></button>
+            </div>
+            <div className="tool-slot">
+              <button ref={visitTriggerRef} className="experience-action ui-ring-control" type="button" onClick={() => toggleExperience('explore')} aria-label={locale === 'ja' ? '保存の道具' : 'Save tool'} aria-pressed={experienceMode === 'explore'}><InkPath d={interactionSketchPath} className="tool-state-outline" aria-hidden="true" size={44}/><ExploreEyes aria-hidden="true" size={25}/></button>
+              {experienceMode === 'explore' && <button type="button" className="tool-context" aria-label={locale === 'ja' ? `保存一覧 ${savedCount}件` : `Saved list, ${savedCount} places`} onClick={()=>openCollection('saved')}><ListMark size={18} aria-hidden="true"/>{savedCount>0 && <span aria-hidden="true">{savedCount}</span>}</button>}
+            </div>
+            <div className="tool-slot">
+              <button ref={notebookTriggerRef} className="experience-action ui-ring-control" type="button" onClick={() => toggleExperience('trace')} aria-label={locale === 'ja' ? '訪問の道具' : 'Visited tool'} aria-pressed={experienceMode === 'trace'}><InkPath d={interactionSketchPath} className="tool-state-outline" aria-hidden="true" size={44}/><VisitTrace aria-hidden="true" size={25}/></button>
+              {experienceMode === 'trace' && <button type="button" className="tool-context" aria-label={locale === 'ja' ? `訪問一覧 ${visitedCount}件` : `Visited list, ${visitedCount} places`} onClick={()=>openCollection('visited')}><ListMark size={18} aria-hidden="true"/>{visitedCount>0 && <span aria-hidden="true">{visitedCount}</span>}</button>}
+            </div>
+            <div className="tool-slot">
+              <button ref={voiceToolRef} type="button" className="experience-action ui-ring-control" aria-pressed={experienceMode === 'voices'} aria-label={locale === 'ja' ? 'メモの道具' : 'Note tool'} onClick={()=>toggleExperience('voices')}><InkPath d={interactionSketchPath} className="tool-state-outline" aria-hidden="true" size={44}/><Voices size={25} aria-hidden="true"/></button>
+              {experienceMode === 'voices' && (mapVoices.length===0 ?
+                <button ref={voiceIndexTriggerRef} type="button" className="tool-context" aria-label={locale === 'ja' ? '中央にメモを追加' : 'Add note at center'} onClick={()=>{const p=mapRef.current?.getCenter().wrap();if(p)startVoice([p.lng,p.lat])}}><PlusMark size={20} aria-hidden="true"/></button> :
+                <button ref={voiceIndexTriggerRef} type="button" className="tool-context" aria-expanded={voiceIndexOpen} aria-label={locale === 'ja' ? `メモ一覧 ${mapVoices.length}件` : `Note list, ${mapVoices.length} notes`} onClick={()=>setVoiceIndexOpen(v=>!v)}><ListMark size={18} aria-hidden="true"/><span aria-hidden="true">{mapVoices.length}</span></button>)}
+            </div>
+          </div>
+          <div className="map-tools">
+        <button
+          className={`locate-button compass-button ${Math.abs(((mapBearing + 180) % 360 + 360) % 360 - 180) > 3 ? 'is-visible' : ''}`}
+          type="button"
+          onClick={resetNorth}
+          aria-hidden={Math.abs(((mapBearing + 180) % 360 + 360) % 360 - 180) <= 3}
+          tabIndex={Math.abs(((mapBearing + 180) % 360 + 360) % 360 - 180) > 3 ? 0 : -1}
+          aria-label={locale === 'ja' ? '北を上に戻す' : 'Reset map to north'}
+          title={locale === 'ja' ? '北を上に戻す' : 'Reset map to north'}
+        >
+          <NorthMark aria-hidden="true" className="compass-north" style={{transform:`rotate(${-mapBearing}deg)`}}/>
+        </button>
+        <button className={`locate-button ${locating ? 'loading' : ''}`} onClick={locate} disabled={locating} aria-label={locating ? t.locating : t.locate}>
+          <SoftArrow aria-hidden="true" size={20} />
+        </button>
+      </div>
+        </div>
       )}
 
       <dialog ref={settingsDialogRef} className="experience-settings" aria-labelledby="experience-settings-title" onClose={() => settingsTriggerRef.current?.focus({ preventScroll: true })}>
@@ -2041,30 +2113,14 @@ function App() {
         />
       )}
 
-      <div className="map-tools" aria-hidden={collectionOpen} inert={collectionOpen ? true : undefined}>
-        <button
-          className={`locate-button compass-button ${Math.abs(((mapBearing + 180) % 360 + 360) % 360 - 180) > 3 ? 'is-visible' : ''}`}
-          type="button"
-          onClick={resetNorth}
-          aria-hidden={Math.abs(((mapBearing + 180) % 360 + 360) % 360 - 180) <= 3}
-          tabIndex={Math.abs(((mapBearing + 180) % 360 + 360) % 360 - 180) > 3 ? 0 : -1}
-          aria-label={locale === 'ja' ? '北を上に戻す' : 'Reset map to north'}
-          title={locale === 'ja' ? '北を上に戻す' : 'Reset map to north'}
-        >
-          <span aria-hidden="true" className="compass-north" style={{ transform: `rotate(${-mapBearing}deg)` }}>N</span>
-        </button>
-        <button className={`locate-button ${locating ? 'loading' : ''}`} onClick={locate} disabled={locating} aria-label={locating ? t.locating : t.locate}>
-          <SoftArrow aria-hidden="true" size={20} />
-        </button>
-      </div>
-
-      {voiceDraft && !collectionOpen && <form className="map-voice-editor" style={{'--voice-keyboard-inset': `${voiceKeyboardInset}px`} as CSSProperties} aria-label={locale === 'ja' ? '言葉を添える' : 'Leave a voice'} onSubmit={e=>{e.preventDefault();saveVoice()}}>
-        <div className="voice-entry-row">
-          <textarea autoFocus rows={2} aria-label={locale === 'ja' ? 'この場所の言葉' : 'Voice at this place'} placeholder={locale === 'ja' ? 'ここで気づいたこと…' : 'Something you noticed…'} maxLength={VOICE_TEXT_LIMIT} value={voiceDraft.text} onChange={e=>setVoiceDraft({...voiceDraft,text:e.target.value})}/>
-          <button type="submit" aria-label={locale === 'ja' ? '保存' : 'Save'} disabled={!voiceDraft.text.trim()}><CheckCircle size={25} aria-hidden="true"/></button>
+      {voiceDraft && !collectionOpen && <form className="map-voice-editor" style={{'--voice-keyboard-inset': `${voiceKeyboardInset}px`,'--voice-anchor-x':`${voiceAnchor.x}px`,'--voice-anchor-y':`${voiceAnchor.y}px`} as CSSProperties} aria-label={locale === 'ja' ? '地図のメモ（この端末のみ・非公開）' : 'Private map note on this device'} onSubmit={e=>{e.preventDefault();saveVoice()}}>
+        <textarea autoFocus rows={2} aria-label={locale === 'ja' ? 'この場所のメモ' : 'Note at this place'} maxLength={VOICE_TEXT_LIMIT} value={voiceDraft.text} onChange={e=>setVoiceDraft({...voiceDraft,text:e.target.value})}/>
+        <div className="voice-entry-meta">
+          {mapVoices.some(v=>v.id===voiceDraft.id) && <button type="button" aria-label={locale === 'ja' ? '削除' : 'Delete'} onClick={()=>saveVoice(true)}><TrashMark size={21} aria-hidden="true"/></button>}
+          <span className="voice-action-spacer"/>
           <button type="button" aria-label={t.cancel} onClick={closeVoiceEditor}><X size={22} aria-hidden="true"/></button>
+          <button type="submit" aria-label={t.save} disabled={!voiceDraft.text.trim()}><VisitTrace size={25} aria-hidden="true"/></button>
         </div>
-        <div className="voice-entry-meta"><small>{locale === 'ja' ? 'この端末のみ・非公開' : 'Private · This device only'}</small>{mapVoices.some(v=>v.id===voiceDraft.id) && <button type="button" onClick={()=>saveVoice(true)}>{locale === 'ja' ? '削除' : 'Delete'}</button>}</div>
         {voiceError && <p role="alert">{t.collectionSaveError}</p>}
       </form>}
       {notice && <div className="notice" role="status">{notice}</div>}
