@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { instrumentShapes } from './instrumentShapes'
 import type { SVGProps, ReactNode } from 'react'
 import { graphicInk, inkTextureMarkup } from './interactionSymbol'
 import type { MapCategory } from './buildingCategories'
@@ -27,18 +28,18 @@ const paths = {
 } as const
 
 
-/** v06: marks made by one pen, not miniature illustrations.
- * All tools are outlines; geometry carries the slight hand variation.
+/** v07: primary tools are solid drawn shapes.
+ * Geometry carries the slight hand variation.
  * At ordinary map-dot sizes texture is omitted, as before.
  */
 export const graphicInkWeight = graphicInk.weight
-export const softArrowPath = paths.NavigationArrow
+export const softArrowPath = instrumentShapes.direction
 type InkShape = { d: string; mode: 'stroke' | 'fill'; transform?: string }
 export const graphicGlyphs = {
-  saved: [{ d: 'M12 3.5Q12.6 3.4 13.1 5.1L15.1 9L20.2 9.6Q21.3 9.7 20.4 10.7L16.6 14.1L17.6 19.6Q17.7 20.4 16.8 19.9L12 17.2L7.2 19.7Q6.3 20.3 6.4 19.2L7.5 14.1L3.7 10.5Q2.8 9.7 4 9.5L9.1 9L11.4 4.2Q11.7 3.5 12 3.5Z', mode:'stroke' }],
-  trace: [{ d: 'M4.7 12.9Q7.5 15.5 9.5 17.2Q13.9 11.6 19.5 6.4', mode:'stroke' }],
-  voices: [{ d: 'M4.8 19.1L6.3 14.1Q10.9 9.3 16.2 4.1L19.8 7.8Q14.8 13 10.1 17.8L4.8 19.1Z M6.3 14.1L10.1 17.8', mode:'stroke' }],
-  location: [{ d: softArrowPath, mode:'stroke' }],
+  saved: [{ d: instrumentShapes.eyeOutline, mode:'fill', transform:'scale(.75)' }, { d: instrumentShapes.pupils, mode:'fill', transform:'scale(.75)' }],
+  trace: [{ d: instrumentShapes.foot, mode:'fill', transform:'scale(.75) rotate(-13 16 16)' }],
+  voices: [{ d: instrumentShapes.pen, mode:'fill', transform:'scale(.75)' }],
+  location: [{ d: softArrowPath, mode:'fill', transform:'scale(.75)' }],
   north: [{ d: 'M12.2 4.2Q12 12 12.1 20.1 M7.4 9.1L12.2 4.2L16.8 9.1', mode:'stroke' }],
   list: [{ d: 'M4.4 6.5Q12 6.3 19.6 6.5 M4.5 12.1Q10.9 11.8 19.3 12 M4.3 17.6Q9.9 17.8 15.6 17.5', mode:'stroke' }],
   plus: [{ d: 'M4.8 12Q12.1 12.3 19.2 12 M12.2 4.8Q11.9 12 12.1 19.1', mode:'stroke' }],
@@ -63,7 +64,7 @@ export function GraphicGlyph({ glyph, size = 24, weight: _weight, className, ...
   return <InkSvg width={size} height={size} className={className} {...props}>
     {graphicGlyphs[glyph].map((shape, index) => {
       const ink: InkShape = shape
-      return <path key={index} d={ink.d} transform={ink.transform} fill={ink.mode === 'fill' ? 'currentColor' : 'none'} stroke={ink.mode === 'stroke' ? 'currentColor' : 'none'} strokeWidth={ink.mode === 'stroke' ? graphicInkWeight : undefined}/>
+      return <path key={index} d={ink.d} transform={ink.transform} fillRule="evenodd" fill={ink.mode === 'fill' ? 'currentColor' : 'none'} stroke={ink.mode === 'stroke' ? 'currentColor' : 'none'} strokeWidth={ink.mode === 'stroke' ? graphicInkWeight : undefined}/>
     })}
   </InkSvg>
 }
@@ -76,7 +77,7 @@ export const ListMark = (props: DrawnProps) => <GraphicGlyph glyph="list" {...pr
 export const PlusMark = (props: DrawnProps) => <GraphicGlyph glyph="plus" {...props}/>
 export const TrashMark = (props: DrawnProps) => <GraphicGlyph glyph="trash" {...props}/>
 /** MapLibre DOM marker and React locate control share the exact path. */
-export const createSoftArrowSvg = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><defs>${inkTextureMarkup('location-ink')}</defs><path d="${softArrowPath}" fill="none" stroke="currentColor" stroke-width="${graphicInkWeight}" stroke-linejoin="round" stroke-linecap="round" filter="url(#location-ink)"/></svg>`
+export const createSoftArrowSvg = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><defs>${inkTextureMarkup('location-ink', 32/24)}</defs><path d="${softArrowPath}" fill="currentColor" stroke="none" filter="url(#location-ink)"/></svg>`
 
 function makeIcon(name: keyof typeof paths) {
   return function DrawnIcon({ size = 24, weight = 'regular', ...props }: DrawnProps) {
@@ -86,7 +87,7 @@ function makeIcon(name: keyof typeof paths) {
     </InkSvg>
   }
 }
-export const MagnifyingGlass = makeIcon('MagnifyingGlass')
+export const MagnifyingGlass = ({size=24,weight:_weight,...props}:DrawnProps) => <InkSvg viewBox="0 0 32 32" width={size} height={size} inkScale={32/24} {...props}><path fillRule="evenodd" fill="currentColor" stroke="none" d={instrumentShapes.lens}/></InkSvg>
 export const Sneaker = makeIcon('Sneaker')
 export const Notebook = makeIcon('Notebook')
 export const Sun = makeIcon('Sun')
@@ -95,7 +96,7 @@ export const Cloud = makeIcon('Cloud')
 export const CloudRain = makeIcon('CloudRain')
 export const CloudSun = makeIcon('CloudSun')
 export const Lightning = makeIcon('Lightning')
-export const Gear = makeIcon('Gear')
+export const Gear = ({size=24,weight:_weight,...props}:DrawnProps) => <InkSvg viewBox="0 0 32 32" width={size} height={size} inkScale={32/24} {...props}><path fillRule="evenodd" fill="currentColor" stroke="none" d={instrumentShapes.gear}/></InkSvg>
 export const ArrowLeft = makeIcon('ArrowLeft')
 export const ArrowRight = makeIcon('ArrowRight')
 export const X = makeIcon('X')

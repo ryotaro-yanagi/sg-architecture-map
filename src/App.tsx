@@ -27,6 +27,10 @@ import { addInitialVisitDate, createArchitectureRecordGroups, getWantToVisitBuil
 import { collectionStateStore } from './collection'
 import { canMarkDirectly, createExperienceFeatures, readMapVoices, writeMapVoices, VOICE_LIMIT, VOICE_TEXT_LIMIT } from './mapExperience'
 import type { ExperienceMode, MapVoice } from './mapExperience'
+import type { BuildingCollectionState } from './collectionState'
+import { adjacentTool, advancePlace, visiblePlaceOrder } from './instrumentNavigation'
+import type { InstrumentMode } from './instrumentNavigation'
+import { InstrumentTool, ToolGlyph } from './InstrumentTool'
 import type { CollectionUpdate } from './collection'
 import { canShareRecordFile, createShareRecordFile, generateShareRecordPng, SHARE_RECORD_FILENAME } from './shareRecordExport'
 
@@ -711,7 +715,16 @@ const installExperienceMarks = (map: MapLibreMap, color: string) => {
     ctx.lineWidth = graphicInkWeight
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
-    for (const shape of graphicGlyphs[glyph]) ctx.stroke(new Path2D(shape.d))
+    ctx.fillStyle = color
+    // The master shapes are drawn on a 32-unit canvas, scaled to 24 for map symbols.
+    ctx.scale(.75,.75)
+    for (const shape of graphicGlyphs[glyph]) {
+      ctx.save()
+      if (glyph === 'trace') { ctx.translate(16,16); ctx.rotate(-13*Math.PI/180); ctx.translate(-16,-16) }
+      if (shape.mode === 'fill') ctx.fill(new Path2D(shape.d),'evenodd')
+      else ctx.stroke(new Path2D(shape.d))
+      ctx.restore()
+    }
     const image = ctx.getImageData(0,0,72,72)
     if (map.hasImage(id)) map.updateImage(id,image)
     else map.addImage(id,image,{pixelRatio:3})
@@ -805,7 +818,14 @@ function App() {
   const [categoryFilter, setCategoryFilter] = useState<MapCategory[]>([])
   const [perspectiveFilter, setPerspectiveFilter] = useState<PerspectiveId[]>([])
   const [categoryMode, setCategoryMode] = useState<'perspectives' | 'types'>('perspectives')
-  const [experienceMode, setExperienceMode] = useState<ExperienceMode>('browse')
+  const [experienceMode, setExperienceMode] = useState<ExperienceMode>('explore')
+  const [instrumentFocusId,setInstrumentFocusId] = useState<string|null>(null)
+  const [instrumentOrder,setInstrumentOrder] = useState<string[]>([])
+  const [instrumentGaze,setInstrumentGaze] = useState(0)
+  const [instrumentUndo,setInstrumentUndo] = useState<
+    {kind:'mark'; id:string; field:'saved'|'visited'; before:BuildingCollectionState; after:BuildingCollectionState}
+    | {kind:'voice'; before:MapVoice[]; after:MapVoice[]}
+    | null>(null)
   const experienceModeRef = useRef(experienceMode)
   experienceModeRef.current = experienceMode
   const experienceSnapshot = useSyncExternalStore(collectionStateStore.subscribe, collectionStateStore.getSnapshot, collectionStateStore.getSnapshot)
@@ -892,6 +912,11 @@ function App() {
 
   const selected = buildings.find((building) => building.id === selectedId) ?? null
   const surfaceState = collectionOpen ? 'collection' : expanded ? 'detail' : selected ? 'preview' : searchOpen ? 'search' : 'explore'
+  const activeInstrument:InstrumentMode = experienceMode === 'browse' ? 'explore' : experienceMode
+  const instrumentTarget = buildings.find(b=>b.id===instrumentFocusId)
+  const instrumentState = instrumentTarget ? experienceSnapshot.buildings[instrumentTarget.id] : undefined
+  const instrumentMarked = activeInstrument === 'trace' ? !!instrumentState?.visited : activeInstrument === 'explore' ? !!instrumentState?.saved : false
+  const instrumentIndex = instrumentFocusId ? instrumentOrder.indexOf(instrumentFocusId) : -1
   const savedCount = buildings.filter(b=>experienceSnapshot.buildings[b.id]?.saved).length
   const visitedCount = buildings.filter(b=>experienceSnapshot.buildings[b.id]?.visited).length
   const results = useMemo(() => {
@@ -936,7 +961,7 @@ function App() {
     const categoryOpacity = categoryMode === 'perspectives' ? (perspectiveFilter.length ? ['case', ['in', ['get', 'id'], ['literal', matchingIds]], 1, 0.18] : 1) : (categoryFilter.length ? ['case', ['in', ['get', 'mapCategory'], ['literal', categoryFilter]], 1, 0.18] : 1)
     const markedIds = buildings.filter(b => experienceMode === 'trace' ? experienceSnapshot.buildings[b.id]?.visited : experienceSnapshot.buildings[b.id]?.saved).map(b=>b.id)
     const marking = experienceMode === 'trace' || experienceMode === 'explore'
-    const opacity = hasSearchQuery ? ['case', ['in', ['get','id'], ['literal', results.map(b => b.id)]], 1, .16] : marking ? ['case',['in',['get','id'],['literal',markedIds]],0,.42] : experienceMode === 'voices' ? (voiceEditing ? .16 : .45) : categoryOpacity
+    const opacity = hasSearchQuery ? ['case', ['in', ['get','id'], ['literal', results.map(b => b.id)]], 1, .16] : marking ? ['case',['in',['get','id'],['literal',markedIds]],0,.82] : experienceMode === 'voices' ? (voiceEditing ? .16 : .45) : categoryOpacity
     setPaint(map, 'building-dots', 'circle-opacity', opacity)
     setPaint(map, 'building-dots', 'circle-stroke-opacity', opacity)
     setPaint(map, 'building-pins', 'icon-opacity', opacity)
@@ -961,7 +986,7 @@ function App() {
   }, [experienceMode, experienceSnapshot, mapVoices, voiceDraft?.coordinates, initialMapState, activeColorTokens])
 
   const toggleExperience = (mode: ExperienceMode) => {
-    const next = experienceMode === mode ? 'browse' : mode
+    const next = mode
     setExperienceMode(next)
     setVoiceIndexOpen(false)
     setVoiceDraft(null)
@@ -998,6 +1023,7 @@ function App() {
     const next = [...mapVoices.filter(v => v.id !== voiceDraft.id), ...(!remove ? [{ ...voiceDraft, text }] : [])]
     try {
       if (!writeMapVoices(window.localStorage,next)) throw Error('storage')
+      setInstrumentUndo({kind:'voice',before:mapVoices,after:next})
       setMapVoices(next)
       closeVoiceEditor()
     } catch { setVoiceError(true) }
@@ -1480,7 +1506,6 @@ function App() {
         window.requestAnimationFrame(() => revealBuilding(map, deepLinkedBuilding.coordinates))
       }
 
-      let lastDirectMark = {id:'',time:0}
       map.on('click', (event) => {
         if (experienceModeRef.current === 'voices' && !collectionOpenRef.current) {
           if (voiceDraftRef.current) return
@@ -1507,19 +1532,11 @@ function App() {
           .sort((a, b) => a.distance - b.distance)
         const nearest = currentPin ?? candidates[0]?.building
         const mode = experienceModeRef.current
-        // At close scale a deliberately selected tool can mark an unambiguous
-        // point directly. Dense/overview points use the identification preview.
-        if (nearest && !selectedIdRef.current && !collectionOpenRef.current &&
-            (mode === 'explore' || mode === 'trace') &&
-            canMarkDirectly(map.getZoom(),candidates.map(candidate=>candidate.distance),markerSwitchZoom)) {
-          const time = performance.now()
-          if (lastDirectMark.id === nearest.id && time - lastDirectMark.time < 450) return
-          lastDirectMark = {id:nearest.id,time}
-          const state = collectionStateStore.getBuildingState(nearest.id)
-          if (state.visited && state.visitDate === null) undatedVisitedIdsThisSession.add(nearest.id)
-          const update = mode === 'trace' ? {visited:!state.visited} : {saved:!state.saved}
-          const result = collectionStateStore.updateBuildingState(nearest.id,addInitialVisitDate(state,update,new Date(),undatedVisitedIdsThisSession.has(nearest.id)))
-          if (!result.ok) setNotice(t.collectionSaveError)
+        // In the instrument view, pointing and recording are separate.
+        // A map tap selects the target; it never writes a saved/visited record.
+        if (!selectedIdRef.current && !collectionOpenRef.current && (mode === 'explore' || mode === 'trace')) {
+          if (nearest) setInstrumentFocusId(nearest.id)
+          else setInstrumentFocusId(null)
           return
         }
         if (nearest) {
@@ -1588,6 +1605,127 @@ function App() {
     }
   }, [locale, restoredState, interactionStudy])
 
+  // The instrument reads real on-screen building coordinates, not a separate sample map.
+  // Rebuild the reading order only when the camera settles, never during a swipe.
+  const getInstrumentBounds = (map:MapLibreMap) => {
+    const el=map.getContainer()
+    const w=el.clientWidth,h=el.clientHeight
+    const rect=el.getBoundingClientRect(), stage=el.parentElement
+    const head=stage?.querySelector('.instrument-head')?.getBoundingClientRect()
+    const dock=stage?.querySelector('.instrument-dock')?.getBoundingClientRect()
+    return {left:20,right:w-20,top:Math.max(Math.min(140,h*.27),head?head.bottom-rect.top+10:0),
+      bottom:Math.min(h-Math.min(175,h*.35),dock?dock.top-rect.top-10:h)}
+  }
+  const getInstrumentOrder = (map:MapLibreMap) => visiblePlaceOrder(
+    buildings.map(b=>({id:b.id,...map.project(b.coordinates)})),getInstrumentBounds(map))
+  useEffect(()=>{
+    const map=mapRef.current
+    if(!map||initialMapState==='loading'||initialMapState==='error')return
+    const refresh=()=>{
+      const ids=getInstrumentOrder(map)
+      setInstrumentOrder(ids)
+      setInstrumentFocusId(current=>current&&ids.includes(current)?current:ids[0]??null)
+    }
+    refresh()
+    map.on('moveend',refresh)
+    map.on('resize',refresh)
+    return ()=>{map.off('moveend',refresh);map.off('resize',refresh)}
+  },[initialMapState])
+
+  useEffect(()=>{
+    const map=mapRef.current
+    if(!map||!instrumentTarget||surfaceState!=='explore'||voiceEditing||experienceMode==='browse')return
+    const element=document.createElement('div')
+    element.className='instrument-focus-marker'
+    element.setAttribute('aria-hidden','true')
+    element.innerHTML='<svg viewBox="0 0 40 40" focusable="false"><path d="M20 3.5C31 3.5 36.7 10.5 36.5 20C36.3 30.1 30.1 36.6 20 36.5C9.7 36.5 3.4 30.4 3.6 20C3.8 9.8 9.9 3.6 20 3.5Z" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="20" cy="20" r="11.2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
+    const marker=new maplibregl.Marker({element,anchor:'center'}).setLngLat(instrumentTarget.coordinates).addTo(map)
+    const refreshGaze=()=>{const p=map.project(instrumentTarget.coordinates);setInstrumentGaze(Math.max(-1.1,Math.min(1.1,(p.x/map.getContainer().clientWidth-.5)*3)))}
+    refreshGaze()
+    map.on('moveend',refreshGaze)
+    return ()=>{map.off('moveend',refreshGaze);marker.remove()}
+  },[instrumentFocusId,surfaceState,voiceEditing,activeInstrument,experienceMode,initialMapState])
+
+  const stepInstrument=(direction:1|-1)=>{
+    if(experienceMode==='browse')toggleExperience('explore')
+    const map=mapRef.current
+    if(!map||map.isMoving())return
+    setInstrumentFocusId(current=>advancePlace(getInstrumentOrder(map),current,direction))
+  }
+  const recordInstrument=(building:Building,mode:'explore'|'trace',desired:boolean)=>{
+    const before=collectionStateStore.getBuildingState(building.id)
+    const field=mode==='trace'?'visited':'saved'
+    if(before[field]===desired)return
+    if(before.visited&&before.visitDate===null)undatedVisitedIdsThisSession.add(building.id)
+    const update=addInitialVisitDate(before,{[field]:desired},new Date(),undatedVisitedIdsThisSession.has(building.id))
+    const result=collectionStateStore.updateBuildingState(building.id,update)
+    if(!result.ok){setNotice(t.collectionSaveError);return}
+    setInstrumentUndo({kind:'mark',id:building.id,field,before,after:result.state})
+  }
+  const undoInstrument=()=>{
+    if(!instrumentUndo)return
+    if(instrumentUndo.kind==='mark'){
+      const {id,field,before,after}=instrumentUndo
+      const current=collectionStateStore.getBuildingState(id)
+      // Do not overwrite a more recent edit in the existing Collection/detail UI.
+      if(current[field]!==after[field]||(field==='visited'&&current.visitDate!==after.visitDate)){setInstrumentUndo(null);return}
+      const update:CollectionUpdate=field==='visited'?{visited:before.visited,visitDate:before.visitDate}:{saved:before.saved}
+      if(!collectionStateStore.updateBuildingState(id,update).ok){setNotice(t.collectionSaveError);return}
+    }else{
+      if(JSON.stringify(mapVoicesRef.current)!==JSON.stringify(instrumentUndo.after)){setInstrumentUndo(null);return}
+      try{
+        if(!writeMapVoices(window.localStorage,instrumentUndo.before))throw Error('storage')
+        setMapVoices(instrumentUndo.before)
+      }catch{setNotice(t.collectionSaveError);return}
+    }
+    setInstrumentUndo(null)
+  }
+  const focusIsUsable=()=>{
+    const map=mapRef.current
+    if(!map||map.isMoving()||!instrumentTarget)return false
+    const {x,y}=map.project(instrumentTarget.coordinates)
+    const el=map.getContainer()
+    return x>=0&&x<=el.clientWidth&&y>=0&&y<=el.clientHeight
+  }
+  const writeInstrumentNote=(coordinates:Coordinates)=>{
+    const existing=mapVoicesRef.current.find(v=>v.coordinates[0]===coordinates[0]&&v.coordinates[1]===coordinates[1])
+    startVoice(coordinates,existing)
+  }
+  const markFocused=()=>{
+    if(activeInstrument==='voices'){
+      const center=mapRef.current?.getCenter().wrap()
+      if(focusIsUsable()&&instrumentTarget)writeInstrumentNote(instrumentTarget.coordinates)
+      else if(center)writeInstrumentNote([center.lng,center.lat])
+      return
+    }
+    if(!focusIsUsable()||!instrumentTarget)return
+    if(experienceMode==='browse')toggleExperience('explore')
+    recordInstrument(instrumentTarget,activeInstrument,!instrumentMarked)
+  }
+  const useInstrument=()=>{
+    if(activeInstrument==='explore'){stepInstrument(1);return}
+    if(activeInstrument==='voices'){markFocused();return}
+    if(focusIsUsable()&&instrumentTarget)recordInstrument(instrumentTarget,'trace',true)
+  }
+  const dropInstrument=(clientX:number,clientY:number)=>{
+    const map=mapRef.current
+    if(!map||map.isMoving()||activeInstrument==='explore')return
+    // Pointer must be lifted over the actual map, not another control or the dock.
+    const hit=document.elementFromPoint(clientX,clientY)
+    if(!hit||!map.getContainer().contains(hit))return
+    const rect=map.getContainer().getBoundingClientRect(),x=clientX-rect.left,y=clientY-rect.top
+    if(activeInstrument==='voices'){
+      const p=map.unproject([x,y]).wrap()
+      writeInstrumentNote([p.lng,p.lat])
+      return
+    }
+    const candidates=buildings.map(b=>{const p=map.project(b.coordinates);return {building:b,distance:Math.hypot(p.x-x,p.y-y)}}).filter(v=>v.distance<=26).sort((a,b)=>a.distance-b.distance)
+    const nearest=candidates[0]?.building
+    if(!nearest)return
+    setInstrumentFocusId(nearest.id)
+    // Ambiguous or overview drops select only; confirm by tapping the large foot.
+    if(canMarkDirectly(map.getZoom(),candidates.map(v=>v.distance),markerSwitchZoom))recordInstrument(nearest,'trace',true)
+  }
   useEffect(() => {
     const map = mapRef.current
     const source = map?.getSource('buildings') as GeoJSONSource | undefined
@@ -1758,6 +1896,7 @@ function App() {
     searchInputRef.current?.blur()
     setSearchOpen(false)
     setQuery('')
+    if (!categoryFilter.length && !perspectiveFilter.length) setExperienceMode('explore')
     window.requestAnimationFrame(() => searchTriggerRef.current?.focus({ preventScroll: true }))
   }
 
@@ -1783,7 +1922,8 @@ function App() {
   }
 
   const goHome = () => {
-    setExperienceMode('browse')
+    setExperienceMode('explore')
+    setInstrumentFocusId(null)
     setVoiceIndexOpen(false)
     setVoiceDraft(null)
     setVoiceError(false)
@@ -1946,8 +2086,19 @@ function App() {
         </button>
       </div>
 
-      {(surfaceState === 'explore' || surfaceState === 'search') && (
-        <div className={`instrument-rail ${voiceEditing || (searchOpen && textSearch && keyboardInset > 0) ? 'is-rail-hidden' : ''}`}>
+      {surfaceState === 'explore' && !voiceEditing && <>
+        <div className="instrument-head">
+          <button ref={settingsTriggerRef} type="button" className="instrument-utility" aria-label={locale==='ja'?'設定':'Settings'} aria-haspopup="dialog" onClick={openSettings}><Gear size={25} aria-hidden="true"/></button>
+          <div className="instrument-heading" aria-live="polite">
+            {instrumentTarget && experienceMode!=='browse' ?
+              <button type="button" className="instrument-place" onClick={()=>chooseBuilding(instrumentTarget,true)}>
+                <strong>{getBuildingCopy(locale,instrumentTarget.id,instrumentTarget.name).name}</strong>
+                <small>{getBuildingCopy(locale,instrumentTarget.id,instrumentTarget.name).previewArchitectCredit ?? getBuildingCopy(locale,instrumentTarget.id,instrumentTarget.name).architectCredit}</small>
+              </button> : <span>{activeInstrument==='voices' ? (locale==='ja'?'地図に書く':'Write on the map') : instrumentOrder.length ? (locale==='ja'?'まちを見る':'Look around') : (locale==='ja'?'地図を動かす':'Move the map')}</span>}
+          </div>
+          <button ref={searchTriggerRef} type="button" className="instrument-utility" onClick={openSearch} aria-label={t.searchLabel}><MagnifyingGlass size={25} aria-hidden="true"/></button>
+        </div>
+        <div className="instrument-dock" role="group" aria-label={locale==='ja'?'地図の道具':'Map tools'}>
           {experienceMode === 'voices' && voiceIndexOpen && <section ref={voiceIndexPanelRef} className="voice-index" aria-label={locale === 'ja' ? '自分のメモ（非公開）' : 'My private notes'}>
             <div className="voice-index-actions">
               <button type="button" aria-label={locale === 'ja' ? '中央にメモを追加' : 'Add note at center'} onClick={()=>{const p=mapRef.current?.getCenter().wrap();if(p)startVoice([p.lng,p.lat])}}><PlusMark size={21} aria-hidden="true"/></button>
@@ -1955,6 +2106,52 @@ function App() {
             </div>
             {mapVoices.map(v=><button type="button" key={v.id} onClick={()=>{const map=mapRef.current;if(map)map.easeTo({center:v.coordinates,zoom:Math.max(14,map.getZoom()),duration:prefersReducedMotion()?0:250});startVoice(v.coordinates,v)}}>{v.text}</button>)}
           </section>}
+
+          <div className="instrument-secondary">
+            <button ref={voiceIndexTriggerRef} className="instrument-utility instrument-list" type="button" aria-label={activeInstrument==='voices'?(locale==='ja'?'メモ一覧':'Notes'):(activeInstrument==='trace'?(locale==='ja'?'訪問一覧':'Visited list'):(locale==='ja'?'保存一覧':'Saved list'))} onClick={()=>activeInstrument==='voices'?setVoiceIndexOpen(v=>!v):openCollection(activeInstrument==='trace'?'visited':'saved')}><ListMark size={21} aria-hidden="true"/><span>{activeInstrument==='trace'?visitedCount:activeInstrument==='explore'?savedCount:mapVoices.length}</span></button>
+            <button className="instrument-utility" disabled={!instrumentUndo} type="button" aria-label={locale==='ja'?'直前の記録を取り消す':'Undo last record edit'} onClick={undoInstrument}><InkSvg width={25} height={25} aria-hidden="true"><path d="M19 21V8C19 2 9 2 9 8V10M4 7L9 12L14 7" stroke="currentColor" strokeWidth="1.8" fill="none"/></InkSvg></button>
+          </div>
+          <div className="instrument-main-row">
+          <div className="map-tools">
+        <button
+          className={`locate-button compass-button ${Math.abs(((mapBearing + 180) % 360 + 360) % 360 - 180) > 3 ? 'is-visible' : ''}`}
+          type="button"
+          onClick={resetNorth}
+          aria-hidden={Math.abs(((mapBearing + 180) % 360 + 360) % 360 - 180) <= 3}
+          tabIndex={Math.abs(((mapBearing + 180) % 360 + 360) % 360 - 180) > 3 ? 0 : -1}
+          aria-label={locale === 'ja' ? '北を上に戻す' : 'Reset map to north'}
+          title={locale === 'ja' ? '北を上に戻す' : 'Reset map to north'}
+        >
+          <NorthMark aria-hidden="true" className="compass-north" style={{transform:`rotate(${-mapBearing}deg)`}}/>
+        </button>
+        <button className={`locate-button ${locating ? 'loading' : ''}`} onClick={locate} disabled={locating} aria-label={locating ? t.locating : t.locate}>
+          <SoftArrow aria-hidden="true" size={20} />
+        </button>
+      </div>
+
+            {([-1,1] as const).map(direction=>{
+              const mode=adjacentTool(activeInstrument,direction)
+              const ref=mode==='explore'?visitTriggerRef:mode==='trace'?notebookTriggerRef:voiceToolRef
+              const label=mode==='explore'?(locale==='ja'?'見る':'Look'):mode==='trace'?(locale==='ja'?'訪問を残す':'Trace'):locale==='ja'?'書く':'Write'
+              return <button key={mode} ref={ref} type="button" className={`instrument-side instrument-side-${direction===-1?'left':'right'}`} onClick={e=>{toggleExperience(mode);if(e.detail===0)window.requestAnimationFrame(()=>ref.current?.focus({preventScroll:true}))}} aria-label={label}><ToolGlyph mode={mode}/></button>
+            })}
+            <InstrumentTool key={activeInstrument} mode={activeInstrument}
+              buttonRef={activeInstrument==='explore'?visitTriggerRef:activeInstrument==='trace'?notebookTriggerRef:voiceToolRef}
+              label={activeInstrument==='explore'?(locale==='ja'?'次の建築を見る。左右になぞって前後に移動':'Look at the next building. Swipe left or right to browse'):activeInstrument==='trace'?(locale==='ja'?'この建築に訪問の印を残す':'Mark this building visited'):(locale==='ja'?'ここにメモを書く':'Write a note here')}
+              gaze={instrumentGaze} onTap={useInstrument} onStep={stepInstrument} onDrop={dropInstrument}/>
+            <button type="button" className="instrument-mark-button" disabled={activeInstrument!=='voices'&&!instrumentTarget} onClick={markFocused} aria-label={activeInstrument==='voices'?(locale==='ja'?'メモを書く':'Write a note'):activeInstrument==='trace'?(instrumentMarked?(locale==='ja'?'訪問の印を外す':'Remove visit mark'):(locale==='ja'?'訪問の印を残す':'Mark visited')):(instrumentMarked?(locale==='ja'?'保存を解除':'Remove saved mark'):(locale==='ja'?'保存する':'Save place'))}>
+              <InkSvg width={33} height={33} aria-hidden="true"><path d="M12 2.8C17.7 2.8 21.2 6.9 21.2 12C21.2 17.1 17.4 21.2 12 21.2C6.8 21.2 2.8 17 2.8 12C2.8 6.9 6.3 2.8 12 2.8Z" strokeWidth="1.8" stroke="currentColor"/><path d={instrumentMarked?'M8 12H16':'M8 12H16M12 8V16'} strokeWidth="2" stroke="currentColor"/></InkSvg>
+            </button>
+          </div>
+          {activeInstrument==='explore'&&instrumentOrder.length>0&&<div className="instrument-progress" aria-label={`${instrumentIndex+1} / ${instrumentOrder.length}`}>
+            {instrumentOrder.length<=10 ? instrumentOrder.map((id,i)=><span key={id} className={i===instrumentIndex?'is-current':''}/>) : <span className="instrument-count">{instrumentIndex>=0?instrumentIndex+1:'–'} / {instrumentOrder.length}</span>}
+          </div>}
+          <div className="instrument-hint">{activeInstrument==='explore'?(locale==='ja'?'タップ・なぞって見る ／ ＋で印を残す':'Tap or swipe to look · + to save'):activeInstrument==='trace'?(locale==='ja'?'押して訪問を残す ／ 地図へ動かす':'Tap to mark a visit · drag onto the map'):(locale==='ja'?'地図に触れて書く ／ 地図へ動かす':'Touch the map to write · or drag the pen')}</div>
+        </div>
+      </>}
+
+      {(surfaceState === 'search') && (
+        <div className={`instrument-rail ${voiceEditing || (searchOpen && textSearch && keyboardInset > 0) ? 'is-rail-hidden' : ''}`}>
           <button ref={settingsTriggerRef} type="button" className="locate-button experience-settings-trigger" aria-label={locale === 'ja' ? '設定' : 'Settings'} aria-haspopup="dialog" onClick={openSettings}>
             <Gear aria-hidden="true" size={24} />
           </button>
@@ -2119,7 +2316,7 @@ function App() {
           {mapVoices.some(v=>v.id===voiceDraft.id) && <button type="button" aria-label={locale === 'ja' ? '削除' : 'Delete'} onClick={()=>saveVoice(true)}><TrashMark size={21} aria-hidden="true"/></button>}
           <span className="voice-action-spacer"/>
           <button type="button" aria-label={t.cancel} onClick={closeVoiceEditor}><X size={22} aria-hidden="true"/></button>
-          <button type="submit" aria-label={t.save} disabled={!voiceDraft.text.trim()}><VisitTrace size={25} aria-hidden="true"/></button>
+          <button type="submit" aria-label={t.save} disabled={!voiceDraft.text.trim()}><CheckCircle size={25} aria-hidden="true"/></button>
         </div>
         {voiceError && <p role="alert">{t.collectionSaveError}</p>}
       </form>}
