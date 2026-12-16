@@ -1343,7 +1343,7 @@ function App() {
           : restoredState
             ? { center: restoredState.center, zoom: restoredState.zoom }
             : { bounds: overviewBounds, fitBoundsOptions: { padding: overviewPadding, maxZoom: 12 } }),
-        bearing: restoredState?.bearing ?? 0,
+        bearing: studyCamera ? 0 : restoredState?.bearing ?? 0,
         pitch: 0,
         minPitch: 0,
         maxPitch: 0,

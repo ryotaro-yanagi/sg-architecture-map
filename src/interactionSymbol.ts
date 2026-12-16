@@ -1,13 +1,15 @@
+import { formStudy, formPath } from './formStudy.ts'
+
 // A quiet solid dot at street zoom. Selection adds a separate outline
 // around the same dot; no paper-colored halo or opaque backing.
-export const interactionSketchPath = 'M12.1 4.1C16.6 3.8 20 7.4 20 12.2C20 16.7 16.4 20.2 11.6 19.9C7.2 19.8 4.1 16.4 4.3 11.8C4.4 7.4 7.6 4.5 12.1 4.1Z'
+export const interactionSketchPath = formPath('selection', 'M12.1 4.1C16.6 3.8 20 7.4 20 12.2C20 16.7 16.4 20.2 11.6 19.9C7.2 19.8 4.1 16.4 4.3 11.8C4.4 7.4 7.6 4.5 12.1 4.1Z')
 // Shared ink material, normalized to a 24-unit glyph. Larger outlines use
 // the same material with an optical weight multiplier, not another style.
 export const graphicInk = {
   viewBox: 24,
-  weight: 1.8,
-  selectionWeight: 2.2,
-  texture: { frequency: .55, octaves: 2, seed: 45, displacement: .68 },
+  weight: formStudy?.ink.weight ?? 1.8,
+  selectionWeight: formStudy?.ink.selectionWeight ?? 2.2,
+  texture: { frequency: formStudy?.ink.frequency ?? .55, octaves: 2, seed: 45, displacement: formStudy?.ink.displacement ?? .68 },
 } as const
 export const interactionStroke = graphicInk.selectionWeight
 

@@ -1,0 +1,23 @@
+/* Form / Stroke / Composition study. No resting panels; one common horizontal axis.
+   Explicit URL variants only. Color, type, map data and tool behavior are unchanged. */
+html[data-form-study="contour"] .app { --instrument-unit:clamp(44px,12.8vw,54px); --instrument-edge:12px; --form-main:26px; --form-aux:22px; --form-ring:44px; --form-brand:44px; --form-weather:22px; }
+html[data-form-study="ink"] .app { --instrument-unit:clamp(44px,14.3vw,60px); --instrument-edge:12px; --form-main:28px; --form-aux:22px; --form-ring:47px; --form-brand:46px; --form-weather:23px; }
+html[data-form-study="marks"] .app { --instrument-unit:clamp(44px,13.6vw,56px); --instrument-edge:12px; --form-main:27px; --form-aux:20px; --form-ring:45px; --form-brand:42px; --form-weather:21px; }
+
+html[data-form-study] .instrument-rail .experience-action > svg:not(.tool-state-outline) { width:var(--form-main); height:var(--form-main); }
+html[data-form-study] .instrument-rail .experience-settings-trigger svg,
+html[data-form-study] .state-explore .instrument-rail .map-tools .locate-button svg { width:var(--form-aux); height:var(--form-aux); }
+html[data-form-study] .instrument-rail .experience-action .tool-state-outline { width:var(--form-ring);height:var(--form-ring); }
+html[data-form-study] .top-ui .brand-mark,
+html[data-form-study] .top-ui .brand-mark img { width:var(--form-brand);height:var(--form-brand); }
+html[data-form-study] .top-ui .weather-chip svg { width:var(--form-weather);height:var(--form-weather); }
+html[data-form-study] .instrument-rail .tool-slot { min-width:44px; }
+/* Optical compensation: the short check has less ink than the star, pencil or lens. */
+html[data-form-study] .instrument-rail .tool-slot:nth-child(3) .experience-action > svg:not(.tool-state-outline) { width:calc(var(--form-main) + 2px);height:calc(var(--form-main) + 2px); }
+html[data-form-study] .instrument-rail .tool-context svg { width:17px;height:17px; }
+html[data-form-study] .instrument-rail .experience-action,
+html[data-form-study] .instrument-rail .experience-settings-trigger,
+html[data-form-study] .state-explore .instrument-rail .map-tools .locate-button { min-width:44px;min-height:44px; }
+/* Respect device insets and keep the same axis at narrow sizes. */
+@media (max-width:360px) { html[data-form-study] .app { --instrument-edge:10px; } }
+@media (min-width:720px) { html[data-form-study] .app { --instrument-edge:22px; } }

@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import type { SVGProps, ReactNode } from 'react'
 import { graphicInk, inkTextureMarkup } from './interactionSymbol'
+import { formPath } from './formStudy'
 import type { MapCategory } from './buildingCategories'
 
 type DrawnProps = SVGProps<SVGSVGElement> & { size?: number | string; weight?: 'regular' | 'fill' }
@@ -32,16 +33,16 @@ const paths = {
  * At ordinary map-dot sizes texture is omitted, as before.
  */
 export const graphicInkWeight = graphicInk.weight
-export const softArrowPath = paths.NavigationArrow
+export const softArrowPath = formPath('location', paths.NavigationArrow)
 type InkShape = { d: string; mode: 'stroke' | 'fill'; transform?: string }
 export const graphicGlyphs = {
-  saved: [{ d: 'M12 3.5Q12.6 3.4 13.1 5.1L15.1 9L20.2 9.6Q21.3 9.7 20.4 10.7L16.6 14.1L17.6 19.6Q17.7 20.4 16.8 19.9L12 17.2L7.2 19.7Q6.3 20.3 6.4 19.2L7.5 14.1L3.7 10.5Q2.8 9.7 4 9.5L9.1 9L11.4 4.2Q11.7 3.5 12 3.5Z', mode:'stroke' }],
-  trace: [{ d: 'M4.7 12.9Q7.5 15.5 9.5 17.2Q13.9 11.6 19.5 6.4', mode:'stroke' }],
-  voices: [{ d: 'M4.8 19.1L6.3 14.1Q10.9 9.3 16.2 4.1L19.8 7.8Q14.8 13 10.1 17.8L4.8 19.1Z M6.3 14.1L10.1 17.8', mode:'stroke' }],
+  saved: [{ d: formPath('saved', 'M12 3.5Q12.6 3.4 13.1 5.1L15.1 9L20.2 9.6Q21.3 9.7 20.4 10.7L16.6 14.1L17.6 19.6Q17.7 20.4 16.8 19.9L12 17.2L7.2 19.7Q6.3 20.3 6.4 19.2L7.5 14.1L3.7 10.5Q2.8 9.7 4 9.5L9.1 9L11.4 4.2Q11.7 3.5 12 3.5Z'), mode:'stroke' }],
+  trace: [{ d: formPath('trace', 'M4.7 12.9Q7.5 15.5 9.5 17.2Q13.9 11.6 19.5 6.4'), mode:'stroke' }],
+  voices: [{ d: formPath('voices', 'M4.8 19.1L6.3 14.1Q10.9 9.3 16.2 4.1L19.8 7.8Q14.8 13 10.1 17.8L4.8 19.1Z M6.3 14.1L10.1 17.8'), mode:'stroke' }],
   location: [{ d: softArrowPath, mode:'stroke' }],
-  north: [{ d: 'M12.2 4.2Q12 12 12.1 20.1 M7.4 9.1L12.2 4.2L16.8 9.1', mode:'stroke' }],
-  list: [{ d: 'M4.4 6.5Q12 6.3 19.6 6.5 M4.5 12.1Q10.9 11.8 19.3 12 M4.3 17.6Q9.9 17.8 15.6 17.5', mode:'stroke' }],
-  plus: [{ d: 'M4.8 12Q12.1 12.3 19.2 12 M12.2 4.8Q11.9 12 12.1 19.1', mode:'stroke' }],
+  north: [{ d: formPath('north', 'M12.2 4.2Q12 12 12.1 20.1 M7.4 9.1L12.2 4.2L16.8 9.1'), mode:'stroke' }],
+  list: [{ d: formPath('list', 'M4.4 6.5Q12 6.3 19.6 6.5 M4.5 12.1Q10.9 11.8 19.3 12 M4.3 17.6Q9.9 17.8 15.6 17.5'), mode:'stroke' }],
+  plus: [{ d: formPath('plus', 'M4.8 12Q12.1 12.3 19.2 12 M12.2 4.8Q11.9 12 12.1 19.1'), mode:'stroke' }],
   trash: [{ d: 'M5.1 7.4L19.1 7.3 M8.4 7.2L8.6 4.5L15.5 4.6L15.7 7.3 M7.1 8.5L8 19.5Q12.2 20 16.1 19.5L17 8.7', mode:'stroke' }],
 } satisfies Record<string, InkShape[]>
 /** One material for both old symbols and new silhouettes. The filter is
@@ -82,7 +83,7 @@ function makeIcon(name: keyof typeof paths) {
   return function DrawnIcon({ size = 24, weight = 'regular', ...props }: DrawnProps) {
     const active = weight === 'fill'
     return <InkSvg width={size} height={size} stroke="currentColor" strokeWidth={graphicInkWeight} {...props}>
-      {active && name === 'CheckCircle' ? <><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><path d="M7.8 12L10.5 15.1L16.5 8.9" stroke="var(--drawn-icon-cutout, var(--paper))"/></> : <path d={paths[name]} fill="none" strokeWidth={active && name === 'Sneaker' ? 2.7 : graphicInkWeight}/>}
+      {active && name === 'CheckCircle' ? <><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><path d="M7.8 12L10.5 15.1L16.5 8.9" stroke="var(--drawn-icon-cutout, var(--paper))"/></> : <path d={formPath(name === 'NavigationArrow' ? 'location' : name, paths[name])} fill="none" strokeWidth={active && name === 'Sneaker' ? 2.7 : graphicInkWeight}/>}
     </InkSvg>
   }
 }
