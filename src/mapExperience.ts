@@ -6,12 +6,6 @@ type Place = Readonly<{ id: string; coordinates: [number, number] }>
 export const VOICE_KEY = 'sgm-map-voices-v1'
 export const VOICE_LIMIT = 80
 export const VOICE_TEXT_LIMIT = 80
-export const VOICE_MAP_LABEL_LIMIT = 36
-// The map shows a compact excerpt while the editor/index retain full text.
-export function voiceMapLabel(text: string): string {
-  const chars = Array.from(text.trim().replace(/\s+/g, ' '))
-  return chars.length > VOICE_MAP_LABEL_LIMIT ? chars.slice(0,VOICE_MAP_LABEL_LIMIT).join('').trimEnd() + '…' : chars.join('')
-}
 const empty = (): GeoJSON.FeatureCollection => ({ type: 'FeatureCollection', features: [] })
 const validCoordinates = (value: unknown): value is [number, number] => Array.isArray(value) && value.length === 2 && value.every(v => typeof v === 'number' && Number.isFinite(v)) && Math.abs(value[0]) <= 180 && Math.abs(value[1]) <= 90
 export function readMapVoices(storage: Pick<Storage,'getItem'>): MapVoice[] {
@@ -32,7 +26,7 @@ export function createExperienceFeatures(mode: ExperienceMode, places: readonly 
   const result = empty()
   if (mode === 'browse') return result
   if (mode === 'voices') {
-    for (const voice of voices) result.features.push({ type:'Feature', geometry:{type:'Point',coordinates:voice.coordinates}, properties:{kind:'voice',id:voice.id,text:voice.text,label:voiceMapLabel(voice.text)} })
+    for (const voice of voices) result.features.push({ type:'Feature', geometry:{type:'Point',coordinates:voice.coordinates}, properties:{kind:'voice',id:voice.id,text:voice.text} })
     return result
   }
   const groups = new Map<string,Place[]>()
