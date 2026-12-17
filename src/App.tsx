@@ -920,6 +920,8 @@ function App() {
   const surfaceState = collectionOpen ? 'collection' : expanded ? 'detail' : selected ? 'preview' : searchOpen ? 'search' : 'explore'
   const activeInstrument:InstrumentMode = experienceMode === 'browse' ? 'explore' : experienceMode
   const instrumentTarget = buildings.find(b=>b.id===instrumentFocusId)
+  const reading = activeInstrument === 'explore' ? instrumentTarget : undefined
+  const isSaved = !!reading && !!experienceSnapshot.buildings[reading.id]?.saved
 
   const savedCount = buildings.filter(b=>experienceSnapshot.buildings[b.id]?.saved).length
   const visitedCount = buildings.filter(b=>experienceSnapshot.buildings[b.id]?.visited).length
@@ -1360,6 +1362,8 @@ function App() {
       const reviewParams = new URLSearchParams(window.location.search)
       const studyCamera = getCartographyStudyCamera(reviewParams.get('cartographyPreview'))
       const reviewZoom = studyCamera ? getCartographyReviewZoom(reviewParams.get('cartographyZoom')) : null
+      // Start with a walkable area around Tanjong Pagar. Home still fits the island.
+      const areaZoom = Math.log2(40075017 * mapContainer.current.clientWidth / (512 * 1800))
       map = new maplibregl.Map({
         container: mapContainer.current,
         style: 'https://tiles.openfreemap.org/styles/liberty',
@@ -1368,7 +1372,9 @@ function App() {
           ? { center: studyCamera.center, zoom: reviewZoom ?? studyCamera.zoom }
           : restoredState
             ? { center: restoredState.center, zoom: restoredState.zoom }
-            : { bounds: overviewBounds, fitBoundsOptions: { padding: overviewPadding, maxZoom: 12 } }),
+            : interactionStudy && !requestedSelectedId
+              ? { center: [103.8451, 1.2791] as Coordinates, zoom: Math.min(14.5, Math.max(13, areaZoom)) }
+              : { bounds: overviewBounds, fitBoundsOptions: { padding: overviewPadding, maxZoom: 12 } }),
         bearing: restoredState?.bearing ?? 0,
         pitch: 0,
         minPitch: 0,
@@ -2097,11 +2103,8 @@ function App() {
         <div className="instrument-head">
           <button ref={settingsTriggerRef} type="button" className="instrument-utility" aria-label={locale==='ja'?'設定':'Settings'} aria-haspopup="dialog" onClick={openSettings}><Gear size={25} aria-hidden="true"/></button>
           <div className="instrument-heading" aria-live="polite">
-            {instrumentTarget && activeInstrument==='explore' ?
-              <button type="button" className="instrument-place" onClick={()=>chooseBuilding(instrumentTarget,true)}>
-                <strong>{getBuildingCopy(locale,instrumentTarget.id,instrumentTarget.name).name}</strong>
-                <small>{getBuildingCopy(locale,instrumentTarget.id,instrumentTarget.name).previewArchitectCredit ?? getBuildingCopy(locale,instrumentTarget.id,instrumentTarget.name).architectCredit}{instrumentTarget.completionYear?' · '+instrumentTarget.completionYear:''}</small>
-              </button> : null}
+            {reading && <PlaceCaption building={reading} locale={locale} t={t}
+              onDetails={()=>chooseBuilding(reading)}/>}
           </div>
           <button ref={searchTriggerRef} type="button" className="instrument-utility" onClick={openSearch} aria-label={t.searchLabel}><MagnifyingGlass size={25} aria-hidden="true"/></button>
         </div>
@@ -2116,6 +2119,22 @@ function App() {
 
           <div className="instrument-secondary">
             <button ref={voiceIndexTriggerRef} className="instrument-utility instrument-list" type="button" aria-label={activeInstrument==='voices'?(locale==='ja'?'メモ一覧':'Notes'):(activeInstrument==='trace'?(locale==='ja'?'訪問一覧':'Visited list'):(locale==='ja'?'保存一覧':'Saved list'))} onClick={()=>activeInstrument==='voices'?setVoiceIndexOpen(v=>!v):openCollection(activeInstrument==='trace'?'visited':'saved')}><ListMark size={21} aria-hidden="true"/></button>
+            {reading && <>
+              <a className="instrument-utility place-images" href={lookup(reading.name, true)}
+                aria-label={t.imageSearch} title={t.imageSearch} target="_blank" rel="noreferrer">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <MarkerInk d="M3 5Q11 4 21 5L21 19Q12 20 3 19ZM3 16L9 10L15 17M13 15L17 11L21 16" width={1.9}/>
+                  <circle cx="15" cy="8.5" r="1.45" fill="currentColor"/>
+                </svg>
+              </a>
+              <button className="instrument-utility place-save" type="button" aria-pressed={isSaved}
+                aria-label={t.wantToVisit} title={t.wantToVisit}
+                onClick={()=>recordInstrument(reading,'explore',!collectionStateStore.getBuildingState(reading.id).saved)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <MarkerInk d="M6 3Q12 2.5 18 3L18.4 21L12 16.4L5.7 21Z" width={isSaved?0:2.15}/>
+                </svg>
+              </button>
+            </>}
             <button className="instrument-utility" disabled={!instrumentUndo} style={{visibility:instrumentUndo?'visible':'hidden'}} type="button" aria-label={locale==='ja'?'直前の記録を取り消す':'Undo last record edit'} onClick={undoInstrument}><InkSvg width={25} height={25} aria-hidden="true"><path d="M19 21V8C19 2 9 2 9 8V10M4 7L9 12L14 7" stroke="currentColor" strokeWidth="1.8" fill="none"/></InkSvg></button>
           </div>
           <div className="instrument-main-row">
@@ -2575,6 +2594,33 @@ function WeatherGlyph({ condition }: { condition: string | null }) {
 }
 
 type LocalizedProps = { building: Building; locale: Locale; t: Translation }
+
+function lookup(name: string, images = false) {
+  return 'https://www.google.com/search?' + (images ? 'tbm=isch&' : '') +
+    'q=' + encodeURIComponent(name + ' Singapore architecture')
+}
+
+function PlaceCaption({building:b,locale,t,onDetails}:LocalizedProps & {onDetails:()=>void}) {
+  const copy = getBuildingCopy(locale,b.id,b.name)
+  const credit = copy.previewArchitectCredit ?? copy.architectCredit
+  const tags = getPerspectiveIds(b.id).map(id=>perspectives.find(p=>p.id===id)?.[locale])
+  const facts = [t.types[b.buildingType], ...tags].filter(Boolean).join(' · ')
+  return <div className="place-caption">
+    <a href={lookup(b.name)} target="_blank" rel="noreferrer" title={copy.name}>
+      <span>{copy.name}</span>{b.completionYear && <time>{b.completionYear}</time>}
+    </a>
+    <a href={lookup(b.architects.join(' '))} target="_blank" rel="noreferrer" title={copy.architectCredit}>
+      <span>{credit}</span><ArrowSquareOut size={13} aria-hidden="true"/>
+    </a>
+    <div className="place-facts">
+      <button type="button" onClick={onDetails} title={facts} aria-label={facts+' · '+(locale==='ja'?'詳細':'Details')}>
+        <span>{facts}</span> ›
+      </button>
+      {b.pdaAwardYear && b.pdaAwardSource &&
+        <a href={b.pdaAwardSource} target="_blank" rel="noreferrer">P*DA {b.pdaAwardYear} ↗</a>}
+    </div>
+  </div>
+}
 
 function PerspectiveGlyph({ id }: { id: PerspectiveId }) {
   const p = perspectives.find(item => item.id === id)
