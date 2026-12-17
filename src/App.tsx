@@ -1025,6 +1025,9 @@ function App() {
   // The last compass sample is also the reading order once the eye closes.
   const pagesRef=useRef<{id:string;meters:number;bearing:number}[]>([])
   const lookSession=useRef(0)
+  // MapLibre installs its click handler once. Use the same committed action
+  // as the eye button, without capturing the initial compass state.
+  const scanTap=useRef<(() => void)|null>(null)
   const lookFilter=useRef(emphasis)
   lookFilter.current=emphasis
   const looking=look==='live'||look==='held'
@@ -1156,18 +1159,22 @@ function App() {
     }
   },[look,lookContext,stopLook,compassMissing,ja])
   const scanning=lookContext && (look==='waiting'||look==='live')
+  useLayoutEffect(()=>{
+    scanTap.current=scanning?pressEyes:null
+    return ()=>{scanTap.current=null}
+  })
   const farFocus=!!reading && distant.has(reading.id)
   const scanName=scanning && reading?getBuildingCopy(locale,reading.id,reading.name).name:''
   const pageCount=look==='held'?pagesRef.current.length:0
   const pageNumber=pageCount?pagesRef.current.findIndex(p=>p.id===instrumentFocusId)+1:0
-  const eyeLabel=look==='live' && range>0 ? (ja?'方向を固定':'Hold direction')
+  const eyeLabel=look==='live' && range>0 ? (ja?'タップで方向を固定':'Tap to lock direction')
     :look==='held' ? (pageCount>1
       ? (ja?'左右になぞって建築を切替、タップで追従を再開':'Swipe to browse matches, tap to resume compass')
       : (ja?'追従を再開':'Resume compass'))
     :look!=='off' ? (ja?'探索を終了':'Exit compass')
     : (ja?'向いている方向の建築を探す':'Find buildings ahead')
   const lookStatus=look==='waiting'||(look==='live'&&!range)?(ja?'方位を確認中…':'Finding direction…'):
-    looking ? (look==='held'?(ja?'固定':'Held'):(ja?'前方':'Ahead'))+' · '+
+    looking ? (look==='held'?(ja?'固定':'Locked'):(ja?'前方':'Ahead'))+' · '+
       (range>0?(ja?'約 ':'~')+range+' m'+(pageCount>1?' · '+pageNumber+'/'+pageCount:''):(ja?'候補なし':'No matches')):''
 
 
@@ -1635,6 +1642,9 @@ function App() {
 
       map.on('click', (event) => {
         if (voiceDraftRef.current) return
+        // A map tap during a scan holds the current sighting, even over a
+        // different building. Let MapLibre distinguish taps from drags.
+        if(scanTap.current){scanTap.current();return}
         if (!selectedIdRef.current&&!collectionOpenRef.current&&experienceModeRef.current!=='browse'){
           touchInstrument(map,event.point.x,event.point.y,experienceModeRef.current)
           return
@@ -1714,7 +1724,7 @@ function App() {
     // Keep its normal zoom gesture on open ground, never on a building.
     const guardZoom = (e:maplibregl.MapTouchEvent|maplibregl.MapMouseEvent)=>{
       const near=experienceModeRef.current==='voices'||mapVoicesRef.current.some(v=>map.project(v.coordinates).dist(e.point)<=24)||buildings.some(b=>map.project(b.coordinates).dist(e.point)<=24)
-      if(near) map.doubleClickZoom.disable()
+      if(scanTap.current || near) map.doubleClickZoom.disable()
       else if(!map.doubleClickZoom.isEnabled()) map.doubleClickZoom.enable()
     }
     if(interactionStudy){
@@ -2206,6 +2216,23 @@ function App() {
         .scanning .user-location-marker--soft-arrow svg {scale:1.2}
         .scanning .instrument-dock {height:48px;grid-template-rows:0 48px}
         .scanning .instrument-secondary {min-height:0;overflow:hidden}
+        .scanning .tool-explore > svg {
+          width:46px; height:46px; transform-origin:center; transition:none;
+        }
+        .scanning .scan-hint {
+          position:absolute; bottom:calc(100% + 6px); left:0; right:0;
+          color:var(--ink); text-align:center; pointer-events:none;
+          font:500 16px/1.3 var(--font-ui);
+          text-shadow:0 0 2px var(--paper),0 0 4px var(--paper),0 0 6px var(--paper);
+        }
+        @media (prefers-reduced-motion:no-preference) {
+          @keyframes open-eyes {
+            from {scale:.74}
+            62% {scale:1.075}
+            to {scale:1}
+          }
+          .scanning .tool-explore > svg {animation:open-eyes 230ms cubic-bezier(.2,.72,.32,1) both}
+        }
         @media (max-height:500px) {
           .scanning .instrument-head {top:env(safe-area-inset-top);height:52px}
           .scanning .scan-name {font-size:18px}
@@ -2322,6 +2349,9 @@ function App() {
             {mapVoices.slice().reverse().map(v=><button type="button" key={v.id} onClick={()=>{setVoiceIndexOpen(false);mapRef.current?.easeTo({center:v.coordinates,zoom:Math.max(15,mapRef.current.getZoom()),duration:motionDuration(250)})}}><span>{v.title||v.text.split('\n')[0]||v.coordinates.slice().reverse().map(n=>n.toFixed(5)).join(', ')}</span></button>)}
           </section>}
 
+          {scanning && range>0 && <span className="scan-hint" aria-hidden="true">
+            {ja?'タップで固定':'Tap to lock'}
+          </span>}
           <div className="instrument-secondary">
             <button ref={voiceIndexTriggerRef} className="instrument-utility instrument-list" type="button" aria-label={activeInstrument==='voices'?(locale==='ja'?'自分の点':'My places'):(activeInstrument==='trace'?(locale==='ja'?'訪問一覧':'Visited list'):(locale==='ja'?'保存一覧':'Saved list'))} onClick={()=>activeInstrument==='voices'?setVoiceIndexOpen(v=>!v):openCollection(activeInstrument==='trace'?'visited':'saved')}><ListMark size={21} aria-hidden="true"/></button>
             {reading && <>
