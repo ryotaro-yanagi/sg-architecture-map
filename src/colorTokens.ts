@@ -277,15 +277,15 @@ export const defaultColorTokens: ColorTokens = {
 export const cloneColorTokens = (tokens: ColorTokens = defaultColorTokens): ColorTokens =>
   structuredClone(tokens)
 
-// Soft Polychromy: the user's preferred seven-color reference, adapted by
-// appearance and surface area. A darker red shade is used for thin controls.
+// Paper and ink set the contrast. Water and vegetation are quiet washes.
+// The pen colour identifies personal points across the map, tool and editor.
 export const softPolychromy = {
-  day: { paper: '#F2F0E8', ink: '#354C4D', nature: '#B5D49B', forest: '#86BBA5', water: '#A4CAD9', red: '#E65B4D', sun: '#EACB65' },
-  night: { paper: '#202D2E', ink: '#DCE7DD', nature: '#3E5540', forest: '#35594F', water: '#30494F', red: '#FF9385', sun: '#EACB65' },
+  day: { paper: '#FCFCFA', ink: '#191A1C', nature: '#E3EAE3', forest: '#CCD9D0', water: '#9ABEC8', pen: '#264BC2', sun: '#191A1C' },
+  night: { paper: '#161719', ink: '#F7F7F4', nature: '#26322C', forest: '#32443B', water: '#233440', pen: '#9BB6FF', sun: '#F7F7F4' },
 } as const
 export const interactionBaseColors = {
-  day: { ...softPolychromy.day, key: blendHex('#000000', softPolychromy.day.red, 0.34) },
-  night: { ...softPolychromy.night, key: softPolychromy.night.red },
+  day: { ...softPolychromy.day, key: softPolychromy.day.pen },
+  night: { ...softPolychromy.night, key: softPolychromy.night.pen },
 } as const
 
 export const createInteractionStudyTokens = (): ColorTokens => {
@@ -294,10 +294,10 @@ export const createInteractionStudyTokens = (): ColorTokens => {
     const day = scheme === 'day'
     const { paper, ink, nature, forest, water: blue, key } = interactionBaseColors[scheme]
     const neutral = (amount: number) => blendHex(ink, paper, amount)
-    const land = neutral(day ? 0.04 : 0.05)
+    const land = neutral(day ? 0.034 : 0.05)
     const water = day ? blendHex(blue, paper, 0.5) : blue
     const building = neutral(day ? 0.13 : 0.20)
-    const label = neutral(day ? 0.82 : 0.92)
+    const label = neutral(day ? 0.66 : 0.77)
     result[scheme] = createColorScheme(
       { background: paper, foreground: ink, accent: key },
       {
@@ -315,7 +315,7 @@ export const createInteractionStudyTokens = (): ColorTokens => {
         water, waterway: water, building, buildingOutline: building,
         roadMinor: neutral(day ? 0.015 : 0.12),
         roadMajor: neutral(day ? 0 : 0.20),
-        roadMotorway: neutral(day ? 0.24 : 0.25), roadCasing: land,
+        roadMotorway: neutral(day ? 0.165 : 0.21), roadCasing: land,
       },
     )
   }

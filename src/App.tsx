@@ -25,12 +25,12 @@ import { perspectives, getPerspectiveIds, getPerspectiveEvidence } from './persp
 import type { PerspectiveId } from './perspectives'
 import { addInitialVisitDate, createArchitectureRecordGroups, getWantToVisitBuildings } from './architectureRecord'
 import { collectionStateStore } from './collection'
-import { canMarkDirectly, createExperienceFeatures, readMapVoices, writeMapVoices, VOICE_LIMIT, VOICE_TEXT_LIMIT } from './mapExperience'
+import { canMarkDirectly, createExperienceFeatures, readMapVoices, writeMapVoices, VOICE_LIMIT, VOICE_TEXT_LIMIT, PLACE_TITLE_LIMIT } from './mapExperience'
 import type { ExperienceMode, MapVoice } from './mapExperience'
 import type { BuildingCollectionState } from './collectionState'
 import { advancePlace, visiblePlaceOrder, type InstrumentMode } from './instrumentNavigation'
 import { InstrumentTool } from './InstrumentTool'
-import { InkLayer, MarkerInk, bookmarkPath } from './InkLayer'
+import { InkLayer, MarkerInk, flagPath } from './InkLayer'
 
 import type { CollectionUpdate } from './collection'
 import { canShareRecordFile, createShareRecordFile, generateShareRecordPng, SHARE_RECORD_FILENAME } from './shareRecordExport'
@@ -565,10 +565,15 @@ const applyMapStructure = (map: MapLibreMap) => {
     }
     if (id === 'tunnel_path_pedestrian') setPaint(map, id, 'line-opacity', 0.45)
   })
-  // Restore named rail stations only; retain the general POI suppression.
-  applyRailStationLabels(map)
+  // Station graphics are off on the integrated architecture map.
+  if(showRail())applyRailStationLabels(map)
+  else for(const layer of layers){
+    if(/railway|_(major|transit)_rail|poi_transit/.test(layer.id))
+      map.setLayoutProperty(layer.id,'visibility','none')
+  }
 }
 
+const showRail=()=>isMrtNetworkEnabled(window.location.search)||isMrtPilotEnabled(window.location.search)
 const applyMapColors = (map: MapLibreMap, palette: MapPalette) => {
   setPaint(map, 'background', 'background-color', palette.background)
   setPaint(map, 'park', 'fill-color', palette.park)
@@ -837,7 +842,7 @@ function App() {
   const [query, setQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState<MapCategory[]>([])
   const [perspectiveFilter, setPerspectiveFilter] = useState<PerspectiveId[]>([])
-  const [categoryMode, setCategoryMode] = useState<'perspectives' | 'types'>('perspectives')
+  const [categoryMode, setCategoryMode] = useState<'perspectives' | 'types'>('types')
   const [experienceMode, setExperienceMode] = useState<ExperienceMode>('explore')
   const [instrumentFocusId,setInstrumentFocusId] = useState<string|null>(null)
 
@@ -862,34 +867,11 @@ function App() {
   const voiceToolRef = useRef<HTMLButtonElement>(null)
   const voiceIndexTriggerRef = useRef<HTMLButtonElement>(null)
   const voiceIndexPanelRef = useRef<HTMLElement>(null)
-  const [voiceAnchor,setVoiceAnchor] = useState({x:0,y:0})
-  const [voiceKeyboardInset, setVoiceKeyboardInset] = useState(0)
+
   const voiceEditing = voiceDraft !== null
   useEffect(() => {
     if (voiceIndexOpen) voiceIndexPanelRef.current?.querySelector<HTMLButtonElement>('button')?.focus({preventScroll:true})
   },[voiceIndexOpen])
-  useEffect(() => {
-    const map = mapRef.current
-    if (!map || !voiceDraft) return
-    const coordinates = voiceDraft.coordinates
-    const update = () => {
-      const p = map.project(coordinates)
-      setVoiceAnchor({x:p.x,y:p.y})
-    }
-    update()
-    map.on('move',update)
-    map.on('resize',update)
-    return () => {map.off('move',update);map.off('resize',update)}
-  },[voiceDraft?.id,voiceDraft?.coordinates])
-  useEffect(() => {
-    const viewport = window.visualViewport
-    if (!voiceEditing || !viewport) { setVoiceKeyboardInset(0); return }
-    const update = () => setVoiceKeyboardInset(Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop))
-    update()
-    viewport.addEventListener('resize',update)
-    viewport.addEventListener('scroll',update)
-    return () => { viewport.removeEventListener('resize',update); viewport.removeEventListener('scroll',update) }
-  }, [voiceEditing])
   const [searchOpen, setSearchOpen] = useState(false)
   const [textSearch, setTextSearch] = useState(false)
   const [collectionOpen, setCollectionOpen] = useState(getRequestedCollectionState)
@@ -997,7 +979,7 @@ function App() {
     const map = mapRef.current
     const source = map?.getSource('sgm-experience') as GeoJSONSource | undefined
     if (!map || !source) return
-    const features = createExperienceFeatures(experienceMode, buildings, experienceSnapshot, mapVoices)
+    const features = createExperienceFeatures(experienceMode, buildings, experienceSnapshot, mapVoices.map(v=>({...v,text:v.title??''})))
     if (experienceMode === 'voices' && voiceDraft) {
       features.features.push({type:'Feature',geometry:{type:'Point',coordinates:voiceDraft.coordinates},properties:{kind:'voice-draft'}})
     }
@@ -1005,7 +987,7 @@ function App() {
     installExperienceMarks(map,activeColorTokens.interaction.selectedIndicator)
     setPaint(map,'sgm-trace-line','line-color',activeColorTokens.interaction.selectedIndicator)
     setPaint(map,'sgm-voice-dot','circle-color',activeColorTokens.interaction.selectedIndicator)
-    setPaint(map,'sgm-voice-label','text-color',activeColorTokens.typography.primary)
+    setPaint(map,'sgm-voice-label','text-color',activeColorTokens.interaction.identity)
     setPaint(map,'sgm-voice-label','text-halo-color',activeColorTokens.neutral.canvas)
     setPaint(map,'sgm-voice-draft','circle-stroke-color',activeColorTokens.interaction.selectedIndicator)
   }, [experienceMode, experienceSnapshot, mapVoices, voiceDraft?.coordinates, initialMapState, activeColorTokens])
@@ -1025,34 +1007,42 @@ function App() {
     setPerspectiveFilter([])
     searchInputRef.current?.blur()
   }
-  const startVoice = (coordinates: Coordinates, existing?: MapVoice) => {
-    if (!existing && mapVoicesRef.current.length >= VOICE_LIMIT) {
-      setNotice(locale === 'ja' ? '言葉の上限に達しました。既存の言葉を編集してください。' : 'Voice limit reached. Edit or remove an existing voice.')
-      return
+  const persistPlaces=(next:MapVoice[])=>{
+    try{
+      if(!writeMapVoices(window.localStorage,next))throw Error('storage')
+      setInstrumentUndo({kind:'voice',before:mapVoicesRef.current,after:next})
+      mapVoicesRef.current=next
+      setMapVoices(next)
+      return true
+    }catch{
+      if(voiceDraftRef.current)setVoiceError(true)
+      else setNotice(t.collectionSaveError)
+      return false
     }
+  }
+  const startVoice = (coordinates: Coordinates, existing?: MapVoice) => {
     setVoiceError(false)
     setNotice(null)
     setVoiceIndexOpen(false)
-    const p = mapRef.current?.project(coordinates)
-    if (p) setVoiceAnchor({x:p.x,y:p.y})
-    setVoiceDraft(existing ?? { id: crypto.randomUUID?.() ?? String(Date.now()) + Math.random().toString(36).slice(2), coordinates, text: '' })
+    if(existing){setVoiceDraft(existing);return}
+    if(mapVoicesRef.current.length >= VOICE_LIMIT){
+      setNotice(locale==='ja'?'自分の点は80件までです':'Maximum of 80 personal places')
+      return
+    }
+    const place={id:crypto.randomUUID?.() ?? Date.now()+'-'+Math.random(),coordinates,title:'',text:''}
+    persistPlaces([...mapVoicesRef.current,place])
   }
-  const closeVoiceEditor = () => {
+  const closeVoiceEditor=()=>{
     setVoiceDraft(null)
     setVoiceError(false)
     window.requestAnimationFrame(()=>voiceToolRef.current?.focus({preventScroll:true}))
   }
-  const saveVoice = (remove = false) => {
-    if (!voiceDraft) return
-    const text = voiceDraft.text.trim()
-    if (!remove && !text) return
-    const next = [...mapVoices.filter(v => v.id !== voiceDraft.id), ...(!remove ? [{ ...voiceDraft, text }] : [])]
-    try {
-      if (!writeMapVoices(window.localStorage,next)) throw Error('storage')
-      setInstrumentUndo({kind:'voice',before:mapVoices,after:next})
-      setMapVoices(next)
-      closeVoiceEditor()
-    } catch { setVoiceError(true) }
+  const saveVoice=(remove=false)=>{
+    if(!voiceDraft)return
+    const edited={...voiceDraft,title:voiceDraft.title?.trim()??'',text:voiceDraft.text.trim()}
+    const next=remove ? mapVoicesRef.current.filter(v=>v.id!==edited.id)
+      : mapVoicesRef.current.map(v=>v.id===edited.id?edited:v)
+    if(persistPlaces(next))closeVoiceEditor()
   }
 
   const openCollection = (tab: CollectionTab) => {
@@ -1108,20 +1098,29 @@ function App() {
     setShareOpen(false)
   }
 
+  const showOnMap=(building:Building,keyboard:boolean)=>{
+    setExpanded(false)
+    setSelectedId(null)
+    setSearchOpen(false)
+    setExperienceMode('explore')
+    setQuery('')
+    setTextSearch(false)
+    setInstrumentFocusId(building.id)
+    searchInputRef.current?.blur()
+    window.requestAnimationFrame(()=>{
+      const map=mapRef.current
+      if(map)map.easeTo({center:building.coordinates,zoom:Math.max(14,map.getZoom()),duration:motionDuration(300)})
+      if(keyboard)visitTriggerRef.current?.focus({preventScroll:true})
+    })
+  }
   const chooseCollectionBuilding = (building: Building, keyboardActivated: boolean) => {
     const url = new URL(window.location.href)
-    url.searchParams.delete('view')
-    url.searchParams.delete('collectionTab')
-    url.searchParams.delete('share')
-    url.searchParams.set('selected', building.id)
-    url.searchParams.set('sheet', 'compact')
-    window.history.replaceState({ ...window.history.state, sgmCollection: false, sgmShare: false }, '', url)
-    collectionFocusTargetRef.current = keyboardActivated ? 'preview' : null
+    for(const key of ['view','collectionTab','share','selected','sheet'])url.searchParams.delete(key)
+    window.history.replaceState({ ...window.history.state, sgmCollection:false,sgmShare:false }, '', url)
+    collectionFocusTargetRef.current=null
     setShareOpen(false)
     setCollectionOpen(false)
-    setSelectedId(building.id)
-    setExpanded(false)
-    window.requestAnimationFrame(() => revealBuilding(mapRef.current, building.coordinates))
+    showOnMap(building,keyboardActivated)
   }
 
   const releasePreview = () => {
@@ -1340,9 +1339,6 @@ function App() {
         updateMarkerImages(map, colorTokensRef.current.day.architecture, 'day', () => !disposed, interactionStudy),
         updateMarkerImages(map, colorTokensRef.current.night.architecture, 'night', () => !disposed, interactionStudy),
       ])
-      // Default: approved full MRT network. Use ?mrtNetwork=0 for legacy
-      // railway labels, or ?mrtPilot=1 for the former five-station study.
-      // Never mount both independent variants together.
       if (isMrtNetworkEnabled(window.location.search)) {
         try {
           disposeMrtNetwork = installMrtNetwork(map, colorTokensRef.current, initialScheme)
@@ -1402,7 +1398,7 @@ function App() {
       map.addLayer({ id:'sgm-voice-draft', type:'circle', source:'sgm-experience', filter:['==',['get','kind'],'voice-draft'], paint:{'circle-radius':12,'circle-opacity':0,'circle-stroke-color':initialTokens.interaction.selectedIndicator,'circle-stroke-width':2} })
       applyMapTheme(map, initialTokens, nightPreviewRef.current, interactionStudy)
       // Retain hit testing and the original color lab. On the map a single layer owns all architectural marks.
-      if(interactionStudy)for(const id of ['building-dots','building-pins','building-pin-selected','building-labels','sgm-explore-ring','sgm-trace-point','sgm-voice-label','sgm-voice-dot','sgm-voice-draft','sgm-trace-line']){
+      if(interactionStudy)for(const id of ['building-dots','building-pins','building-pin-selected','building-labels','sgm-explore-ring','sgm-trace-point','sgm-voice-dot','sgm-voice-draft','sgm-trace-line']){
         map.setLayoutProperty(id,'visibility','none')
       }
       applyProductionTypeScaleToMap(map)
@@ -1521,7 +1517,7 @@ function App() {
     // MapLibre consumes the second touch before click on a double-tap.
     // Keep its normal zoom gesture on open ground, never on a building.
     const guardZoom = (e:maplibregl.MapTouchEvent|maplibregl.MapMouseEvent)=>{
-      const near=buildings.some(b=>map.project(b.coordinates).dist(e.point)<=24)
+      const near=experienceModeRef.current==='voices'||mapVoicesRef.current.some(v=>map.project(v.coordinates).dist(e.point)<=24)||buildings.some(b=>map.project(b.coordinates).dist(e.point)<=24)
       if(near) map.doubleClickZoom.disable()
       else if(!map.doubleClickZoom.isEnabled()) map.doubleClickZoom.enable()
     }
@@ -1633,7 +1629,7 @@ function App() {
       if(JSON.stringify(mapVoicesRef.current)!==JSON.stringify(instrumentUndo.after)){setInstrumentUndo(null);return}
       try{
         if(!writeMapVoices(window.localStorage,instrumentUndo.before))throw Error('storage')
-        setMapVoices(instrumentUndo.before)
+        mapVoicesRef.current=instrumentUndo.before;setMapVoices(instrumentUndo.before)
       }catch{setNotice(t.collectionSaveError);return}
     }
     setInstrumentUndo(null)
@@ -1644,6 +1640,23 @@ function App() {
       return {building,distance:Math.hypot(p.x-x,p.y-y)}
     }).filter(p=>p.distance<=24).sort((a,b)=>a.distance-b.distance)
     const nearest=candidates[0]?.building
+    if(mode==='voices'||mode==='explore'){
+      if(voiceIndexPanelRef.current){setVoiceIndexOpen(false);return}
+      const hit=mapVoicesRef.current.map(v=>{
+        const q=map.project(v.coordinates)
+        const linked=buildings.some(b=>b.coordinates[0]===v.coordinates[0]&&b.coordinates[1]===v.coordinates[1])
+        return {v,d:Math.hypot(q.x+(linked?10:0)-x,q.y-(linked?10:0)-y)}
+      }).sort((a,b)=>a.d-b.d)[0]
+      if(hit && hit.d<=16 && (mode==='voices'||!nearest||hit.d<candidates[0].distance)){
+        startVoice(hit.v.coordinates,hit.v)
+        return
+      }
+      if(mode==='voices'){
+        const position=map.unproject([x,y]).wrap()
+        startVoice([position.lng,position.lat])
+        return
+      }
+    }
     if(mode==='explore'){
       if(nearest && nearest.id===focusRef.current){
         detailOrigin.current=nearest.id
@@ -1658,13 +1671,6 @@ function App() {
       return
     }
     setInstrumentFocusId(null)
-    if(mode==='voices'){
-      const hit=mapVoicesRef.current.map(v=>{
-        const q=map.project(v.coordinates)
-        return {v,d:Math.hypot(q.x+7-x,q.y-7-y)}
-      }).sort((a,b)=>a.d-b.d)[0]
-      if(hit&&hit.d<=15){startVoice(hit.v.coordinates,hit.v);return}
-    }
     if(nearest&&!canMarkDirectly(map.getZoom(),candidates.map(c=>c.distance),markerSwitchZoom)){
       if(map.getZoom()<map.getMaxZoom()-.01){
         map.easeTo({center:nearest.coordinates,zoom:Math.max(markerSwitchZoom+.5,map.getZoom()+1.6)})
@@ -1675,9 +1681,6 @@ function App() {
       if(nearest)recordInstrument(nearest,'trace',!collectionStateStore.getBuildingState(nearest.id).visited)
       return
     }
-    const p=map.unproject([x,y]).wrap()
-    const coordinates:Coordinates=nearest?.coordinates??[p.lng,p.lat]
-    startVoice(coordinates,mapVoicesRef.current.find(v=>v.coordinates[0]===coordinates[0]&&v.coordinates[1]===coordinates[1]))
   }
   const dropInstrument=(x:number,y:number,mode:InstrumentMode)=>{
     const map=mapRef.current,hit=document.elementFromPoint(x,y)
@@ -1859,7 +1862,7 @@ function App() {
     searchInputRef.current?.blur()
     setSearchOpen(false)
     setQuery('')
-    if (!categoryFilter.length && !perspectiveFilter.length) setExperienceMode('explore')
+    setExperienceMode('explore')
     window.requestAnimationFrame(() => searchTriggerRef.current?.focus({ preventScroll: true }))
   }
 
@@ -1929,10 +1932,10 @@ function App() {
       if(point){
         const element=document.createElement('div')
         element.className='user-location-marker user-location-marker--soft-arrow'
-        element.setAttribute('aria-label',locale==='ja'?'現在地':'Your current location')
-        element.setAttribute('role','img')
-        element.innerHTML=createSoftArrowSvg()
-        userMarkerRef.current=new maplibregl.Marker({element,anchor:'center'}).setLngLat(point).addTo(map)
+        element.setAttribute('aria-label', locale === 'ja' ? '現在地' : 'Your current location')
+        element.setAttribute('role', 'img')
+        element.innerHTML = createSoftArrowSvg()
+        userMarkerRef.current=new maplibregl.Marker({ element, anchor: 'center' }).setLngLat(point).addTo(map)
       }
       if(point || !automatic){
         setInstrumentFocusId(null)
@@ -1988,11 +1991,11 @@ function App() {
               />
               {hasSearchQuery && <button className="icon-button small" onClick={() => { setQuery(''); searchInputRef.current?.focus() }} aria-label={t.clearSearch}><X aria-hidden="true" size={16} weight="regular" /></button>}
             </div>
-            <button type="button" className="icon-button" onClick={() => { if (textSearch) { searchInputRef.current?.blur(); setQuery(''); setTextSearch(false) } else closeSearch() }} aria-label={textSearch ? (locale === 'ja' ? 'カテゴリーに戻る' : 'Back to categories') : t.cancelSearch}><X aria-hidden="true" size={20} weight="regular" /></button>
+            <button type="button" className="icon-button" onClick={closeSearch} aria-label={t.cancelSearch}><X aria-hidden="true" size={20}/></button>
           </div>
           {searchOpen && (
             <div className="search-results" id="search-results" aria-label={t.searchResults}>
-              {!textSearch && <><div className="perspective-mode" role="group" aria-label={locale === 'ja' ? '分類方法' : 'Classification'}><button type="button" aria-pressed={categoryMode === 'perspectives'} onClick={() => setCategoryMode('perspectives')}>{locale === 'ja' ? '視点' : 'Perspectives'}</button><button type="button" aria-pressed={categoryMode === 'types'} onClick={() => setCategoryMode('types')}>{locale === 'ja' ? '用途' : 'Building types'}</button></div>{categoryMode === 'perspectives' ? <><div className="explore-symbols" role="group" aria-label="Perspectives">{perspectives.map(p => <button type="button" key={p.id} aria-pressed={perspectiveFilter.includes(p.id)} onClick={() => setPerspectiveFilter(current => current.includes(p.id) ? current.filter(id => id !== p.id) : [...current,p.id])}><span className="explore-symbol"><PerspectiveGlyph id={p.id}/></span><span>{p[locale]}</span></button>)}</div><p className="perspective-pilot-note">{locale === 'ja' ? '試験分類：16件。未分類の建築も掲載しています。' : 'Pilot: 16 classified places. Other places remain on the map.'}</p></> : <div className="explore-symbols" role="group" aria-label={locale === 'ja' ? '建築の分類' : 'Architecture categories'}>
+              {!hasSearchQuery && <><div className="perspective-mode" role="group" aria-label={locale === 'ja' ? '分類方法' : 'Classification'}><button type="button" aria-pressed={categoryMode === 'perspectives'} onClick={() => setCategoryMode('perspectives')}>{locale === 'ja' ? '視点' : 'Perspectives'}</button><button type="button" aria-pressed={categoryMode === 'types'} onClick={() => setCategoryMode('types')}>{locale === 'ja' ? '用途' : 'Building types'}</button></div>{categoryMode === 'perspectives' ? <><div className="explore-symbols" role="group" aria-label="Perspectives">{perspectives.map(p => <button type="button" key={p.id} aria-pressed={perspectiveFilter.includes(p.id)} onClick={() => setPerspectiveFilter(current => current.includes(p.id) ? current.filter(id => id !== p.id) : [...current,p.id])}><span className="explore-symbol"><PerspectiveGlyph id={p.id}/></span><span>{p[locale]}</span></button>)}</div><p className="perspective-pilot-note">{locale === 'ja' ? '試験分類：16件。未分類の建築も掲載しています。' : 'Pilot: 16 classified places. Other places remain on the map.'}</p></> : <div className="explore-symbols" role="group" aria-label={locale === 'ja' ? '建築の分類' : 'Architecture categories'}>
                 {mapCategories.map((category) => {
                   const labels = locale === 'ja' ? ['文化・公共','複合用途','商業','教育','宿泊','住宅'] : ['Civic & culture','Mixed use','Commercial','Education','Hospitality','Residential']
                   return <button type="button" key={category} aria-pressed={categoryFilter.includes(category)} onClick={() => setCategoryFilter(current => current.includes(category) ? current.filter(item => item !== category) : [...current, category])}>
@@ -2001,11 +2004,11 @@ function App() {
                   </button>
                 })}
               </div>}</>}
-              {textSearch && <p className="result-count" role="status" aria-atomic="true">{results.length ? t.resultCount(results.length) : t.noResults}</p>}
-              {(textSearch ? results : []).map((building) => {
+              {hasSearchQuery && <p className="result-count" role="status" aria-atomic="true">{results.length ? t.resultCount(results.length) : t.noResults}</p>}
+              {(hasSearchQuery ? results : []).map((building) => {
                 const copy = getBuildingCopy(locale, building.id, building.name)
                 return (
-                  <button key={building.id} onClick={(event) => chooseBuilding(building, true, event.detail === 0)}>
+                  <button key={building.id} onClick={(event) => showOnMap(building,event.detail===0)}>
                     <span><strong>{copy.name}</strong><small>{copy.previewArchitectCredit ?? copy.architectCredit}</small></span>
                     <ArrowRight aria-hidden="true" size={20} weight="regular" />
                   </button>
@@ -2055,20 +2058,21 @@ function App() {
           building={reading} locale={locale} t={t} onInfo={()=>{detailOrigin.current=reading.id;chooseBuilding(reading);setExpanded(true)}}/>}
         <div className="instrument-head">
           <button ref={settingsTriggerRef} type="button" className="instrument-utility" aria-label={locale==='ja'?'設定':'Settings'} aria-haspopup="dialog" onClick={openSettings}><Gear size={25} aria-hidden="true"/></button>
-          <div aria-hidden="true"/>
+          <div className="plot-caption" aria-live="polite">{activeInstrument==='voices' && !voiceIndexOpen && (locale==='ja'?'自分の点':'My places')}</div>
           <button ref={searchTriggerRef} type="button" className="instrument-utility" onClick={openSearch} aria-label={t.searchLabel}><MagnifyingGlass size={25} aria-hidden="true"/></button>
         </div>
         <div className="instrument-dock" role="group" aria-label={locale==='ja'?'地図の道具':'Map tools'}>
-          {experienceMode === 'voices' && voiceIndexOpen && <section ref={voiceIndexPanelRef} className="voice-index" aria-label={locale === 'ja' ? '自分のメモ（非公開）' : 'My private notes'}>
+          {experienceMode === 'voices' && voiceIndexOpen && <section ref={voiceIndexPanelRef} className="voice-index" aria-label={locale === 'ja' ? '自分の点' : 'My places'}>
             <div className="voice-index-actions">
               <button type="button" aria-label={locale === 'ja' ? '中央にメモを追加' : 'Add note at center'} onClick={()=>{const p=mapRef.current?.getCenter().wrap();if(p)startVoice([p.lng,p.lat])}}><PlusMark size={21} aria-hidden="true"/></button>
               <button type="button" aria-label={t.cancel} onClick={()=>{setVoiceIndexOpen(false);window.requestAnimationFrame(()=>voiceIndexTriggerRef.current?.focus({preventScroll:true}))}}><X size={20} aria-hidden="true"/></button>
             </div>
-            {mapVoices.map(v=><button type="button" key={v.id} onClick={()=>{const map=mapRef.current;if(map)map.easeTo({center:v.coordinates,zoom:Math.max(14,map.getZoom()),duration:prefersReducedMotion()?0:250});startVoice(v.coordinates,v)}}>{v.text}</button>)}
+            {!mapVoices.length && <p>{locale==='ja'?'ペンで地図を押すと、ここに場所が残ります。':'Tap the map with the pen to keep a place here.'}</p>}
+            {mapVoices.slice().reverse().map(v=><button type="button" key={v.id} onClick={()=>{setVoiceIndexOpen(false);mapRef.current?.easeTo({center:v.coordinates,zoom:Math.max(15,mapRef.current.getZoom()),duration:motionDuration(250)})}}><span>{v.title||v.text.split('\n')[0]||v.coordinates.slice().reverse().map(n=>n.toFixed(5)).join(', ')}</span></button>)}
           </section>}
 
           <div className="instrument-secondary">
-            <button ref={voiceIndexTriggerRef} className="instrument-utility instrument-list" type="button" aria-label={activeInstrument==='voices'?(locale==='ja'?'メモ一覧':'Notes'):(activeInstrument==='trace'?(locale==='ja'?'訪問一覧':'Visited list'):(locale==='ja'?'保存一覧':'Saved list'))} onClick={()=>activeInstrument==='voices'?setVoiceIndexOpen(v=>!v):openCollection(activeInstrument==='trace'?'visited':'saved')}><ListMark size={21} aria-hidden="true"/></button>
+            <button ref={voiceIndexTriggerRef} className="instrument-utility instrument-list" type="button" aria-label={activeInstrument==='voices'?(locale==='ja'?'自分の点':'My places'):(activeInstrument==='trace'?(locale==='ja'?'訪問一覧':'Visited list'):(locale==='ja'?'保存一覧':'Saved list'))} onClick={()=>activeInstrument==='voices'?setVoiceIndexOpen(v=>!v):openCollection(activeInstrument==='trace'?'visited':'saved')}><ListMark size={21} aria-hidden="true"/></button>
             {reading && <>
               <a className="instrument-utility place-images" href={lookup(reading.name, true)}
                 aria-label={t.imageSearch} title={t.imageSearch} target="_blank" rel="noreferrer">
@@ -2080,7 +2084,7 @@ function App() {
               <button className="instrument-utility place-save" type="button" aria-pressed={isSaved}
                 aria-label={t.wantToVisit} title={t.wantToVisit}
                 onClick={()=>recordInstrument(reading,'explore',!collectionStateStore.getBuildingState(reading.id).saved)}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><MarkerInk d={bookmarkPath} width={isSaved?0:2}/></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><MarkerInk d={flagPath} width={isSaved?0:2}/></svg>
               </button>
             </>}
             <button className="instrument-utility" disabled={!instrumentUndo} style={{visibility:instrumentUndo?'visible':'hidden'}} type="button" aria-label={locale==='ja'?'直前の記録を取り消す':'Undo last record edit'} onClick={undoInstrument}><InkSvg width={25} height={25} aria-hidden="true"><path d="M19 21V8C19 2 9 2 9 8V10M4 7L9 12L14 7" stroke="currentColor" strokeWidth="1.8" fill="none"/></InkSvg></button>
@@ -2111,10 +2115,15 @@ function App() {
                 buttonRef={mode==='explore'?visitTriggerRef:mode==='trace'?notebookTriggerRef:voiceToolRef}
                 label={mode==='explore'?(locale==='ja'?'建築を見る・左右になぞる':'Explore or swipe to browse'):
                   mode==='trace'?(reading && experienceSnapshot.buildings[reading.id]?.visited?t.removeVisitedBuilding:t.markVisited):
-                  (locale==='ja'?'メモを書く':'Write a note')}
+                  (locale==='ja'?'自分の点を置く':'Plot a place')}
                 gaze={instrumentGaze} onTap={()=>{
                   if(mode==='explore' && mode===activeInstrument){stepInstrument(1);return}
-                  if(!reading || mode==='explore'){toggleExperience(mode);return}
+                  if(!reading || mode==='explore'){
+                    toggleExperience(mode===activeInstrument?'explore':mode)
+                    if(mode==='voices'&&mode!==activeInstrument && !mapVoicesRef.current.length)
+                      setNotice(locale==='ja'?'地図を押して点を置く。点を押して編集。':'Tap to place a point. Tap it again to edit.')
+                    return
+                  }
                   if(mode==='trace'){
                     recordInstrument(reading,'trace',!collectionStateStore.getBuildingState(reading.id).visited)
                     return
@@ -2293,16 +2302,8 @@ function App() {
         />
       )}
 
-      {voiceDraft && !collectionOpen && <form className="map-voice-editor" style={{'--voice-keyboard-inset': `${voiceKeyboardInset}px`,'--voice-anchor-x':`${voiceAnchor.x}px`,'--voice-anchor-y':`${voiceAnchor.y}px`} as CSSProperties} aria-label={locale === 'ja' ? '地図のメモ（この端末のみ・非公開）' : 'Private map note on this device'} onSubmit={e=>{e.preventDefault();saveVoice()}}>
-        <textarea autoFocus rows={2} aria-label={locale === 'ja' ? 'この場所のメモ' : 'Note at this place'} maxLength={VOICE_TEXT_LIMIT} value={voiceDraft.text} onChange={e=>setVoiceDraft({...voiceDraft,text:e.target.value})}/>
-        <div className="voice-entry-meta">
-          {mapVoices.some(v=>v.id===voiceDraft.id) && <button type="button" aria-label={locale === 'ja' ? '削除' : 'Delete'} onClick={()=>saveVoice(true)}><TrashMark size={21} aria-hidden="true"/></button>}
-          <span className="voice-action-spacer"/>
-          <button type="button" aria-label={t.cancel} onClick={closeVoiceEditor}><X size={22} aria-hidden="true"/></button>
-          <button type="submit" aria-label={t.save} disabled={!voiceDraft.text.trim()}><CheckCircle size={25} aria-hidden="true"/></button>
-        </div>
-        {voiceError && <p role="alert">{t.collectionSaveError}</p>}
-      </form>}
+      {voiceDraft && !collectionOpen && <PlaceEditor draft={voiceDraft} change={setVoiceDraft}
+        close={closeVoiceEditor} save={saveVoice} error={voiceError} locale={locale} t={t}/>}
       {notice && <div className="notice" role="status">{notice}</div>}
 
       {initialMapState !== 'hidden' && (
@@ -2348,14 +2349,12 @@ function CollectionView({ locale, t, closeRef, shareTriggerRef, shareCloseRef, s
   const visitedBuildings = useMemo(() => buildings.filter((building) => snapshot.buildings[building.id]?.visited), [snapshot])
   const savedBuildings = useMemo(() => getWantToVisitBuildings(buildings, snapshot), [snapshot])
   const recordGroups = useMemo(() => createArchitectureRecordGroups(buildings, snapshot), [snapshot])
-  const [pickupView, setPickupView] = useState<'collection' | 'index'>('collection')
   const futureBuildings = savedBuildings.filter(building => !snapshot.buildings[building.id]?.visited).slice(0, 3)
   const visitDates = [...new Set(visitedBuildings.flatMap(building => { const date = snapshot.buildings[building.id]?.visitDate; return date ? [date] : [] }))].sort()
   const formatDate = (date: string) => new Intl.DateTimeFormat(locale === 'ja' ? 'ja-JP' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
 
   const renderPanel = (tab: CollectionTab, items: Building[], emptyMessage: string) => (
     <div className="collection-panel" role="region" aria-label={tab === 'saved' ? t.wantToVisit : t.myRecord}>
-      {tab === 'saved' && <div className="pickup-intro"><span>{items.length} {locale === 'ja' ? '件の建築' : 'places collected'}</span><div className="pickup-view-switch" role="group" aria-label={locale === 'ja' ? '表示形式' : 'Collection layout'}><button type="button" aria-pressed={pickupView === 'collection'} onClick={() => setPickupView('collection')} aria-label={locale === 'ja' ? '収集面' : 'Collection'}><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button><button type="button" aria-pressed={pickupView === 'index'} onClick={() => setPickupView('index')} aria-label={locale === 'ja' ? '一覧' : 'Index'}><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M5 6H19M5 12H19M5 18H19"/></svg></button></div></div>}
       {tab === 'visited' && <div className="log-overview">
         <div className="log-overview-top"><div className="log-total"><span>{t.placesVisited}</span><strong>{items.length}</strong></div>
           <button ref={shareTriggerRef} className="log-share icon-button" type="button" onClick={onOpenShare} aria-label={t.openRecordSummary(items.length)}><ShareNetwork aria-hidden="true" size={23}/></button>
@@ -2386,12 +2385,11 @@ function CollectionView({ locale, t, closeRef, shareTriggerRef, shareCloseRef, s
           </section>}
         </div>
       ) : (
-        <ul className={`collection-list pickup-sheet ${pickupView === 'index' ? 'pickup-index' : ''}`}>
+        <ul className="collection-list pickup-sheet pickup-index">
           {items.map((building) => {
             const copy = getBuildingCopy(locale, building.id, building.name)
             return <li key={building.id}><button type="button" onClick={(event) => onChoose(building, event.detail === 0)}>
-              <InkPath className="pickup-symbol" aria-hidden="true" d={(getMapCategory(building.buildingType) ? drawnCategoryPaths[getMapCategory(building.buildingType)!] : drawnGenericBuildingPath)}/>
-              <span><strong>{copy.name}</strong><PerspectiveMarks buildingId={building.id} locale={locale}/>{pickupView === 'index' && <small>{copy.previewArchitectCredit ?? copy.architectCredit}</small>}</span>
+              <span><strong>{copy.name}</strong><small>{copy.previewArchitectCredit ?? copy.architectCredit}</small></span>
               {snapshot.buildings[building.id]?.visited && <CheckCircle className="pickup-visited" aria-label={t.visited} size={15} />}
             </button></li>
           })}
@@ -2401,9 +2399,9 @@ function CollectionView({ locale, t, closeRef, shareTriggerRef, shareCloseRef, s
   )
 
   return (
-    <aside className="collection-surface" role="dialog" aria-modal="true" aria-labelledby="collection-title">
+    <aside className={'collection-surface'+(shareOpen?'':' compact-list')} role="dialog" aria-modal="true" aria-labelledby="collection-title">
       <div aria-hidden={shareOpen} inert={shareOpen ? true : undefined} className="collection-base">
-        <header className="collection-header"><h1 id="collection-title">{activeTab === 'saved' ? 'Pick up' : 'Log'}</h1>
+        <header className="collection-header"><h1 id="collection-title">{activeTab === 'saved' ? t.wantToVisit : t.visited}</h1>
           <button ref={closeRef} className="icon-button" type="button" onClick={onClose} aria-label={t.closeCollection}><X aria-hidden="true" size={20} /></button>
         </header>
         <div className="collection-panels">{activeTab === 'saved'
@@ -2659,8 +2657,8 @@ function PreviewCard({ building, locale, t, mode, onRecorded, onDetails, onClose
         {mode !== 'trace' && <button type="button" className="encounter-action" aria-pressed={collectionState.saved} aria-label={collectionState.saved ? (locale === 'ja' ? '保存を解除' : 'Remove saved place') : (locale === 'ja' ? '保存する' : 'Pick up')} onClick={event => {
           if (updateCollectionState({ saved: !collectionState.saved }) && mode === 'explore') onRecorded(event.detail === 0)
         }}>
-          <span className="encounter-glyph"><ExploreEyes aria-hidden="true" size={23}/></span>
-          <span>{collectionState.saved ? (locale === 'ja' ? '保存済み' : 'Picked up') : 'Pick up'}</span>
+          <span className="encounter-glyph"><svg width="23" height="23" viewBox="0 0 24 24"><MarkerInk d={flagPath} width={collectionState.saved?0:2}/></svg></span>
+          <span>{t.wantToVisit}</span>
         </button>}
         {mode !== 'explore' && <button type="button" className="encounter-action" aria-pressed={collectionState.visited} aria-label={collectionState.visited ? t.removeVisitedBuilding : t.markVisited} onClick={event => {
           if (updateCollectionState({ visited: !collectionState.visited }) && mode === 'trace') onRecorded(event.detail === 0)
@@ -2676,6 +2674,39 @@ function PreviewCard({ building, locale, t, mode, onRecorded, onDetails, onClose
       {collectionError && <p className="collection-error" role="alert">{collectionError}</p>}
     </section>
   )
+}
+
+function PlaceEditor({draft,change,close,save,error,locale,t}:{
+  draft:MapVoice;change:(v:MapVoice)=>void;close:()=>void;save:(remove?:boolean)=>void;error:boolean;locale:Locale;t:Translation
+}){
+  const dialog=useRef<HTMLDialogElement>(null)
+  const ja=locale==='ja'
+  useLayoutEffect(()=>{
+    const el=dialog.current!,viewport=window.visualViewport
+    const resize=()=>{
+      el.style.top=(viewport?.offsetTop??0)+'px'
+      el.style.height=(viewport?.height??window.innerHeight)+'px'
+    }
+    resize();el.showModal()
+    viewport?.addEventListener('resize',resize)
+    viewport?.addEventListener('scroll',resize)
+    return ()=>{viewport?.removeEventListener('resize',resize);viewport?.removeEventListener('scroll',resize);el.close()}
+  },[])
+  return <dialog ref={dialog} className="bubble-stage plot-stage" aria-label={ja?'自分の場所':'My place'}
+    onCancel={e=>{e.preventDefault();close()}}>
+    <form className="plot-editor" onSubmit={e=>{e.preventDefault();save()}}>
+      <div className="plot-row"><button type="button" aria-label={t.cancel} onClick={close}><X size={20}/></button>
+        <small>{draft.coordinates[1].toFixed(5)}, {draft.coordinates[0].toFixed(5)}</small>
+        <button type="submit" aria-label={t.save}><CheckCircle size={25}/></button></div>
+      <input value={draft.title??''} aria-label={ja?'場所の名前':'Place name'} placeholder={ja?'場所の名前':'Place name'}
+        maxLength={PLACE_TITLE_LIMIT} onChange={e=>change({...draft,title:e.target.value})}/>
+      <textarea rows={6} value={draft.text} aria-label={ja?'メモ':'Note'} placeholder={ja?'ここで気づいたこと…':'What did you notice here?'}
+        maxLength={VOICE_TEXT_LIMIT} onChange={e=>change({...draft,text:e.target.value})}/>
+      <div className="plot-row"><small>{ja?'この端末のみに保存':'Only on this device'}</small>
+        <button type="button" aria-label={ja?'点を削除':'Delete place'} onClick={()=>save(true)}><TrashMark size={20}/></button></div>
+      {error && <p role="alert">{t.collectionSaveError}</p>}
+    </form>
+  </dialog>
 }
 
 function bubbleFrame(width:number,height:number,x:number,y:number){
@@ -2770,7 +2801,7 @@ function DetailContent({building,locale,t}:LocalizedProps) {
       <section className="collection-actions" aria-label={t.collectionActions}>
         <div className="collection-toggle-row">
           <button type="button" className={`collection-toggle ${collectionState.saved ? 'is-active' : ''}`} aria-pressed={collectionState.saved} onClick={() => updateCollectionState({ saved: !collectionState.saved })}>
-            <span className="collection-toggle-glyph ui-ring-glyph" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><MarkerInk d={bookmarkPath} width={collectionState.saved?0:2}/></svg></span><span>{t.wantToVisit}</span>
+            <span className="collection-toggle-glyph ui-ring-glyph" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><MarkerInk d={flagPath} width={collectionState.saved?0:2}/></svg></span><span>{t.wantToVisit}</span>
           </button>
           <button type="button" className={`collection-toggle ${collectionState.visited ? 'is-active' : ''}`} aria-pressed={collectionState.visited} onClick={() => updateCollectionState({ visited: !collectionState.visited })}>
             <span className="collection-toggle-glyph ui-ring-glyph" aria-hidden="true"><VisitTrace size={20} weight={collectionState.visited ? 'fill' : 'regular'} /></span><span>{t.visited}</span>

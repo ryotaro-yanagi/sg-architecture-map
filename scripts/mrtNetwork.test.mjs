@@ -92,13 +92,13 @@ test('v0.3.1 shows earlier MRT context without forcing symbol overlap', () => {
   assert.doesNotMatch(src, /match\[2\] === 'context' && station\.codes\.length < 2/)
 })
 
-test('production enables the complete MRT network without a query string', () => {
-  assert.equal(isMrtNetworkEnabled(''), true)
-  assert.equal(isMrtNetworkEnabled('?cartographyPreview=marina-station'), true)
+test('station labels are off by default and require an explicit network request', () => {
+  assert.equal(isMrtNetworkEnabled(''), false)
+  assert.equal(isMrtNetworkEnabled('?cartographyPreview=marina-station'), false)
   assert.equal(isMrtNetworkEnabled('?mrtNetwork=1'), true)
   assert.equal(isMrtNetworkEnabled('?mrtNetwork=0'), false)
   assert.equal(isMrtNetworkEnabled('?mrtNetwork=0&mrtPilot=1'), false)
   assert.equal(isMrtNetworkEnabled('?mrtPilot=1'), false)
   assert.equal(isMrtNetworkEnabled('?mrtPilot=1&mrtNetwork=1'), true)
-  assert.equal(isMrtNetworkEnabled('?mrtNetwork=invalid'), true)
+  assert.equal(isMrtNetworkEnabled('?mrtNetwork=invalid'), false)
 })

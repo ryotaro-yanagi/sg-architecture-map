@@ -46,3 +46,23 @@ test('Direct map marking requires a nearby unambiguous target at street scale',(
   assert.equal(canMarkDirectly(16,[]),false)
   assert.equal(canMarkDirectly(16,[6]),true)
 })
+
+test('Personal places retain bare coordinates, optional titles, multiline text and legacy notes',()=>{
+  const point={id:'plot',coordinates:[103.845,1.28] as [number,number],title:'',text:''}
+  const titleOnly={...point,id:'title',title:'Market'}
+  const note={...point,id:'note',title:'Hawker',text:'rain\\n'.repeat(120)}
+  const old={id:'old',coordinates:point.coordinates,text:'Old note'}
+  const places=[point,titleOnly,note,old]
+  let json=''
+  assert.ok(writeMapVoices({setItem:(_key,v)=>{json=v}},places))
+  assert.deepEqual(readMapVoices({getItem:()=>json}),places)
+  const invalid=[{...point,title:3},{...titleOnly,title:'x'.repeat(81)},{...note,text:'x'.repeat(1201)}]
+  assert.deepEqual(readMapVoices({getItem:()=>JSON.stringify(invalid)}),[])
+})
+
+test('New map points put only their title in the label source',()=>{
+  const voice = {id:'p', coordinates:[103.81,1.33] as [number,number],title:'Hawker',text:'Research notes'}
+  const labels=createExperienceFeatures('voices',places,snapshot,[voice])
+  assert.equal(labels.features[0].properties?.text,'Hawker')
+  assert.ok(!JSON.stringify(labels).includes(voice.text))
+})

@@ -1,10 +1,13 @@
+import {softPolychromy} from './colorTokens'
+import {instrumentShapes} from './instrumentShapes'
 import {useLayoutEffect,useRef} from 'react'
 import type {Map as LiveMap} from 'maplibre-gl'
 import type {InstrumentMode} from './instrumentNavigation'
 import type {CollectionSnapshot} from './collectionState'
 import type {MapInks} from './colorTokens'
 import type {MapVoice} from './mapExperience'
-export const bookmarkPath = 'M6 3Q12 2.5 18 3L18.3 21Q15 19.3 12 16.2L5.7 21Z'
+export const flagPath = instrumentShapes.flag
+const diamond='M0 -7 Q1 -7 6.3 -.6 Q7 0 6 1 L.7 7 Q0 7.7 -1 6.6 L-6.4 .7 Q-7 0 -6 -.9Z'
 function oval(cx:number,cy:number,rx:number,ry:number,seed:number,rough=.032){
  const pts=[]
  for(let j=0;j<64;j++){
@@ -20,7 +23,7 @@ lens:'M13.4 2.7C21 2 26.2 7.8 25.6 14.6Q25.3 18.6 23 21L30.5 27.4Q32.5 30.6 29 3
 pen:'M5 20Q12 12 21.7 2.5Q23.5 .8 25.6 2.6L30 7.2Q31.7 9 29.7 11Q21 20.5 13 27.4Q11.7 28.3 10.2 27L5 22.2Q4 21 5 20ZM19.4 8.7L24.1 13.3L26 11.2L21.3 6.6ZM4.3 23.2L9.1 27.8L6.8 30.1L1 29.6L1.4 26.4Z',
 
 eyeOutline:'M8 4.4C13 4 15.7 8.7 15.4 16.3C15.4 23 12.7 27.3 8.1 27.2C3 27.1 .7 22 1 15.2C1.1 9.2 3.4 4.8 8 4.4ZM8.1 7.8C3.3 8 2.5 23.7 8.4 23.9C13.4 24 13.5 7.8 8.1 7.8ZM23.8 4C28.7 4 31.3 9.4 31 16.3C30.9 23.5 28 27.5 23.5 27.5C18.6 27.4 16.3 22.9 16.5 15.6C16.8 8.7 19.2 4.1 23.8 4ZM23.9 7.5C18.8 7.3 18.1 24.1 23.6 24C28.9 23.9 29.1 7.6 23.9 7.5Z',
-foot:'M10 16C11.2 10.8 20.5 8 24 12Q27.3 16.2 23 20.7C20.3 23.3 23.3 27.4 21.1 29.8C18 32.8 12.3 30.9 12.9 26.3Q13.3 22.1 11 19.7Q9.7 18.2 10 16Z'+oval(23.6,4.9,3.45,4.1,3)+oval(17.1,4.1,2.15,2.92,2)+oval(12,5.4,1.91,2.6,1)+oval(8.3,8.5,1.6,2.17,5)+oval(6,12.6,1.35,1.84,7),
+foot:instrumentShapes.foot,
 pupils:oval(8.2,16,2.05,3.95,1)+oval(23.8,15.9,2.05,4,2)
 }
 
@@ -51,7 +54,7 @@ export function InkLayer(props:InkProps){
   const c=canvas.current!,g=c.getContext('2d')
   if(!g)return
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
-  const bookmark=new Path2D(bookmarkPath)
+  const flag=new Path2D(flagPath),placeMark=new Path2D(diamond)
   const ring=new Path2D(oval(0,0,14.6,15.2,7,.019)),foot=new Path2D(shapes.foot)
   const points=places.map((place,i)=>({place,shape:new Path2D(oval(0,0,5.4,5.15,i*2.41,.067)),inside:false,start:0,scale:0,from:0,visit:!!latest.current.records.buildings[place.id]?.visited,pressed:-1000}))
   function paint(ctx:CanvasRenderingContext2D,path:Path2D,color:string){
@@ -71,9 +74,9 @@ export function InkLayer(props:InkProps){
    if(!w||!h)return
    if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
    g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h)
-   const ink=inks?.explore ?? (night?'#e4ede5':'#344b4e')
-   const red=night?'#f59980':'#ac4236'
-   const footprint=inks?.trace ?? red, noteInk=inks?.voices ?? red
+   const palette=softPolychromy[night?'night':'day']
+   const ink=inks?.explore ?? palette.ink
+   const noteInk=inks?.voices ?? palette.pen
    const zoom=map.getZoom(),time=performance.now(),size=clamp(.56+(zoom-11)*.117,.48,1.18)
    let moving=false,selected:null|{x:number;y:number}=null
    for(const [i,p] of points.entries()){
@@ -94,28 +97,32 @@ export function InkLayer(props:InkProps){
     if(p.scale<.01||edge < -20)continue
     g.save();g.translate(x,y);g.globalAlpha=Math.min(1,p.scale)*(editing?.31:emphasis&&!emphasis.has(id)?.17:1)
     g.scale(p.scale,p.scale)
+    const age=reduced.matches?1:clamp((time-p.pressed)/195,0,1)
+    if(visit && age<1)moving=true
+    if(visit)g.scale(1+.24*(1-age)**3,1+.24*(1-age)**3)
     if(marked?.saved){
-      // Same filled paper tab as the control. A visited place keeps its footprint.
-      g.save()
-      if(visit)g.translate(6,-5)
-      const scale=visit?.43:clamp(size*.87,.58,.9)
-      g.scale(scale,scale);g.translate(-12,-12);paint(g,bookmark,ink)
-      g.restore()
-    }
-    if(visit){
-      const age=reduced.matches?1:clamp((time-p.pressed)/195,0,1)
-      if(age<1)moving=true
-      const s=clamp(size*.68,.41,.74)*(1+.29*(1-age)**3-.055*Math.sin(age*Math.PI))
-      if(marked?.saved)g.translate(-3,2)
-      g.rotate(-.19+.095*Math.sin(i*71));g.scale(s,s);g.translate(-16,-16);paint(g,foot,footprint)
-    }else if(!marked?.saved){
+      const scale=clamp(size*1.06,.69,1.04)
+      g.scale(scale,scale);g.translate(-12,-12);paint(g,flag,ink)
+      if(visit){
+        // The check is cut into the flag, so one building takes one footprint.
+        g.translate(8,3);g.scale(.31,.31)
+        g.globalCompositeOperation='destination-out'
+        g.lineJoin='round';g.lineWidth=1.1;g.fill(foot);g.stroke(foot)
+      }
+    }else if(visit){
+      const s=clamp(size*.7,.43,.69)
+      g.scale(s,s);g.translate(-16,-16);paint(g,foot,inks?.trace??ink)
+    }else{
       g.scale(size,size);paint(g,p.shape,ink)
     }
     g.restore()
    }
    for(const note of notes){
     const {x,y}=map.project(note.coordinates)
-    g.save();g.translate(x+7,y-7);g.rotate(-.79);g.scale(.66,.26);paint(g,points[0].shape,noteInk);g.restore()
+    const onBuilding=places.some(p=>p.coordinates[0]===note.coordinates[0]&&p.coordinates[1]===note.coordinates[1])
+    g.save();g.translate(x+(onBuilding?10:0),y-(onBuilding?10:0))
+    if(onBuilding)g.scale(.73,.73)
+    paint(g,placeMark,noteInk);g.restore()
    }
    if(selected&&!editing){g.save();g.translate(selected.x,selected.y);g.lineWidth=1.68;g.strokeStyle=ink;g.stroke(ring);g.restore()}
    if(moving&&!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})

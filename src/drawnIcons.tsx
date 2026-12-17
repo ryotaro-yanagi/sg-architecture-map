@@ -37,7 +37,7 @@ export const softArrowPath = instrumentShapes.direction
 type InkShape = { d: string; mode: 'stroke' | 'fill'; transform?: string }
 export const graphicGlyphs = {
   saved: [{ d: instrumentShapes.eyeOutline, mode:'fill', transform:'scale(.75)' }, { d: instrumentShapes.pupils, mode:'fill', transform:'scale(.75)' }],
-  trace: [{ d: instrumentShapes.foot, mode:'fill', transform:'scale(.75) rotate(-13 16 16)' }],
+  trace: [{ d: instrumentShapes.foot, mode:'fill', transform:'scale(.75)' }],
   voices: [{ d: instrumentShapes.pen, mode:'fill', transform:'scale(.75)' }],
   location: [{ d: softArrowPath, mode:'fill', transform:'scale(.75)' }],
   north: [{ d: 'M12.2 4.2Q12 12 12.1 20.1 M7.4 9.1L12.2 4.2L16.8 9.1', mode:'stroke' }],
