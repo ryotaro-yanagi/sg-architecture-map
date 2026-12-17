@@ -802,6 +802,30 @@ class WeatherBoundary extends Component<{ children: ReactNode }, { hasError: boo
   }
 }
 
+// Geographic bearings, independent of the map's rotation. Keep a candidate a
+// little longer than it takes to acquire it, including across magnetic north.
+type LookPhase = 'off'|'waiting'|'live'|'held'
+function compassAngle(e:DeviceOrientationEvent, screenAngle:number) {
+  const {webkitCompassHeading:h,webkitCompassAccuracy:a}=e as DeviceOrientationEvent & {
+    webkitCompassHeading?:number; webkitCompassAccuracy?:number
+  }
+  const raw=typeof h==='number' && h>=0 && !(typeof a==='number' && a<0)
+    ? h : e.absolute && e.alpha!==null ? 360-e.alpha : NaN
+  return (raw+screenAngle+360)%360
+}
+function lookAhead(origin:Coordinates, heading:number, previous:Set<string>, visible:Set<string>, preferred:string|null) {
+  const hits=buildings.flatMap(({id,coordinates:[lng,lat]})=>{
+    if(!visible.has(id))return []
+    const x=(lng-origin[0])*111320*Math.cos(origin[1]*Math.PI/180)
+    const y=(lat-origin[1])*110575
+    const distance=Math.hypot(x,y)
+    const delta=Math.abs((Math.atan2(x,y)*180/Math.PI-heading+540)%360-180)
+    if(distance<1 || distance>600 || delta>(previous.has(id)?40:30))return []
+    return [{id,distance,score:delta+distance/60-(preferred===id?8:0)}]
+  }).sort((a,b)=>a.score-b.score)
+  return {ids:new Set(hits.map(h=>h.id)),best:hits[0]??null}
+}
+
 function App() {
   const locale = useMemo(getLocaleFromPath, [])
   const t = translations[locale]
@@ -974,6 +998,132 @@ function App() {
       return new Set(buildings.filter(b=>categoryFilter.includes(getMapCategory(b.buildingType)!)).map(b=>b.id))
     return null
   },[categoryFilter,perspectiveFilter,categoryMode,hasSearchQuery,results])
+  const [look,setLook]=useState<LookPhase>('off')
+  const [ahead,setAhead]=useState<Set<string>>(new Set())
+  const [range,setRange]=useState(0)
+  const lookSession=useRef(0)
+  const lookFilter=useRef(emphasis)
+  lookFilter.current=emphasis
+  const looking=look==='live'||look==='held'
+  const ja=locale==='ja'
+  const compassMissing=ja?'方位を取得できません。地図の点を選べます。':'Compass unavailable. Tap a point on the map.'
+  const stopLook=useCallback(()=>{
+    ++lookSession.current
+    setLook('off')
+  },[])
+  function pressEyes(){
+    if(look==='live'){
+      if(!range){stopLook();return}
+      ++lookSession.current
+      setLook('held')
+      if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+        visitTriggerRef.current?.querySelector('svg')?.animate?.(
+          [{scale:'1 1'},{scale:'1 0.1'},{scale:'1 1'}],{duration:180})
+      }
+      return
+    }
+    if(look==='waiting'){stopLook();return}
+    if(!navigator.geolocation || !window.DeviceOrientationEvent){setNotice(compassMissing);return}
+    const session=++lookSession.current
+    setRange(0)
+    setAhead(new Set())
+    setLook('waiting')
+    setNotice(null)
+    setInstrumentFocusId(null)
+    // iOS requires the permission request in the tap itself.
+    const sensor=window.DeviceOrientationEvent as typeof DeviceOrientationEvent & {requestPermission?:()=>Promise<string>}
+    async function enable(){
+      try {
+        const permission=await sensor.requestPermission?.()
+        if(session!==lookSession.current)return
+        if(permission && permission!=='granted')throw Error()
+        setLook('live')
+      }catch{
+        if(session===lookSession.current){stopLook();setNotice(compassMissing)}
+      }
+    }
+    void enable()
+  }
+  const lookContext=surfaceState==='explore' && activeInstrument==='explore' && !voiceEditing
+  useEffect(()=>{
+    if(!lookContext){stopLook();return}
+    if(look==='off')return
+    const map=mapRef.current
+    if(!map)return
+    const cancel=()=>stopLook()
+    const hide=()=>{if(document.hidden && look==='live')stopLook()}
+    map.on('dragstart',cancel)
+    const pinch=(e:{originalEvent?:unknown})=>{if(e.originalEvent)cancel()}
+    map.on('zoomstart',pinch)
+    map.on('rotatestart',cancel)
+    document.addEventListener('visibilitychange',hide)
+    return ()=>{
+      map.off('dragstart',cancel)
+      map.off('zoomstart',pinch)
+      map.off('rotatestart',cancel)
+      document.removeEventListener('visibilitychange',hide)
+    }
+  },[look,lookContext,stopLook])
+  useEffect(()=>{
+    if(look==='off'){userMarkerRef.current?.setRotation(0);setRange(0);setAhead(new Set());return}
+    const map=mapRef.current
+    if(!map || look!=='live'||!lookContext)return
+    const session=lookSession.current
+    let disposed=false, position:Coordinates|undefined, heading=NaN, last=0, aligned=false
+    let ids=new Set<string>(), preferred:string|null=null
+    const valid=()=>!disposed && session===lookSession.current
+    const fail=(message:string)=>{if(valid()){stopLook();setNotice(message)}}
+    const timer=window.setTimeout(()=>fail(position?compassMissing:(ja?'現在地を確認できません。':'Location unavailable.')),12000)
+    function update(){
+      if(!valid()||!position||!Number.isFinite(heading)||!map)return
+      window.clearTimeout(timer)
+      // The tip of the original ink arrow points north-east.
+      userMarkerRef.current?.setRotation(heading-map.getBearing()-45)
+      const visible=new Set(getInstrumentOrder(map).filter(id=>!lookFilter.current||lookFilter.current.has(id)))
+      const result=lookAhead(position,heading,ids,visible,preferred)
+      if(!aligned || ids.size!==result.ids.size || [...ids].some(id=>!result.ids.has(id))){
+        ids=result.ids
+        setAhead(ids)
+      }
+      preferred=result.best?.id??null
+      setInstrumentFocusId(preferred)
+      setRange(result.best?Math.max(10,Math.round(result.best.distance/10)*10):-1)
+      aligned=true
+    }
+    const orient=(event:DeviceOrientationEvent)=>{
+      const angle=compassAngle(event,window.screen.orientation?.angle??window.orientation??0)
+      if(!valid()||!Number.isFinite(angle)|| (Number.isFinite(heading)&&performance.now()-last<90))return
+      last=performance.now()
+      heading=angle
+      update()
+    }
+    window.addEventListener('deviceorientation',orient)
+    window.addEventListener('deviceorientationabsolute',orient as EventListener)
+    map.on('moveend',update)
+    const watch=navigator.geolocation.watchPosition(({coords})=>{
+      if(!valid())return
+      const point:Coordinates=[coords.longitude,coords.latitude]
+      if(!onMappedLand(point)){fail(ja?'シンガポールの地図上で使えます。':'Available in Singapore.');return}
+      const first=!position
+      position=point
+      if(userMarkerRef.current)userMarkerRef.current.setLngLat(point)
+      else showPosition(map,point)
+      if(first)map.jumpTo({center:point,zoom:areaZoom(map.getContainer().clientWidth)})
+      update()
+    },()=>fail(ja?'現在地を確認できません。':'Location unavailable.'),{enableHighAccuracy:true,maximumAge:10000,timeout:10000})
+    return ()=>{
+      disposed=true
+      window.clearTimeout(timer)
+      navigator.geolocation.clearWatch(watch)
+      window.removeEventListener('deviceorientation',orient)
+      window.removeEventListener('deviceorientationabsolute',orient as EventListener)
+      map.off('moveend',update)
+    }
+  },[look,lookContext,stopLook,compassMissing,ja])
+  const lookStatus=look==='waiting'||(look==='live'&&!range)?(ja?'方位を確認中…':'Finding direction…'):
+    looking ? (look==='held'?(ja?'固定':'Held'):(ja?'前方':'Ahead'))+' · '+
+      (range>0?(ja?'約 ':'~')+range+' m'+(ahead.size>1?' +'+(ahead.size-1):''):(ja?'候補なし':'No matches')):''
+
 
   useEffect(() => {
     const map = mapRef.current
@@ -1593,14 +1743,15 @@ function App() {
       const lng=map.getCenter().lng
       const dx=instrumentTarget?map.project(instrumentTarget.coordinates).x/map.getContainer().clientWidth-.5:(last-lng)*2**map.getZoom()/220
       last=lng
-      setInstrumentGaze(Math.max(-1.15,Math.min(1.15,dx*3)))
+      setInstrumentGaze(Math.max(-1.15,Math.min(1.15,dx*(looking?6:3))))
     }
     const settle=()=>{if(instrumentTarget)gaze();else setInstrumentGaze(0)}
     settle();map.on('move',gaze);map.on('moveend',settle)
     return ()=>{map.off('move',gaze);map.off('moveend',settle)}
-  },[instrumentTarget,activeInstrument,initialMapState])
+  },[instrumentTarget,activeInstrument,initialMapState,looking])
 
   const stepInstrument=(direction:1|-1)=>{
+    stopLook()
     if(activeInstrument!=='explore'||experienceMode==='browse')toggleExperience('explore')
     const map=mapRef.current
     if(!map||map.isMoving())return
@@ -1635,6 +1786,7 @@ function App() {
     setInstrumentUndo(null)
   }
   function touchInstrument(map:MapLibreMap,x:number,y:number,mode:InstrumentMode){
+    stopLook()
     const candidates=buildings.map(building=>{
       const p=map.project(building.coordinates)
       return {building,distance:Math.hypot(p.x-x,p.y-y)}
@@ -1867,6 +2019,7 @@ function App() {
   }
 
   const openSettings = () => {
+    stopLook()
     settingsDialogRef.current?.showModal()
     window.requestAnimationFrame(() => settingsTitleRef.current?.focus({ preventScroll: true }))
   }
@@ -1919,7 +2072,17 @@ function App() {
     mapRef.current?.easeTo({ bearing: 0, duration: motionDuration(350) })
   }
 
+  function showPosition(map:MapLibreMap,point:Coordinates){
+        const element=document.createElement('div')
+        element.className='user-location-marker user-location-marker--soft-arrow'
+        element.setAttribute('aria-label', locale === 'ja' ? '現在地' : 'Your current location')
+        element.setAttribute('role', 'img')
+        element.innerHTML = createSoftArrowSvg()
+        userMarkerRef.current=new maplibregl.Marker({ element, anchor: 'center' }).setLngLat(point).addTo(map)
+  }
+
   function locate(automatic=false) {
+    stopLook()
     const map=mapRef.current
     if(!map)return
     const request=++cameraRequest.current
@@ -1930,12 +2093,7 @@ function App() {
       userMarkerRef.current?.remove()
       userMarkerRef.current=null
       if(point){
-        const element=document.createElement('div')
-        element.className='user-location-marker user-location-marker--soft-arrow'
-        element.setAttribute('aria-label', locale === 'ja' ? '現在地' : 'Your current location')
-        element.setAttribute('role', 'img')
-        element.innerHTML = createSoftArrowSvg()
-        userMarkerRef.current=new maplibregl.Marker({ element, anchor: 'center' }).setLngLat(point).addTo(map)
+        showPosition(map,point)
       }
       if(point || !automatic){
         setInstrumentFocusId(null)
@@ -1969,7 +2127,7 @@ function App() {
       <div ref={mapContainer} className="map" role="region" aria-label={t.mapLabel} inert={collectionOpen ? true : undefined} />
       {interactionStudy&&mapRef.current&&(initialMapState==='hidden'||initialMapState==='fading')&&
         <InkLayer map={mapRef.current} places={buildings} records={experienceSnapshot} notes={mapVoices} inks={inks}
-          emphasis={emphasis} night={nightPreview} editing={voiceEditing}
+          emphasis={looking && ahead.size ? ahead : emphasis} night={nightPreview} editing={voiceEditing}
           focus={selectedId??(surfaceState==='explore'&&activeInstrument==='explore'?instrumentFocusId:null)}/>}
 
       <div className="top-ui" aria-hidden={collectionOpen} inert={collectionOpen ? true : undefined}>
@@ -2058,7 +2216,7 @@ function App() {
           building={reading} locale={locale} t={t} onInfo={()=>{detailOrigin.current=reading.id;chooseBuilding(reading);setExpanded(true)}}/>}
         <div className="instrument-head">
           <button ref={settingsTriggerRef} type="button" className="instrument-utility" aria-label={locale==='ja'?'設定':'Settings'} aria-haspopup="dialog" onClick={openSettings}><Gear size={25} aria-hidden="true"/></button>
-          <div className="plot-caption" aria-live="polite">{activeInstrument==='voices' && !voiceIndexOpen && (locale==='ja'?'自分の点':'My places')}</div>
+          <div className="plot-caption" aria-live="polite">{lookStatus}{activeInstrument==='voices' && !voiceIndexOpen && (locale==='ja'?'自分の点':'My places')}</div>
           <button ref={searchTriggerRef} type="button" className="instrument-utility" onClick={openSearch} aria-label={t.searchLabel}><MagnifyingGlass size={25} aria-hidden="true"/></button>
         </div>
         <div className="instrument-dock" role="group" aria-label={locale==='ja'?'地図の道具':'Map tools'}>
@@ -2107,17 +2265,18 @@ function App() {
         </button>
       </div>
 
-            <button type="button" className="zoom-out" aria-label={locale==='ja'?'縮小':'Zoom out'} onClick={()=>mapRef.current?.zoomOut()}>
+            <button type="button" className="zoom-out" aria-label={locale==='ja'?'縮小':'Zoom out'} onClick={()=>{stopLook();mapRef.current?.zoomOut()}}>
               <svg viewBox="0 0 24 24" width="23" height="23"><MarkerInk d="M4 12Q11 11.5 20 12" width={2.42}/></svg>
             </button>
             {(['trace','explore','voices'] as const).map(mode=>
               <InstrumentTool key={mode} mode={mode} active={mode===activeInstrument}
                 buttonRef={mode==='explore'?visitTriggerRef:mode==='trace'?notebookTriggerRef:voiceToolRef}
-                label={mode==='explore'?(locale==='ja'?'建築を見る・左右になぞる':'Explore or swipe to browse'):
+                label={mode==='explore'?(look==='live' && range?(ja?'方向を固定':'Hold direction'):look==='held'?(ja?'追従を再開':'Resume compass'):look!=='off'?(ja?'中止':'Cancel'):(ja?'向いている方向の建築を探す':'Find buildings ahead')):
                   mode==='trace'?(reading && experienceSnapshot.buildings[reading.id]?.visited?t.removeVisitedBuilding:t.markVisited):
                   (locale==='ja'?'自分の点を置く':'Plot a place')}
-                gaze={instrumentGaze} onTap={()=>{
-                  if(mode==='explore' && mode===activeInstrument){stepInstrument(1);return}
+                gaze={looking && !instrumentTarget?0:instrumentGaze} onTap={()=>{
+                  if(mode==='explore' && mode===activeInstrument){pressEyes();return}
+                  stopLook()
                   if(!reading || mode==='explore'){
                     toggleExperience(mode===activeInstrument?'explore':mode)
                     if(mode==='voices'&&mode!==activeInstrument && !mapVoicesRef.current.length)
@@ -2132,7 +2291,7 @@ function App() {
                   startVoice(reading.coordinates,mapVoicesRef.current.find(v=>v.coordinates[0]===x&&v.coordinates[1]===y))
                 }}
                 onStep={stepInstrument} onDrop={(x,y)=>dropInstrument(x,y,mode)}/>)}
-            <button type="button" className="zoom-in" aria-label={locale==='ja'?'拡大':'Zoom in'} onClick={()=>mapRef.current?.zoomIn()}>
+            <button type="button" className="zoom-in" aria-label={locale==='ja'?'拡大':'Zoom in'} onClick={()=>{stopLook();mapRef.current?.zoomIn()}}>
               <svg viewBox="0 0 24 24" width="23" height="23"><MarkerInk d="M4 12Q11 11.5 20 12 M12 4Q11.5 13 12 20" width={2.42}/></svg>
             </button>
           </div>
