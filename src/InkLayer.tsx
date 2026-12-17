@@ -39,7 +39,7 @@ export function ToolGlyph({mode,gaze=0}:{mode:InstrumentMode;gaze?:number;large?
 type Place={id:string;coordinates:[number,number]}
 type InkProps={
  map:LiveMap;places:Place[];records:CollectionSnapshot;notes:readonly MapVoice[]
- inks?:MapInks;focus:string|null;night:boolean;emphasis:Set<string>|null;editing:boolean
+ distant?:ReadonlySet<string>;inks?:MapInks;focus:string|null;night:boolean;emphasis:Set<string>|null;editing:boolean
 }
 const clamp=(n:number,min:number,max:number)=>Math.min(max,Math.max(min,n))
 // Project the actual map coordinates on every camera change. Only the ink
@@ -69,7 +69,7 @@ export function InkLayer(props:InkProps){
   let frame=0
   function draw(){
    if(!g)return
-   const {records,notes,focus,night,emphasis,editing,inks}=latest.current
+   const {records,notes,focus,night,emphasis,editing,inks,distant}=latest.current
    const w=c.clientWidth,h=c.clientHeight,d=Math.min(3,window.devicePixelRatio||1)
    if(!w||!h)return
    if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
@@ -95,7 +95,7 @@ export function InkLayer(props:InkProps){
     if(t<1&&(inside||p.from>0))moving=true
     if(id===focus){selected={x,y};p.scale=1}
     if(p.scale<.01||edge < -20)continue
-    g.save();g.translate(x,y);g.globalAlpha=Math.min(1,p.scale)*(editing?.31:emphasis&&!emphasis.has(id)?.17:1)
+    g.save();g.translate(x,y);g.globalAlpha=Math.min(1,p.scale)*(editing?.31:emphasis&&!emphasis.has(id)?.17:distant?.has(id)?.53:1)
     g.scale(p.scale,p.scale)
     const age=reduced.matches?1:clamp((time-p.pressed)/195,0,1)
     if(visit && age<1)moving=true
@@ -124,7 +124,7 @@ export function InkLayer(props:InkProps){
     if(onBuilding)g.scale(.73,.73)
     paint(g,placeMark,noteInk);g.restore()
    }
-   if(selected&&!editing){g.save();g.translate(selected.x,selected.y);g.lineWidth=1.68;g.strokeStyle=ink;g.stroke(ring);g.restore()}
+   if(selected&&!editing){g.save();g.translate(selected.x,selected.y);if(focus && distant?.has(focus))g.globalAlpha=.60;g.lineWidth=1.68;g.strokeStyle=ink;g.stroke(ring);g.restore()}
    if(moving&&!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})
   }
   repaint.current=draw;draw();map.on('move',draw);map.on('resize',draw)
