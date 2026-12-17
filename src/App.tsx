@@ -827,6 +827,16 @@ function aimEyes(button:HTMLButtonElement|null, degrees:number|null) {
   button.style.setProperty('--eye-y',(-2.52*Math.cos(rad)).toFixed(2)+'px')
 }
 const nearLimit=450, farLimit=1000
+// Keep the map ink strongest between the reader and the street ahead.
+// The mask belongs to the basemap, never to buildings, labels or controls.
+function focusStreet(map:MapLibreMap,origin:Coordinates,heading:number) {
+  const {x,y}=map.project(origin)
+  const rad=(heading-map.getBearing())*Math.PI/180
+  const el=map.getContainer()
+  const offset=el.clientWidth*.195
+  el.style.setProperty('--street-x',(x+offset*Math.sin(rad)).toFixed(1)+'px')
+  el.style.setProperty('--street-y',(y-offset*Math.cos(rad)).toFixed(1)+'px')
+}
 function lookAhead(origin:Coordinates, heading:number, previous:Set<string>, visible:Set<string>, preferred:string|null) {
   const hits=buildings.flatMap(({id,coordinates:[lng,lat]})=>{
     if(!visible.has(id))return []
@@ -1024,6 +1034,8 @@ function App() {
   const [range,setRange]=useState(0)
   // The last compass sample is also the reading order once the eye closes.
   const pagesRef=useRef<{id:string;meters:number;bearing:number}[]>([])
+  const [arrival,setArrival]=useState<Coordinates|null>(null)
+  const glanced=useRef(false)
   const lookSession=useRef(0)
   // MapLibre installs its click handler once. Use the same committed action
   // as the eye button, without capturing the initial compass state.
@@ -1105,11 +1117,13 @@ function App() {
     const valid=()=>!disposed && session===lookSession.current
     const fail=(message:string)=>{if(valid()){stopLook();setNotice(message)}}
     const timer=window.setTimeout(()=>fail(position?compassMissing:(ja?'現在地を確認できません。':'Location unavailable.')),12000)
+    const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)')
     function update(){
       if(!valid()||!position||!Number.isFinite(heading)||!map)return
       window.clearTimeout(timer)
       // The tip of the original ink arrow points north-east.
       userMarkerRef.current?.setRotation(heading-map.getBearing()-45)
+      if(!reduceMotion.matches)focusStreet(map,position,heading)
       const visible=new Set(getInstrumentOrder(map).filter(id=>!lookFilter.current||lookFilter.current.has(id)))
       const result=lookAhead(position,heading,ids,visible,preferred)
       if(!aligned || ids.size!==result.ids.size || [...ids].some(id=>!result.ids.has(id))){
@@ -1153,6 +1167,8 @@ function App() {
       disposed=true
       window.clearTimeout(timer)
       navigator.geolocation.clearWatch(watch)
+      map.getContainer().style.removeProperty('--street-x')
+      map.getContainer().style.removeProperty('--street-y')
       window.removeEventListener('deviceorientation',orient)
       window.removeEventListener('deviceorientationabsolute',orient as EventListener)
       map.off('moveend',update)
@@ -1163,6 +1179,38 @@ function App() {
     scanTap.current=scanning?pressEyes:null
     return ()=>{scanTap.current=null}
   })
+  // A single glance after first location acquisition, only when there
+  // really is a nearby building in view. Never interrupt a map gesture.
+  useEffect(()=>{
+    const map=mapRef.current,eye=visitTriggerRef.current
+    if(!map || !eye || !arrival || glanced.current || !lookContext || look!=='off'
+      || initialMapState!=='hidden' || instrumentTarget || window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+    let motion:Animation|undefined
+    function cancel(){
+      window.clearTimeout(timer)
+      motion?.cancel()
+    }
+    const timer=window.setTimeout(()=>{
+      if(!map || !eye || !arrival || map.isMoving() || document.hidden)return
+      const origin=map.project(arrival), here=maplibregl.LngLat.convert(arrival)
+      const visible=new Set(getInstrumentOrder(map))
+      const nearest=buildings.filter(b=>visible.has(b.id) && (!lookFilter.current||lookFilter.current.has(b.id)))
+        .map(b=>({p:map.project(b.coordinates),meters:here.distanceTo(maplibregl.LngLat.convert(b.coordinates))}))
+        .filter(b=>b.meters<=farLimit && b.meters>1).sort((a,b)=>a.meters-b.meters)[0]
+      const pupils=eye.querySelector('.instrument-pupils')
+      if(!nearest||!pupils)return
+      glanced.current=true
+      const angle=Math.atan2(nearest.p.y-origin.y,nearest.p.x-origin.x)
+      const toward='translate('+(1.18*Math.cos(angle))+'px,'+(2.52*Math.sin(angle))+'px)'
+      motion=pupils.animate([
+        {transform:'translate(0,0)'},{transform:toward,offset:.18},
+        {transform:toward,offset:.69},{transform:'translate(0,0)'}
+      ],{duration:1050,easing:'ease-in-out'})
+    },950)
+    map.on('dragstart',cancel)
+    map.on('zoomstart',cancel)
+    return ()=>{cancel();map.off('dragstart',cancel);map.off('zoomstart',cancel)}
+  },[arrival,initialMapState,lookContext,look,instrumentTarget])
   const farFocus=!!reading && distant.has(reading.id)
   const scanName=scanning && reading?getBuildingCopy(locale,reading.id,reading.name).name:''
   const pageCount=look==='held'?pagesRef.current.length:0
@@ -2157,6 +2205,7 @@ function App() {
     function finish(point?:Coordinates, error?:string) {
       if(!current() || !map)return
       setLocating(false)
+      setArrival(point??null)
       userMarkerRef.current?.remove()
       userMarkerRef.current=null
       if(point){
@@ -2192,6 +2241,15 @@ function App() {
     >
       <div className={scanning?'sgm-stage scanning':'sgm-stage'}>
       {scanning && <style>{`
+        .scanning .map .maplibregl-canvas {
+          --sight-ink:radial-gradient(circle calc(42vw + 8px) at var(--street-x,50%) var(--street-y,50%),
+            #000 0%,rgba(0,0,0,.95) 38%,rgba(0,0,0,.72) 63%,rgba(0,0,0,.33) 100%);
+          -webkit-mask-image:var(--sight-ink);
+          mask-image:var(--sight-ink);
+        }
+        @media (prefers-reduced-motion:reduce) {
+          .scanning .map .maplibregl-canvas {mask-image:none;-webkit-mask-image:none;opacity:.68}
+        }
         /* Keep the thumb target in its original grid cell while sighting. */
         .scanning .top-ui, .scanning .instrument-secondary,
         .scanning .instrument-main-row > :not(.tool-explore) {
@@ -2200,17 +2258,17 @@ function App() {
         .scanning .instrument-main-row .map-tools {display:none}
         .scanning .instrument-head {
           top:max(20px,env(safe-area-inset-top)); display:flex;
-          justify-content:center; align-items:center; height:88px;
+          justify-content:center; align-items:center; height:clamp(88px,14dvh,124px);
         }
         .scanning .scan-name {
-          margin:0; font:600 clamp(21px,6vw,26px)/1.12 var(--font-ui);
+          margin:0;max-width:24ch; font:600 clamp(23px,6.8vw,30px)/1.11 var(--font-ui);
           text-wrap:balance; overflow-wrap:anywhere; text-align:center;
           color:var(--ink); text-shadow:0 0 2px var(--paper),0 0 4px var(--paper),0 0 7px var(--paper);
         }
         .scanning .scan-name[data-long=true] {font-size:clamp(17px,5vw,21px)}
         .scanning .scan-name span {display:block}
         .scanning .scan-name[data-far=true] span {opacity:.74}
-        .scanning .scan-name small {display:block;font:500 16px/1.25 var(--font-ui);font-variant-numeric:tabular-nums;margin-top:3px}
+        .scanning .scan-name small {display:block;font:450 16px/1.25 var(--font-ui);font-variant-numeric:tabular-nums;margin-top:6px}
         .scanning .scan-name:lang(ja) {line-break:strict}
         .scanning .scan-name[data-empty=true] {font-size:17px;font-weight:450}
         .scanning .user-location-marker--soft-arrow svg {scale:1.2}
@@ -2349,8 +2407,8 @@ function App() {
             {mapVoices.slice().reverse().map(v=><button type="button" key={v.id} onClick={()=>{setVoiceIndexOpen(false);mapRef.current?.easeTo({center:v.coordinates,zoom:Math.max(15,mapRef.current.getZoom()),duration:motionDuration(250)})}}><span>{v.title||v.text.split('\n')[0]||v.coordinates.slice().reverse().map(n=>n.toFixed(5)).join(', ')}</span></button>)}
           </section>}
 
-          {scanning && range>0 && <span className="scan-hint" aria-hidden="true">
-            {ja?'タップで固定':'Tap to lock'}
+          {scanning && range!==0 && <span className="scan-hint" aria-hidden="true">
+            {range>0?(ja?'タップで固定':'Tap to lock'):(ja?'向きを変えてみる':'Look around')}
           </span>}
           <div className="instrument-secondary">
             <button ref={voiceIndexTriggerRef} className="instrument-utility instrument-list" type="button" aria-label={activeInstrument==='voices'?(locale==='ja'?'自分の点':'My places'):(activeInstrument==='trace'?(locale==='ja'?'訪問一覧':'Visited list'):(locale==='ja'?'保存一覧':'Saved list'))} onClick={()=>activeInstrument==='voices'?setVoiceIndexOpen(v=>!v):openCollection(activeInstrument==='trace'?'visited':'saved')}><ListMark size={21} aria-hidden="true"/></button>
