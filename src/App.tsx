@@ -1,4 +1,4 @@
-import { Component, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties } from 'react'
 import GenerativeLoading from './GenerativeLoading'
 import { ArrowLeft, ArrowRight, ArrowSquareOut, CheckCircle, Cloud, CloudRain, CloudSun, DownloadSimple, Gear, Info, Lightning, MagnifyingGlass, Moon, NavigationArrow, ExploreEyes, VisitTrace, Voices, SoftArrow, NorthMark, ListMark, PlusMark, TrashMark, graphicGlyphs, createSoftArrowSvg, InkPath, InkSvg, graphicInkWeight, ShareNetwork, Sun, X, drawnCategoryPaths, drawnGenericBuildingPath } from './drawnIcons'
@@ -1129,6 +1129,31 @@ function App() {
     window.requestAnimationFrame(() => revealBuilding(mapRef.current, building.coordinates))
   }
 
+  // Shift only when the information sheet would cover this building.
+  useLayoutEffect(()=>{
+    const map=mapRef.current, sheet=previewSurfaceRef.current
+    if(!expanded || !selected || !map || !sheet || detailOrigin.current!==selected.id)return
+    const rect=map.getContainer().getBoundingClientRect()
+    const panel=sheet.getBoundingClientRect()
+    const point=map.project(selected.coordinates)
+    const vertical=panel.width>rect.width*.8
+    if(!vertical && (point.y<panel.top-rect.top-20 || point.y>panel.bottom-rect.top+20))return
+    const offset=vertical
+      ? Math.max(0,point.y-(panel.top-rect.top-44))
+      : Math.min(0,point.x-(panel.right-rect.left+44))
+    if(!offset)return
+    const start=map.getCenter()
+    let moved=false
+    const track=(e:maplibregl.MapLibreEvent & {originalEvent?:Event})=>{if(e.originalEvent)moved=true}
+    map.on('movestart',track)
+    map.panBy(vertical?[0,offset]:[offset,0],{duration:motionDuration(210)})
+    return ()=>{
+      map.off('movestart',track)
+      if(!moved && mapRef.current===map && !detailOrigin.current)
+        map.easeTo({center:start,duration:motionDuration(190)})
+    }
+  },[expanded,selected])
+
   const releasePreview = () => {
     const surface = previewSurfaceRef.current
     const releasingId = selectedIdRef.current
@@ -1925,7 +1950,8 @@ function App() {
       } else if (searchOpen) {
         closeSearch()
       } else if (expanded) {
-        transitionSurfaceDepth(false, true)
+        if(detailOrigin.current)detailBackRef.current?.click()
+        else transitionSurfaceDepth(false, true)
       } else if (experienceMode !== 'browse') {
         setExperienceMode('browse')
       }
@@ -2150,12 +2176,12 @@ function App() {
       </div>
 
       {surfaceState === 'explore' && !voiceEditing && <>
+        {reading && mapRef.current && <PlaceCaption key={reading.id} map={mapRef.current}
+          building={reading} locale={locale} t={t} saved={isSaved}
+          onSave={()=>recordInstrument(reading,'explore',!isSaved)}/>}
         <div className="instrument-head">
           <button ref={settingsTriggerRef} type="button" className="instrument-utility" aria-label={locale==='ja'?'設定':'Settings'} aria-haspopup="dialog" onClick={openSettings}><Gear size={25} aria-hidden="true"/></button>
-          <div className="instrument-heading" aria-live="polite">
-            {reading && <PlaceCaption building={reading} locale={locale} t={t}
-              saved={isSaved} onSave={()=>recordInstrument(reading,'explore',!isSaved)}/>}
-          </div>
+          <div aria-hidden="true"/>
           <button ref={searchTriggerRef} type="button" className="instrument-utility" onClick={openSearch} aria-label={t.searchLabel}><MagnifyingGlass size={25} aria-hidden="true"/></button>
         </div>
         <div className="instrument-dock" role="group" aria-label={locale==='ja'?'地図の道具':'Map tools'}>
@@ -2353,7 +2379,7 @@ function App() {
       {selected && !collectionOpen && (
         <div ref={previewSurfaceRef} className={`bottom-surface ${surfaceState}`}>
           <aside className="place-surface" aria-label={expanded ? t.detailLabel(getBuildingCopy(locale, selected.id, selected.name).name) : t.previewLabel(getBuildingCopy(locale, selected.id, selected.name).name)}>
-            <div ref={previewContentRef} className="sheet-compact" aria-hidden={expanded}>
+            <div ref={previewContentRef} inert={expanded} className="sheet-compact" aria-hidden={expanded}>
               <PreviewCard
                 building={selected}
                 locale={locale}
@@ -2370,7 +2396,7 @@ function App() {
                 onClose={releasePreview}
               />
             </div>
-            <div ref={detailContentRef} className="sheet-expanded" aria-hidden={!expanded}>
+            <div ref={detailContentRef} inert={!expanded} className="sheet-expanded" aria-hidden={!expanded}>
               <DetailContent building={selected} locale={locale} t={t} onClose={(keyboardActivated) => {
                 if(detailOrigin.current!==selected.id){transitionSurfaceDepth(false, keyboardActivated);return}
                 detailOrigin.current=null
@@ -2666,16 +2692,51 @@ function lookup(name: string, images = false) {
     'q=' + encodeURIComponent(name + ' Singapore architecture')
 }
 
-function PlaceCaption({building:b,locale,t,saved,onSave}:LocalizedProps & {saved:boolean;onSave:()=>void}) {
-  const copy = getBuildingCopy(locale,b.id,b.name)
-  const credit = copy.previewArchitectCredit ?? copy.architectCredit
-  return <div className="place-caption">
-    <a href={lookup(b.name)} target="_blank" rel="noreferrer" title={copy.name}>
-      <span>{copy.name}</span>{b.completionYear && <time>{b.completionYear}</time>}
-    </a>
-    <a href={lookup(b.architects.join(' '))} target="_blank" rel="noreferrer" title={copy.architectCredit}>
-      <span>{credit}</span><ArrowSquareOut size={13} aria-hidden="true"/>
-    </a>
+// A name belongs to its dot. Prefer above, then below, then either side.
+function captionPosition(x:number,y:number,w:number,h:number,width:number,top:number,bottom:number,
+  others: Array<{x:number;y:number}>) {
+  const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(v,b))
+  const left=clamp(x-w/2,10,width-w-10)
+  const mid=clamp(y-h/2,top,bottom-h)
+  const options=[[left,y-h-18],[left,y+18],[x+18,mid],[x-w-18,mid]]
+  let best=[left,clamp(y>top+h+18?y-h-18:y+18,top,bottom-h)], cost=Infinity
+  for(const [i,[u,v]] of options.entries()){
+    if(u<9 || u+w>width-9 || v<top || v+h>bottom)continue
+    const hits=others.filter(p=>p.x>=u-9&&p.x<=u+w+9&&p.y>=v-9&&p.y<=v+h+9).length
+    const score=hits*10+i
+    if(score<cost){cost=score;best=[u,v]}
+  }
+  return best
+}
+
+function PlaceCaption({map,building,locale,t,saved,onSave}:LocalizedProps & {map:MapLibreMap;saved:boolean;onSave:()=>void}) {
+  const ref=useRef<HTMLDivElement>(null)
+  const name=getBuildingCopy(locale,building.id,building.name).name
+  useLayoutEffect(()=>{
+    const el=ref.current
+    if(!el)return
+    const stage=map.getContainer().parentElement!
+    const head=stage.querySelector('.instrument-head'), dock=stage.querySelector('.instrument-dock')
+    function position(){
+      if(!el)return
+      const box=stage.getBoundingClientRect()
+      const {x,y}=map.project(building.coordinates)
+      const top=(head?.getBoundingClientRect().bottom??box.top)-box.top+4
+      const bottom=(dock?.getBoundingClientRect().top??box.bottom)-box.top-4
+      const others=buildings.filter(b=>b.id!==building.id).map(b=>map.project(b.coordinates))
+      const [u,v]=captionPosition(x,y,el.offsetWidth,el.offsetHeight,box.width,top,bottom,others)
+      el.style.transform='translate3d('+Math.round(u)+'px,'+Math.round(v)+'px,0)'
+      el.style.visibility=x<0||x>box.width||y<0||y>box.height?'hidden':'visible'
+    }
+    const observer=new ResizeObserver(position)
+    observer.observe(el)
+    position()
+    map.on('move',position)
+    map.on('resize',position)
+    return ()=>{observer.disconnect();map.off('move',position);map.off('resize',position)}
+  },[map,building])
+  return <div ref={ref} className="place-caption" aria-live="polite">
+    <span>{name}</span>
     <button className="caption-save-access" type="button" aria-pressed={saved} onClick={onSave}>{t.wantToVisit}</button>
   </div>
 }
@@ -2754,6 +2815,7 @@ function DetailContent({ building, locale, t, onClose, backRef }: LocalizedProps
   const mapsQuery = encodeURIComponent(`${building.name}, ${building.address}`)
   const searchQuery = encodeURIComponent(`${copy.name} Singapore architecture`)
   const { details: yearDetails } = getBuildingYearDetails(building, locale, t)
+  const evidence=getPerspectiveEvidence(building.id)
   const { collectionState, collectionError, updateCollectionState } = useBuildingCollection(building, t)
   return (
     <div className="detail-content">
@@ -2762,31 +2824,21 @@ function DetailContent({ building, locale, t, onClose, backRef }: LocalizedProps
           <ArrowLeft aria-hidden="true" size={16} weight="regular" />
           {t.back}
         </button>
-        <span className="record-index">SGM / {String(buildings.indexOf(building) + 1).padStart(2, '0')}</span>
+        <span className="eyebrow">{t.types[building.buildingType]}</span>
       </div>
-
       <header className="detail-intro">
-        <p className="eyebrow">{t.types[building.buildingType]}
-          {building.pdaAwardYear && building.pdaAwardSource && <> · <a href={building.pdaAwardSource} target="_blank" rel="noreferrer">P*DA {building.pdaAwardYear} ↗</a></>}
-        </p>
         <h1>{copy.name}</h1>
-        <p className="detail-architects">{copy.architectCredit}</p>
-        {yearDetails.length > 0 && <p className="detail-year">{yearDetails.join(' · ')}</p>}
+        <p className="detail-architects"><a href={lookup(building.architects.join(' '))} target="_blank" rel="noreferrer">
+          {copy.architectCredit} <ArrowSquareOut size={14} aria-hidden="true"/></a></p>
+        {yearDetails.length>0 && <p className="detail-year">{yearDetails.join(' · ')}</p>}
       </header>
+      {evidence.length>0 && <section className="detail-traits" aria-label={locale==='ja'?'建築を見る視点':'Perspectives'}>
+        {evidence.map(e=><details key={e.id}>
+          <summary><PerspectiveGlyph id={e.id}/>{perspectives.find(p=>p.id===e.id)?.[locale]}</summary>
+          <p>{e[locale]} <a href={e.source} target="_blank" rel="noreferrer">{locale==='ja'?'出典':'Source'} ↗</a></p>
+        </details>)}
+      </section>}
 
-      <section className="collection-actions" aria-label={t.collectionActions}>
-        <div className="collection-toggle-row">
-          <button type="button" className={`collection-toggle ${collectionState.saved ? 'is-active' : ''}`} aria-pressed={collectionState.saved} onClick={() => updateCollectionState({ saved: !collectionState.saved })}>
-            <span className="collection-toggle-glyph ui-ring-glyph" aria-hidden="true"><ExploreEyes size={20} weight={collectionState.saved ? 'fill' : 'regular'} /></span><span>{t.wantToVisit}</span>
-          </button>
-          <button type="button" className={`collection-toggle ${collectionState.visited ? 'is-active' : ''}`} aria-pressed={collectionState.visited} onClick={() => updateCollectionState({ visited: !collectionState.visited })}>
-            <span className="collection-toggle-glyph ui-ring-glyph" aria-hidden="true"><VisitTrace size={20} weight={collectionState.visited ? 'fill' : 'regular'} /></span><span>{t.visited}</span>
-          </button>
-        </div>
-        {collectionError && <p className="collection-error" role="alert">{collectionError}</p>}
-      </section>
-
-      {getPerspectiveEvidence(building.id).length > 0 && <section className="perspective-evidence"><h2>{locale === 'ja' ? '建築を見る視点' : 'Perspectives'}</h2>{getPerspectiveEvidence(building.id).map(e => <div key={e.id}><h3><PerspectiveGlyph id={e.id}/>{perspectives.find(p => p.id === e.id)?.[locale]}</h3><p>{e[locale]}</p><a href={e.source} target="_blank" rel="noreferrer">{locale === 'ja' ? '出典' : 'Source'} <ArrowSquareOut size={13}/></a></div>)}</section>}
       <section className="detail-location" aria-label={t.address}>
         <p>{building.address}</p>
         <small>{t.verificationNote}</small>
@@ -2806,6 +2858,18 @@ function DetailContent({ building, locale, t, onClose, backRef }: LocalizedProps
           <ArrowSquareOut aria-hidden="true" size={20} weight="regular" />
         </a>
       </nav>
+
+      <section className="collection-actions" aria-label={t.collectionActions}>
+        <div className="collection-toggle-row">
+          <button type="button" className={`collection-toggle ${collectionState.saved ? 'is-active' : ''}`} aria-pressed={collectionState.saved} onClick={() => updateCollectionState({ saved: !collectionState.saved })}>
+            <span className="collection-toggle-glyph ui-ring-glyph" aria-hidden="true"><ExploreEyes size={20} weight={collectionState.saved ? 'fill' : 'regular'} /></span><span>{t.wantToVisit}</span>
+          </button>
+          <button type="button" className={`collection-toggle ${collectionState.visited ? 'is-active' : ''}`} aria-pressed={collectionState.visited} onClick={() => updateCollectionState({ visited: !collectionState.visited })}>
+            <span className="collection-toggle-glyph ui-ring-glyph" aria-hidden="true"><VisitTrace size={20} weight={collectionState.visited ? 'fill' : 'regular'} /></span><span>{t.visited}</span>
+          </button>
+        </div>
+        {collectionError && <p className="collection-error" role="alert">{collectionError}</p>}
+      </section>
 
       <div className="sources">
         <p>{t.sources}</p>

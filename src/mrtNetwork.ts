@@ -1,4 +1,4 @@
-import type { FilterSpecification, Map as MapLibreMap } from 'maplibre-gl'
+import type { ExpressionSpecification, FilterSpecification, Map as MapLibreMap } from 'maplibre-gl'
 import data from './data/mrtStations2026.json'
 import type { ColorTokens } from './colorTokens'
 import { makeMrtCapletSvg } from './mrtPilot'
@@ -76,6 +76,10 @@ const imageKey = (scheme: MrtAppearance, mode: MrtIconMode, id: string) =>
 const appearanceExpression = (scheme: MrtAppearance, mode: MrtIconMode): ['concat', string, ['get', 'id']] =>
   ['concat', `${imagePrefix}${scheme}-${mode}-`, ['get', 'id']]
 
+// Keep the same station names at street scale. Show platform codes only up close.
+const streetLabel = (scheme: MrtAppearance): ExpressionSpecification =>
+  ['step', ['zoom'], appearanceExpression(scheme,'context'), 17, appearanceExpression(scheme,'full')]
+
 export const applyMrtNetworkAppearance = (map: MapLibreMap, scheme: MrtAppearance): void => {
   if (map.getLayer(networkOverviewLayerId)) {
     map.setLayoutProperty(networkOverviewLayerId, 'icon-image', appearanceExpression(scheme, 'context'))
@@ -84,7 +88,7 @@ export const applyMrtNetworkAppearance = (map: MapLibreMap, scheme: MrtAppearanc
     map.setLayoutProperty(networkContextLayerId, 'icon-image', appearanceExpression(scheme, 'context'))
   }
   if (map.getLayer(networkFullLayerId)) {
-    map.setLayoutProperty(networkFullLayerId, 'icon-image', appearanceExpression(scheme, 'full'))
+    map.setLayoutProperty(networkFullLayerId, 'icon-image', streetLabel(scheme))
   }
 }
 
@@ -142,12 +146,13 @@ export const installMrtNetwork = (map: MapLibreMap, tokens: ColorTokens, scheme:
     id: networkOverviewLayerId,
     type: 'symbol',
     source: networkSourceId,
+    paint: { 'icon-opacity': ['interpolate',['linear'],['zoom'],13,0.73,16,0.82,17,0.94] },
     minzoom: networkOverviewMinZoom,
     maxzoom: networkContextMinZoom,
     filter: ['>=', ['get', 'lineCount'], 2],
     layout: {
       'icon-image': appearanceExpression(scheme, 'context'),
-      'icon-size': 1.05,
+      'icon-size': 0.95,
       'icon-anchor': 'bottom',
       'icon-allow-overlap': false,
       'icon-ignore-placement': false,
@@ -155,16 +160,17 @@ export const installMrtNetwork = (map: MapLibreMap, tokens: ColorTokens, scheme:
     },
   })
   // At intermediate zooms, single-line stations also appear with a small
-  // colour strip and name; full caplets still wait until z15.
+  // colour strip and name; station codes wait until z17.
   map.addLayer({
     id: networkContextLayerId,
     type: 'symbol',
     source: networkSourceId,
+    paint: { 'icon-opacity': ['interpolate',['linear'],['zoom'],13,0.73,16,0.82,17,0.94] },
     minzoom: networkContextMinZoom,
     maxzoom: networkFullMinZoom,
     layout: {
       'icon-image': appearanceExpression(scheme, 'context'),
-      'icon-size': 1.05,
+      'icon-size': 0.95,
       'icon-anchor': 'bottom',
       'icon-allow-overlap': false,
       'icon-ignore-placement': false,
@@ -175,10 +181,11 @@ export const installMrtNetwork = (map: MapLibreMap, tokens: ColorTokens, scheme:
     id: networkFullLayerId,
     type: 'symbol',
     source: networkSourceId,
+    paint: { 'icon-opacity': ['interpolate',['linear'],['zoom'],13,0.73,16,0.82,17,0.94] },
     minzoom: networkFullMinZoom,
     layout: {
-      'icon-image': appearanceExpression(scheme, 'full'),
-      'icon-size': 1.05,
+      'icon-image': streetLabel(scheme),
+      'icon-size': 0.95,
       'icon-anchor': 'bottom',
       'icon-allow-overlap': false,
       'icon-ignore-placement': false,
