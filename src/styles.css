@@ -1555,3 +1555,15 @@ html[data-appearance='night'] .brand-mark img { filter: invert(1); }
 .map-voice-editor p {grid-column:1/-1}
 .is-voice-editing .map-credit-entry {visibility:hidden}
 .instrument-drag-ghost.ghost-voices{transform:translate(-8%,-92%)}
+
+/* Paired tool and map inks, only on opt-in preview links. */
+@media (forced-colors: none) {
+  .app[data-inks] :is(.tool-explore,.ghost-explore) { color:var(--ink-explore) }
+  .app[data-inks] :is(.tool-trace,.ghost-trace) { color:var(--ink-trace) }
+  .app[data-inks] :is(.tool-voices,.ghost-voices,.map-voice-editor button[type=submit]) { color:var(--ink-voices) }
+  .app[data-inks] .map-voice-editor textarea:focus { caret-color:var(--ink-voices);border-bottom-color:var(--ink-voices) }
+  .app[data-inks] .user-location-marker--soft-arrow,
+  .app[data-inks] .map-tools .locate-button:not(.compass-button) { color:var(--ink-location) }
+  .app[data-inks] .top-ui .weather-chip,
+  .app[data-inks] .map-tools .compass-button { color:var(--ink-base) }
+}

@@ -2,6 +2,7 @@ import {useLayoutEffect,useRef} from 'react'
 import type {Map as LiveMap} from 'maplibre-gl'
 import type {InstrumentMode} from './instrumentNavigation'
 import type {CollectionSnapshot} from './collectionState'
+import type {MapInks} from './colorTokens'
 import type {MapVoice} from './mapExperience'
 function oval(cx:number,cy:number,rx:number,ry:number,seed:number,rough=.032){
  const pts=[]
@@ -34,7 +35,7 @@ export function ToolGlyph({mode,gaze=0}:{mode:InstrumentMode;gaze?:number;large?
 type Place={id:string;coordinates:[number,number]}
 type InkProps={
  map:LiveMap;places:Place[];records:CollectionSnapshot;notes:readonly MapVoice[]
- focus:string|null;night:boolean;emphasis:Set<string>|null;editing:boolean
+ inks?:MapInks;focus:string|null;night:boolean;emphasis:Set<string>|null;editing:boolean
 }
 const clamp=(n:number,min:number,max:number)=>Math.min(max,Math.max(min,n))
 // Project the actual map coordinates on every camera change. Only the ink
@@ -63,12 +64,14 @@ export function InkLayer(props:InkProps){
   let frame=0
   function draw(){
    if(!g)return
-   const {records,notes,focus,night,emphasis,editing}=latest.current
+   const {records,notes,focus,night,emphasis,editing,inks}=latest.current
    const w=c.clientWidth,h=c.clientHeight,d=Math.min(3,window.devicePixelRatio||1)
    if(!w||!h)return
    if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
    g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h)
-   const ink=night?'#e4ede5':'#344b4e',red=night?'#f59980':'#ac4236'
+   const ink=inks?.explore ?? (night?'#e4ede5':'#344b4e')
+   const red=night?'#f59980':'#ac4236'
+   const footprint=inks?.trace ?? red, noteInk=inks?.voices ?? red
    const zoom=map.getZoom(),time=performance.now(),size=clamp(.56+(zoom-11)*.117,.48,1.18)
    let moving=false,selected:null|{x:number;y:number}=null
    for(const [i,p] of points.entries()){
@@ -93,16 +96,22 @@ export function InkLayer(props:InkProps){
       const age=reduced.matches?1:clamp((time-p.pressed)/195,0,1)
       if(age<1)moving=true
       const s=clamp(size*.68,.41,.74)*(1+.29*(1-age)**3-.055*Math.sin(age*Math.PI))
-      g.rotate(-.19+.095*Math.sin(i*71));g.scale(s,s);g.translate(-16,-16);paint(g,foot,red)
+      g.rotate(-.19+.095*Math.sin(i*71));g.scale(s,s);g.translate(-16,-16);paint(g,foot,footprint)
     }else{
       g.scale(size,size);paint(g,p.shape,ink)
-      if(marked?.saved){g.fillStyle=red;g.fill(p.shape)}
+      if(marked?.saved){
+        if(inks){
+          // A saved building stays in the explore family, with an open centre.
+          g.globalCompositeOperation='destination-out'
+          g.beginPath();g.arc(0,0,2.55,0,2*Math.PI);g.fill()
+        }else{g.fillStyle=red;g.fill(p.shape)}
+      }
     }
     g.restore()
    }
    for(const note of notes){
     const {x,y}=map.project(note.coordinates)
-    g.save();g.translate(x+7,y-7);g.rotate(-.79);g.scale(.66,.26);paint(g,points[0].shape,red);g.restore()
+    g.save();g.translate(x+7,y-7);g.rotate(-.79);g.scale(.66,.26);paint(g,points[0].shape,noteInk);g.restore()
    }
    if(selected&&!editing){g.save();g.translate(selected.x,selected.y);g.lineWidth=1.68;g.strokeStyle=ink;g.stroke(ring);g.restore()}
    if(moving&&!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})

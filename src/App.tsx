@@ -12,7 +12,7 @@ import type { Locale, Translation } from './i18n'
 import { parseWeatherPayloads } from './weather'
 import type { WeatherState } from './weather'
 import ColorLabPanel from './ColorLabPanel'
-import { cloneColorTokens, colorTokenCssVariables, createInteractionStudyTokens, softPolychromy, readColorLabDraft, saveColorLabDraft } from './colorTokens'
+import { cloneColorTokens, colorTokenCssVariables, createInteractionStudyTokens, previewPrint, softPolychromy, readColorLabDraft, saveColorLabDraft } from './colorTokens'
 import type { ArchitectureColorTokens, ColorSchemeTokens, ColorTokens } from './colorTokens'
 import { categoryColor, getMapCategory, mapCategories } from './buildingCategories'
 import { createInteractionSketchSvg, interactionSketchPath } from './interactionSymbol'
@@ -895,8 +895,13 @@ function App() {
     [],
   )
   const interactionStudy = !colorLabEnabled
+  const print = useMemo(() =>
+    interactionStudy && (import.meta.env.DEV || __SGM_VERCEL_PREVIEW__)
+      ? previewPrint(new URLSearchParams(window.location.search).get('inks'))
+      : null, [interactionStudy])
+  const inks = print?.inks[activeScheme]
   const [colorTokens, setColorTokens] = useState<ColorTokens>(() =>
-    interactionStudy ? createInteractionStudyTokens() : colorLabEnabled ? readColorLabDraft() : cloneColorTokens(),
+    interactionStudy ? (print?.tokens ?? createInteractionStudyTokens()) : colorLabEnabled ? readColorLabDraft() : cloneColorTokens(),
   )
   useEffect(() => {
     if (colorLabEnabled) saveColorLabDraft(colorTokens)
@@ -1991,14 +1996,19 @@ function App() {
 
   return (
     <main
+      data-inks={print?.key}
       className={`app locale-${locale} state-${surfaceState} ${voiceEditing ? 'is-voice-editing' : ''} ${voiceIndexOpen ? 'is-voice-index' : ''} ${experienceMode !== 'browse' ? 'is-ink-mode' : ''} ${expanded ? 'details-expanded' : ''} ${nightPreview ? 'night-preview' : ''} ${colorLabEnabled ? 'color-lab-active' : ''} ${interactionStudy ? 'interaction-study' : ''}`}
-      style={{ ...colorTokenCssVariables(activeColorTokens), ...(interactionStudy ? { '--interaction-study-ink': activeArchitecture.genericFill, '--interaction-study-stroke': graphicInkWeight, '--experience-sun': softPolychromy[activeScheme].sun } : {}) } as CSSProperties}
+      style={{ ...colorTokenCssVariables(activeColorTokens), ...(inks ? {
+        '--ink-explore': inks.explore, '--ink-trace': inks.trace,
+        '--ink-voices': inks.voices, '--ink-location': inks.location,
+        '--ink-base': inks.ink,
+      } : {}), ...(interactionStudy ? { '--interaction-study-ink': activeArchitecture.genericFill, '--interaction-study-stroke': graphicInkWeight, '--experience-sun': softPolychromy[activeScheme].sun } : {}) } as CSSProperties}
       aria-busy={initialMapState !== 'hidden'}
     >
       <div className="sgm-stage">
       <div ref={mapContainer} className="map" role="region" aria-label={t.mapLabel} inert={collectionOpen ? true : undefined} />
       {interactionStudy&&mapRef.current&&(initialMapState==='hidden'||initialMapState==='fading')&&
-        <InkLayer map={mapRef.current} places={buildings} records={experienceSnapshot} notes={mapVoices}
+        <InkLayer map={mapRef.current} places={buildings} records={experienceSnapshot} notes={mapVoices} inks={inks}
           emphasis={emphasis} night={nightPreview} editing={voiceEditing}
           focus={selectedId??(surfaceState==='explore'&&activeInstrument==='explore'?instrumentFocusId:null)}/>}
 
@@ -2199,6 +2209,7 @@ function App() {
                 selected: selectedId ?? '',
                 sheet: expanded ? 'expanded' : 'compact',
                 ...(colorLabEnabled ? { lab: 'color' } : {}),
+                ...(print ? { inks: print.key } : {}),
               })}
               hrefLang={nextLocale}
               onClick={switchLanguage}
