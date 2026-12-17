@@ -60,9 +60,12 @@ test('different map edge treatments do not change silhouette and face identity',
   assert.equal((plain.match(/<ellipse/g) ?? []).length, 4)
 })
 
-test('production locate button mounts the character without a URL flag', () => {
+test('production locate uses the centered Soft Arrow without a URL flag', () => {
   const source = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
-  assert.match(source, /userMarkerZoomCleanupRef\.current\s*=\s*mountLocationCharacter\(\{ map, body \}\)/)
+  assert.match(source, /element\.innerHTML = createSoftArrowSvg\(\)/)
+  assert.match(source, /user-location-marker--soft-arrow/)
+  assert.match(source, /element\.setAttribute\('role', 'img'\)/)
+  assert.match(source, /'現在地' : 'Your current location'/)
   assert.match(source, /new maplibregl\.Marker\(\{ element, anchor: 'center' \}\)/)
   assert.doesNotMatch(source, /locationAvatarRequested|locationAvatar=1/)
 })
@@ -85,10 +88,9 @@ test('one small introductory blink is followed by unhurried ambient blinks', () 
   assert.ok(blinkAmount(-1) === 0 && blinkAmount(2) === 0)
 })
 
-test('location marker provides a 44px touch target and avoids map tap propagation', () => {
+test('optional character provides a 44px touch target and avoids map tap propagation', () => {
   const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8')
   const controller = readFileSync(new URL('../src/locationCharacter.ts', import.meta.url), 'utf8')
-  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
   assert.match(css, /\.user-location-marker--interactive\s*\{[^}]*width: 44px;[^}]*height: 44px;/)
   assert.match(css, /\.user-location-marker--interactive:focus-visible/)
   assert.match(controller, /hitTarget\?\.addEventListener\('pointerdown', stopPointer\)/)
@@ -98,8 +100,6 @@ test('location marker provides a 44px touch target and avoids map tap propagatio
   assert.match(controller, /hitTarget\.setAttribute\('tabindex', '0'\)/)
   assert.match(controller, /event\.stopPropagation\(\)/)
   assert.match(controller, /onActivate\?\.\(\)/)
-  assert.match(app, /現在地のキャラクター。タップすると反応します/)
-  assert.match(app, /Your current-location character\. Tap to interact/)
 })
 
 test('ambient blink and user reaction are canceled with the existing lifecycle', () => {
