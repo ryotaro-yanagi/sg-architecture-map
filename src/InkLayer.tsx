@@ -33,7 +33,7 @@ export function MarkerInk({d,width=0}:{d:string;width?:number}){
 export function ToolGlyph({mode,gaze=0}:{mode:InstrumentMode;gaze?:number;large?:boolean}){
  return <svg aria-hidden="true" viewBox="0 0 32 32" width="100%" height="100%">
  <MarkerInk d={mode==='trace'?shapes.foot:mode==='voices'?shapes.pen:shapes.eyeOutline}/>
- {mode==='explore'&&<g className="instrument-pupils" style={{transform:'translate('+gaze+'px,0)'}}><MarkerInk d={shapes.pupils}/></g>}
+ {mode==='explore'&&<g className="instrument-pupils" style={{transform:'translate(var(--eye-x, '+gaze+'px),var(--eye-y, 0px))'}}><MarkerInk d={shapes.pupils}/></g>}
  </svg>
 }
 type Place={id:string;coordinates:[number,number]}

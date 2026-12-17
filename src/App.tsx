@@ -813,6 +813,19 @@ function compassAngle(e:DeviceOrientationEvent, screenAngle:number) {
     ? h : e.absolute && e.alpha!==null ? 360-e.alpha : NaN
   return (raw+screenAngle+360)%360
 }
+// Pupil travel follows the shape of the two ink openings. Angles are
+// clockwise from the top of the screen, after subtracting map rotation.
+function aimEyes(button:HTMLButtonElement|null, degrees:number|null) {
+  if(!button)return
+  if(degrees===null || window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    button.style.removeProperty('--eye-x')
+    button.style.removeProperty('--eye-y')
+    return
+  }
+  const rad=degrees*Math.PI/180
+  button.style.setProperty('--eye-x',(1.18*Math.sin(rad)).toFixed(2)+'px')
+  button.style.setProperty('--eye-y',(-2.52*Math.cos(rad)).toFixed(2)+'px')
+}
 const nearLimit=450, farLimit=1000
 function lookAhead(origin:Coordinates, heading:number, previous:Set<string>, visible:Set<string>, preferred:string|null) {
   const hits=buildings.flatMap(({id,coordinates:[lng,lat]})=>{
@@ -820,14 +833,15 @@ function lookAhead(origin:Coordinates, heading:number, previous:Set<string>, vis
     const x=(lng-origin[0])*111320*Math.cos(origin[1]*Math.PI/180)
     const y=(lat-origin[1])*110575
     const distance=Math.hypot(x,y)
-    const delta=Math.abs((Math.atan2(x,y)*180/Math.PI-heading+540)%360-180)
+    const bearing=Math.atan2(x,y)*180/Math.PI
+    const delta=Math.abs((bearing-heading+540)%360-180)
     if(distance<1 || distance>farLimit || delta>(previous.has(id)?32:22))return []
-    return [{id,distance,far:distance>nearLimit,score:delta+distance/60-(preferred===id?8:0)}]
+    return [{id,distance,bearing,far:distance>nearLimit,score:delta+distance/60-(preferred===id?8:0)}]
   }).sort((a,b)=>Number(a.far)-Number(b.far)||a.score-b.score)
   return {
     ids:new Set(hits.map(h=>h.id)),
     distant:new Set(hits.filter(h=>h.far).map(h=>h.id)),
-    pages:hits.map(({id,distance})=>({id,meters:Math.max(10,Math.round(distance/10)*10)})),
+    pages:hits.map(({id,distance,bearing})=>({id,bearing,meters:Math.max(10,Math.round(distance/10)*10)})),
     best:hits[0]??null
   }
 }
@@ -1009,7 +1023,7 @@ function App() {
   const [distant,setDistant]=useState<Set<string>>(new Set())
   const [range,setRange]=useState(0)
   // The last compass sample is also the reading order once the eye closes.
-  const pagesRef=useRef<{id:string;meters:number}[]>([])
+  const pagesRef=useRef<{id:string;meters:number;bearing:number}[]>([])
   const lookSession=useRef(0)
   const lookFilter=useRef(emphasis)
   lookFilter.current=emphasis
@@ -1018,6 +1032,7 @@ function App() {
   const compassMissing=ja?'方位を取得できません。地図の点を選べます。':'Compass unavailable. Tap a point on the map.'
   const stopLook=useCallback(()=>{
     ++lookSession.current
+    aimEyes(visitTriggerRef.current,null)
     setLook('off')
   },[])
   function pressEyes(){
@@ -1027,13 +1042,16 @@ function App() {
       setLook('held')
       if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
         visitTriggerRef.current?.querySelector('svg')?.animate?.(
-          [{scale:'1 1'},{scale:'1 0.1'},{scale:'1 1'}],{duration:180})
+          [{transform:'scaleY(1)'},{transform:'scaleY(.12)',offset:.38},
+           {transform:'scaleY(.12)',offset:.46},{transform:'scaleY(1)'}],
+          {duration:170,easing:'ease-out'})
       }
       return
     }
     if(look==='waiting'){stopLook();return}
     if(!navigator.geolocation || !window.DeviceOrientationEvent){setNotice(compassMissing);return}
     const session=++lookSession.current
+    aimEyes(visitTriggerRef.current,null)
     pagesRef.current=[]
     setRange(0)
     setAhead(new Set())
@@ -1099,6 +1117,7 @@ function App() {
         farIds=result.distant
         setDistant(farIds)
       }
+      aimEyes(visitTriggerRef.current,(result.best?.bearing??heading)-map.getBearing())
       pagesRef.current=result.pages
       preferred=result.best?.id??null
       setInstrumentFocusId(preferred)
@@ -1763,19 +1782,19 @@ function App() {
 
   useEffect(()=>{
     const map=mapRef.current
-    if(!map||initialMapState!=='hidden'||activeInstrument!=='explore')return
+    if(!map||initialMapState!=='hidden'||activeInstrument!=='explore'||look!=='off')return
     let last=map.getCenter().lng
     const gaze=()=>{
       if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
       const lng=map.getCenter().lng
       const dx=instrumentTarget?map.project(instrumentTarget.coordinates).x/map.getContainer().clientWidth-.5:(last-lng)*2**map.getZoom()/220
       last=lng
-      setInstrumentGaze(Math.max(-1.15,Math.min(1.15,dx*(looking?6:3))))
+      setInstrumentGaze(Math.max(-1.15,Math.min(1.15,dx*3)))
     }
     const settle=()=>{if(instrumentTarget)gaze();else setInstrumentGaze(0)}
     settle();map.on('move',gaze);map.on('moveend',settle)
     return ()=>{map.off('move',gaze);map.off('moveend',settle)}
-  },[instrumentTarget,activeInstrument,initialMapState,looking])
+  },[instrumentTarget,activeInstrument,initialMapState,look])
 
   const stepInstrument=(direction:1|-1)=>{
     if(look==='held'){
@@ -1783,6 +1802,7 @@ function App() {
       if(pages.length<2)return
       const index=pages.findIndex(page=>page.id===instrumentFocusId)
       const next=pages[(index+direction+pages.length)%pages.length]
+      aimEyes(visitTriggerRef.current,next.bearing-(mapRef.current?.getBearing()??0))
       setInstrumentFocusId(next.id)
       setRange(next.meters)
       return
@@ -2348,7 +2368,7 @@ function App() {
                 label={mode==='explore'?eyeLabel:
                   mode==='trace'?(reading && experienceSnapshot.buildings[reading.id]?.visited?t.removeVisitedBuilding:t.markVisited):
                   (locale==='ja'?'自分の点を置く':'Plot a place')}
-                gaze={looking && !instrumentTarget?0:instrumentGaze} onTap={()=>{
+                gaze={look==='off'?instrumentGaze:0} onTap={()=>{
                   if(mode==='explore' && mode===activeInstrument){pressEyes();return}
                   stopLook()
                   if(!reading || mode==='explore'){
