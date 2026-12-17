@@ -152,6 +152,12 @@ nav svg{pointer-events:none}#eyeOutline svg{transform-origin:center}
 #pupils{transition:transform .16s ease-out}
 @media(prefers-reduced-motion:reduce){#pupils,nav svg{transition:none}}
 section{background:#eeede5;text-align:center;min-height:100dvh;padding:16px 0 36px}section svg{display:block;margin:auto;width:min(100%,480px);height:auto}section a{display:inline-block;padding:14px}
+/* Preview edition and compact, fixed tool positions. */
+#home::after{content:"09";position:absolute;top:37px;left:0;right:0;font:11px Ink,sans-serif;letter-spacing:.08em;color:#344b4e}
+#home svg{width:41px;height:26px}
+#foot svg,#pen svg,#eyeOutline svg{width:25px;height:25px}
+#foot.on svg,#pen.on svg,#eyeOutline.on svg{width:34px;height:34px}
+nav button{min-height:48px}
 </style>
 <main><canvas aria-label="Singapore architecture map"></canvas>
 <header><button id=home aria-label="Reset map"></button>
@@ -260,7 +266,7 @@ function dot(p,x,y){
  g.save();g.scale(r/5,r/5);paint(p.shape);g.restore()
  }
  if(marks[p.i]?.note){g.save();g.translate(8,-7);g.rotate(-.79);g.scale(.61,.24);paint(p.shape,0,red);g.restore()}
- if(p===sel&&$('edit').hidden)paint(ringPath,1.57)
+ if(p===sel&&$('edit').hidden){g.strokeStyle=ink;g.lineWidth=1.68;g.stroke(ringPath)}
 
 
 
