@@ -1,0 +1,257 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1,viewport-fit=cover"><title>Singapore Archimap · Study 06</title>
+<!-- Copyright 2022 The Shantell Sans Project Authors (https://github.com/arrowtype/shantell-sans)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ -->
+<style>
+@font-face{font-family:Ink;src:url(ink.woff)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;color:#344b4e;background:#d2d6ce;font:16px Ink,sans-serif}main{margin:auto;position:relative;max-width:500px;height:100vh;height:100dvh;overflow:hidden;background:#eeede5;isolation:isolate;--top:max(6px,env(safe-area-inset-top));--bt:max(4px,env(safe-area-inset-bottom))}
+canvas{position:absolute;touch-action:none}header,nav,footer,#title,#results,#hint,#edit{position:absolute;left:0;right:0;text-align:center}button,input{font:inherit;color:inherit;background:none;border:none;padding:0}button{cursor:pointer;min-width:44px;min-height:44px;touch-action:manipulation}button:active{transform:scale(.94)}svg{width:24px;height:24px;fill:currentColor;vertical-align:middle;overflow:visible}header,nav{display:flex;align-items:center;justify-content:space-between;padding:0 4%}header{top:var(--top)}header button{position:relative}header button.on:after{content:'';position:absolute;inset:6px 5px;border:1.8px solid;border-radius:53% 46% 52% 48%;transform:rotate(-12deg)}
+#home svg{width:48px;height:32px}#title{top:calc(var(--top) + 53px);padding:0 6%;font-size:19px;font-weight:bold;line-height:1.18;pointer-events:none;text-shadow:0 0 6px #eeede5}small{display:block;font-size:12px;font-weight:400;opacity:.85;margin-top:4px}nav{bottom:calc(var(--bt) + 20px);display:grid;grid-template-columns:repeat(5,1fr);height:60px}nav svg{width:30px;height:30px;transition:width .18s,height .18s}nav .on svg{width:49px;height:49px}#pupils{transition:transform .14s}#minus,#plus{font-size:29px}footer{bottom:var(--bt);font-size:10px}a{color:inherit}#hint{pointer-events:none}#hint,#edit{bottom:calc(var(--bt) + 80px);font-size:14px;text-shadow:0 0 5px #eeede5}#edit{background:linear-gradient(transparent,#eeede5 24%,#eeede5 80%,transparent);padding:10px}input{border-bottom:1px solid;outline:none;width:65%;font-size:16px;border-radius:0}#undo{position:absolute;right:4%;bottom:calc(var(--bt) + 81px);font-size:26px}#results{top:50%;bottom:calc(var(--bt) + 82px);overflow:auto;text-align:left;padding:0 6%;overscroll-behavior:contain}#results button{display:block;width:100%;padding:8px 0;text-align:left;border-bottom:1px solid #344b4e26;font-size:15px}#results .on{color:#ab4137}#results b{float:right;font-size:12px;margin:3px 0 0 8px}#results small{margin:1px 0}#find{width:100%;padding:6px 0;margin-bottom:5px}#results label{display:block;font-size:12px;letter-spacing:.05em}#results.search{top:calc(var(--top) + 55px)}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#title{position:static;flex:1;padding:0 6px;min-width:0;font-size:clamp(15px,4vw,19px);line-height:1.2;overflow-wrap:anywhere;white-space:pre-line}
+header{align-items:flex-start;pointer-events:none}
+header button,header form{pointer-events:auto}
+#title:not([hidden]){padding-top:6px}
+#title small{font-size:13px;line-height:1.24}
+#title em{display:block;font-size:14px;color:#983b31;font-weight:400;margin-top:3px}
+#finder{flex:1;min-width:0;display:flex;align-items:center;padding:0 7px}
+#find{flex:1;min-width:0;margin:0;height:41px}
+#step{font-size:13px}
+#search{font-size:26px}
+#hint,#edit{font-size:14px}
+#hint{pointer-events:none}
+#pupils{transition:transform .13s ease-out}
+nav{height:56px}
+nav .on svg{width:45px;height:45px}
+footer{font-size:clamp(9px,2.65vw,12px)}
+@media(prefers-reduced-motion:reduce){#pupils{transition:none}}
+</style>
+<main><canvas aria-label="Singapore architecture map"></canvas>
+<header><button id=home aria-label="Reset map"><svg viewBox="0 0 100 54"><path fill="none" stroke="currentColor" stroke-width="3.6" d="M4 41 Q2 22 9 19 L21 10 Q22 17 29 13 Q47 1 49 3 Q54 3 59 10 Q64 11 59 23 Q74 18 78 24 L95 31 Q101 34 89 44 Q87 47 65 46 Q58 46 56 50 M4 41 Q11 39 20 45 Q24 47 31 42 Q37 38 41 43 Q51 53 54 48 Q55 38 62 37 Q71 34 82 34 L94 26 Q74 29 67 25 Q56 27 59 20 Q64 11 53 7"/></svg></button>
+
+<div id=title hidden aria-live=polite></div>
+<form id=finder hidden><input type=search id=find placeholder="Building or architect" aria-label="Building or architect" autocomplete=off><button id=step aria-label="Next match"></button></form>
+<button id=search aria-label="Search"></button></header>
+<div id=hint role=status></div><button hidden id=undo aria-label=Undo>↶</button>
+<form id=edit hidden><input id=note maxlength=48 placeholder="Write here…" aria-label=Note><button>✓</button><button type=button id=cancel>×</button></form>
+<nav><button id=minus aria-label="Zoom out">−</button><button id=foot aria-label="Stamp a visit"></button><button id=eyeOutline aria-label="Explore"></button><button id=pen aria-label="Write a note"></button><button id=plus aria-label="Zoom in">+</button></nav>
+<footer><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a></footer></main>
+<script>
+const $=id=>document.getElementById(id),m=document.querySelector('main'),c=document.querySelector('canvas'),g=c.getContext('2d'),icons={
+  "gear": "M12.46 6.13Q12.70 6.03 12.83 5.21L13.33 2.04Q13.46 1.22 14.33 1.22L17.67 1.22Q18.54 1.22 18.67 2.04L19.17 5.21Q19.30 6.03 19.54 6.13L20.47 6.52Q20.71 6.62 21.38 6.13L23.99 4.24Q24.66 3.75 25.27 4.36L27.64 6.73Q28.25 7.34 27.76 8.01L25.87 10.62Q25.38 11.29 25.48 11.53L25.87 12.46Q25.97 12.70 26.79 12.83L29.96 13.33Q30.78 13.46 30.78 14.33L30.78 17.67Q30.78 18.54 29.96 18.67L26.79 19.17Q25.97 19.30 25.87 19.54L25.48 20.47Q25.38 20.71 25.87 21.38L27.76 23.99Q28.25 24.66 27.64 25.27L25.27 27.64Q24.66 28.25 23.99 27.76L21.38 25.87Q20.71 25.38 20.47 25.48L19.54 25.87Q19.30 25.97 19.17 26.79L18.67 29.96Q18.54 30.78 17.67 30.78L14.33 30.78Q13.46 30.78 13.33 29.96L12.83 26.79Q12.70 25.97 12.46 25.87L11.53 25.48Q11.29 25.38 10.62 25.87L8.01 27.76Q7.34 28.25 6.73 27.64L4.36 25.27Q3.75 24.66 4.24 23.99L6.13 21.38Q6.62 20.71 6.52 20.47L6.13 19.54Q6.03 19.30 5.21 19.17L2.04 18.67Q1.22 18.54 1.22 17.67L1.22 14.33Q1.22 13.46 2.04 13.33L5.21 12.83Q6.03 12.70 6.13 12.46L6.52 11.53Q6.62 11.29 6.13 10.62L4.24 8.01Q3.75 7.34 4.36 6.73L6.73 4.36Q7.34 3.75 8.01 4.24L10.62 6.13Q11.29 6.62 11.53 6.52Z M16 10.7A5.3 5.3 0 1 0 16 21.3A5.3 5.3 0 1 0 16 10.7Z",
+  "lens": "M13.2 2.8C20.1 2.7 25.1 7.2 25.3 13.8C25.3 17 24.4 19.5 22.4 21.8L30.1 29.1C31.4 30.5 29.3 32.2 28.1 31.1L20.3 23.9C18.2 25.2 15.7 26.1 13.2 26C6.5 26 2 21.1 2 14.4C2 7.8 6.4 3 13.2 2.8ZM13.3 6.5C8.6 6.5 5.8 9.7 5.8 14.4C5.8 19 8.7 22.4 13.3 22.3C17.9 22.2 21.6 19.4 21.5 14.5C21.5 9.9 18 6.6 13.3 6.5Z",
+  "pen": "M4 27.5L6.5 19.1L22.1 3.2Q23.7 1.7 25.3 3.3L29 7.2Q30.5 8.8 28.9 10.4L13.3 26.5L5 29.2Q3.1 29.7 4 27.5ZM7.9 22.1L6.6 26.4L11.1 24.9ZM20.3 7.2L24.9 11.7L26.8 9.8L22.2 5.4Z",
+  "direction": "M4.4 12.5C1.4 11.2 2.3 10.5 5.3 9.6L27.1 2.8C29.7 2 30.6 3.2 29.8 5.8L22.8 27.2C22 29.8 20.8 30.1 19.7 27.8L15.1 18.2Z",
+  "eyeOutline": "M8.4 4C13.4 4 15.6 8.2 15.6 16C15.6 23.8 13 28 8.4 28C3.6 28 1 23.5 1 16C1 8.4 3.8 4 8.4 4ZM8.4 7.5C5.9 7.5 4.4 10.5 4.4 16C4.4 21.3 5.9 24.5 8.4 24.5C11 24.5 12.2 21.2 12.2 16C12.2 10.6 10.9 7.5 8.4 7.5ZM23.6 4C28.3 4 31 8.4 31 16C31 23.5 28.4 28 23.6 28C18.9 28 16.4 23.8 16.4 16C16.4 8.2 18.6 4 23.6 4ZM23.6 7.5C21.1 7.5 19.8 10.6 19.8 16C19.8 21.2 21 24.5 23.6 24.5C26.1 24.5 27.6 21.3 27.6 16C27.6 10.5 26.1 7.5 23.6 7.5Z",
+  "foot": "M18.7 10.5C22.2 12 22.3 16.7 19.8 19.4C17.6 21.8 18.7 24.1 18.5 27.1C18.3 30.1 16.4 31.2 13.5 30.8C9.2 30.4 8.4 27.4 8.9 23.5C9.4 19.8 5.5 18.3 6.1 15.1C6.9 11.9 11.2 10.3 15.1 10.1C16.4 10 17.6 10 18.7 10.5Z M16.3 4.7 A3.7 4.3 0 1 0 23.7 4.7 A3.7 4.3 0 1 0 16.3 4.7Z M10.9 4.2 A2.4 3 0 1 0 15.7 4.2 A2.4 3 0 1 0 10.9 4.2Z M6.3 5.5 A2.1 2.6 0 1 0 10.5 5.5 A2.1 2.6 0 1 0 6.3 5.5Z M3.1 8.3 A1.6 2.3 0 1 0 6.3 8.3 A1.6 2.3 0 1 0 3.1 8.3Z M1.5 12 A1.4 1.8 0 1 0 4.3 12 A1.4 1.8 0 1 0 1.5 12Z",
+  "pupils": "M6.1 16 A2.3 4.8 0 1 0 10.7 16 A2.3 4.8 0 1 0 6.1 16Z M21.3 16 A2.3 4.8 0 1 0 25.9 16 A2.3 4.8 0 1 0 21.3 16Z"
+},P=[[2438.23, 1998.62, "Esplanade \u2013 Theatres on the Bay", "DP Architects + Michael Wilford & Partners", ""], [2652.84, 1551.81, "Suntec City", "DP Architects + Tsao & McKown Pte Ltd", ""], [1328.14, 1230.86, "Orchard Central", "DP Architects", ""], [2453.61, 1288.2, "Bugis Junction", "DP Architects", ""], [1523.18, 2387.39, "People\u2019s Park Complex", "Design Partnership Architects & Planners + DP Architects", 1973], [3089.75, 1085.42, "Golden Mile Complex", "DP Architects", ""], [1864.31, 2074.13, "21 Carpenter", "WOHA", 2023], [1645.51, 2962.15, "Oasia Hotel Downtown", "WOHA", 2016], [1951.69, 1320.37, "School of the Arts (SOTA)", "WOHA", 2010], [107.46, 3759.13, "VivoCity", "Toyo Ito & Associates", 2006], [2042.57, 2542.62, "CapitaGreen", "Toyo Ito & Associates", 2014], [2143.93, 1956.66, "National Gallery Singapore", "studioMilou Singapore + CPG Consultants", 2015], [2115.55, 2376.34, "One Raffles Place Tower One", "Kenzo Tange Associates", 1986], [3748.26, 1216.88, "Singapore Indoor Stadium", "Kenzo Tange Associates + RSP Architects Planners & Engineers", 1989], [2007.62, 2965.65, "Singapore Chinese Cultural Centre", "DP Architects", ""], [2278.15, 2440.53, "The Fullerton Bay Hotel", "DP Architects", ""], [2287.94, 1360.92, "National Design Centre", "SCDA Architects", ""], [1204.41, 1817.52, "Martin No. 38", "Kerry Hill Architects", ""], [1233.77, 1034.38, "Urban Suites", "Kerry Hill Architects", ""], [1037.34, 1007.81, "Paragon", "DP Architects + DP Design", ""], [2568.26, 1884.64, "Marina Square", "DP Architects + John Portman Associates", 1986], [1504.3, 1550.41, "Belle Vue Residences", "Toyo Ito & Associates", 2010], [619.3, 1053.26, "Skyline @ Orchard Boulevard", "Maki & Associates + DP Architects", 2015], [2182.38, 2344.74, "Singapore Land Tower Regeneration Project", "Maki & Associates + architects61", ""], [2090.81, 2344.04, "One Raffles Place Tower Two", "TANGE Associates", 2012], [1293.89, 1226.67, "orchardgateway", "TANGE Associates", 2014], [329.2, 981.94, "HANA", "Kerry Hill Architects", 2014], [2055.85, 2290.9, "UOB Plaza One", "Kenzo Tange Associates", 1995], [1532.37, 471.7, "Genesis Building", "Kerry Hill Architects", 1997], [2083.82, 1717.53, "Pullman Singapore Hill Street", "DP Architects", ""], [2790.56, 2415.36, "Marina Bay Sands Integrated Resort", "Safdie Architects + Aedas", ""], [1857.32, 2753.78, "Frasers Tower", "DP Architects", 2018]].map(([x,y,n,a,t],i)=>({x,y,n,a,t,i})),ink='#344b4e',red='#ac4236',paper='#eeede5',footprint=new Path2D(icons.foot),tools=['foot','eyeOutline','pen']
+
+let W,H,h,z,X,Y,sel,tool='eyeOutline',searching=false,marks={},stack=[],timer,visible=[],flash,now,query='',matches=[],cursor=0,frame=0
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const tiles=["tile-0.webp", "tile-1.webp", "tile-2.webp", "tile-3.webp", "tile-4.webp", "tile-5.webp", "tile-6.webp", "tile-7.webp", "tile-8.webp"].map(s=>{let im=new Image;im.onload=()=>draw();im.src=s;return im})
+function icon(k){return '<svg viewBox="0 0 32 32"><path fill-rule="evenodd" d="'+icons[k]+'"/>'+(k==='eyeOutline'?'<path id=pupils d="'+icons.pupils+'"/>':'')+'</svg>'}
+$('search').innerHTML=icon('lens')
+
+function home(){X=1985;Y=2150;z=Math.min(W/885,H/1940);sel=null;endSearch();P.forEach(p=>{p.inside=false;p.since=0;p.scale=0;p.from=0});draw()}
+function resize(){W=m.clientWidth;H=m.clientHeight;let d=Math.min(devicePixelRatio,3);c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px';g.setTransform(d,0,0,d,0,0);X?draw():home()}
+
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),pos=p=>[W/2+(p.x-X)*z,H/2+(p.y-Y)*z]
+function fade(a,b,top){let f=g.createLinearGradient(0,a,0,b);f.addColorStop(0,top?paper:'#eeede500');f.addColorStop(1,top?'#eeede500':paper);g.fillStyle=f;g.fillRect(0,a,W,b-a)}
+function dot(p,x,y){
+
+ g.save();g.translate(x,y);g.scale(p.scale,p.scale);g.globalAlpha=Math.min(1,p.scale)*(query&&!matches.includes(p)?.24:1)
+ let r=clamp(3.5+z*2.25,4,7.6)
+ if(marks[p.i]?.visit){let s=!reduced.matches&&flash===p?1+.55*Math.max(0,1-(performance.now()-now)/210):1;g.save();g.rotate(-.22);g.scale(.68*s,.68*s);g.translate(-13,-16);g.fillStyle=red;g.fill(footprint);g.restore()}
+ else{g.beginPath();for(let j=0;j<42;j++){let a=j*Math.PI/21,R=r*(1+.056*Math.cos(a*3+p.i)+.05*Math.sin(j*37+p.i*48));g.lineTo(Math.cos(a)*R,Math.sin(a)*R)}g.closePath();g.fillStyle=p===sel?ink:'#344b4ed9';g.strokeStyle='#344b4e35';g.shadowColor='#344b4e55';g.shadowBlur=.9;g.lineWidth=1.2;g.stroke();g.fill();g.shadowBlur=0}
+ if(p===sel){g.strokeStyle=ink;g.lineWidth=1.85;g.lineCap='round';g.stroke(new Path2D('M1 -15 C-18 -16 -21 12 -4 15 C18 19 21 -13 0 -15'))}
+ g.restore()
+}
+
+function endSearch(){searching=false;query='';matches=[];$('find').value='';$('finder').hidden=true;$('search').innerHTML=icon('lens');$('search').setAttribute('aria-label','Search')}
+function heading(){
+ let t=$('title');t.hidden=!sel
+ if(sel){
+ let key=sel.i+'|'+(marks[sel.i]?.note||'')
+ if(t.dataset.key!==key){
+ t.dataset.key=key;t.textContent=sel.n
+ let sub=document.createElement('small');sub.textContent=[sel.a,sel.t].filter(Boolean).join(' · ');t.append(sub)
+ if(marks[sel.i]?.note){let note=document.createElement('em');note.textContent=marks[sel.i].note;t.append(note)}
+ }}
+}
+function draw(){
+ if(!W)return
+ h=H;z=clamp(z,Math.max(H/4608,W/4608,.24),2.2);X=clamp(X,W/2/z,4608-W/2/z);Y=clamp(Y,H/2/z,4608-H/2/z)
+ g.fillStyle=paper;g.fillRect(0,0,W,H)
+ let size=z*1536
+ tiles.forEach((im,i)=>{let x=W/2-X*z+Math.floor(i/3)*size,y=H/2-Y*z+i%3*size;if(im.naturalWidth&&x<W&&y<H&&x+size>0&&y+size>0)g.drawImage(im,x,y,size+.25,size+.25)})
+ let nav=document.querySelector('nav').offsetTop,header=document.querySelector('header')
+ if(sel&&$('edit').hidden){let [x,y]=pos(sel);if(x<4||x>W-4||y<5||y>nav-5)sel=null}
+ heading()
+ let top=header.offsetTop+header.offsetHeight
+ if(sel&&$('edit').hidden&&pos(sel)[1]<top+13){sel=null;heading();top=header.offsetTop+header.offsetHeight}
+ fade(-top*.5,top+28,true);fade(nav-20,H+14,false)
+ visible=[];let time=performance.now(),moving=false
+ for(let p of P){
+ let [x,y]=pos(p),edge=Math.min(x,W-x,y,H-y)
+ if((y<nav+54&&y>nav-5)||y<top+6&&(x<70||x>W-70||sel||searching))edge=Math.min(edge,y<top+6?y-top:nav-y)
+ if(y>nav)edge=Math.min(edge,nav-y)
+ let inside=edge>(p.inside?9:18)
+ if(inside!==p.inside){p.inside=inside;p.since=time;p.from=p.scale||0}
+ let t=reduced.matches?1:clamp((time-p.since)/(inside?260:125),0,1)
+ let f=inside?1+2.6*(t-1)**3+1.6*(t-1)**2:t*t
+ p.scale=inside?p.from+(1-p.from)*f:p.from*(1-f)
+ if(t<1)moving=true
+ if(inside)visible.push(p)
+ if(p.scale>.01&&p!==sel)dot(p,x,y)
+ }
+ if(sel){sel.scale=1;dot(sel,...pos(sel));if(!visible.includes(sel))visible.push(sel)}
+ if(moving&&!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})
+ for(let k of tools){$(k).className=k===tool?'on':'';$(k).setAttribute('aria-pressed',k===tool)}
+ $('undo').hidden=!stack.length||!$('edit').hidden||searching
+}
+function tip(t){clearTimeout(timer);$('hint').textContent=t;timer=setTimeout(()=>$('hint').textContent='',1550)}
+function closeEdit(){$('edit').hidden=true;tip('')}
+function save(change){stack.push([sel.i,marks[sel.i]]);marks[sel.i]={...marks[sel.i],...change};draw()}
+function tap(x,y){
+
+ closeEdit();let p
+ let dist=23;if(!p)for(let a of visible){if(query&&!matches.includes(a))continue;let [u,v]=pos(a),r=Math.hypot(x-u,y-v);if(r<dist){dist=r;p=a}}
+
+ if(searching){endSearch();if(!p){sel=null;draw();return}}
+ sel=p;if(!p){draw();return}
+ heading()
+ let target=document.querySelector('header').offsetHeight+document.querySelector('header').offsetTop+28
+ if(pos(sel)[1]<target)Y-=(target-pos(sel)[1])/z
+ if(tool==='foot'&&!marks[p.i]?.visit){save({visit:true});flash=p;now=performance.now();function animate(){draw();if(performance.now()-now<220)requestAnimationFrame(animate)}animate()}
+ if(tool==='pen'){$('edit').hidden=false;$('note').value=marks[p.i]?.note||'';$('note').focus()}
+ draw()
+}
+$('edit').onsubmit=e=>{e.preventDefault();closeEdit();if(sel)save({note:$('note').value.trim()})}
+$('cancel').onclick=()=>{closeEdit();draw()}
+$('undo').onclick=()=>{let [i,m]=stack.pop();marks[i]=m;draw()}
+
+$('home').onclick=()=>{closeEdit();tool='eyeOutline';home()}
+$('search').onclick=()=>{
+ closeEdit();if(searching){endSearch();draw();return}
+ tool='eyeOutline';sel=null;searching=true;$('finder').hidden=false;$('step').textContent='';$('search').textContent='×';$('search').setAttribute('aria-label','Close search');draw();$('find').focus()
+}
+$('find').oninput=()=>{
+ query=$('find').value.trim().toLowerCase()
+ matches=query?P.filter(p=>(p.n+' '+p.a).toLowerCase().includes(query)):[]
+ cursor=0;$('step').textContent=query?matches.length||'0':'';draw()
+}
+$('finder').onsubmit=e=>{
+ e.preventDefault();if(!matches.length){tip('No matches');return}
+ let p=matches[cursor];cursor=(cursor+1)%matches.length;X=p.x;Y=p.y;z=Math.max(z,.7);$('find').blur()
+ if(matches.length===1){endSearch();sel=p}
+ else{$('step').textContent=(cursor||matches.length)+'/'+matches.length;tip(p.n)}
+ draw()
+}
+for(let k of tools){$(k).innerHTML=icon(k);$(k).onclick=()=>{closeEdit();endSearch();tool=k;if(k==='eyeOutline')sel=null;else tip(k==='foot'?'Tap a building to stamp':'Tap a building to write');draw()}}
+function zoom(f,x=W/2,y=h/2){let next=clamp(z*f,Math.max(H/4608,.24),2.2);X+=(x-W/2)*(1/z-1/next);Y+=(y-h/2)*(1/z-1/next);z=next;draw()}
+$('plus').onclick=()=>zoom(1.4);$('minus').onclick=()=>zoom(1/1.4)
+let fingers=new Map(),moved=false,start,reset
+const gap=()=>{let [a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);start={x:e.offsetX,y:e.offsetY};fingers.set(e.pointerId,start);moved=fingers.size>1}
+c.onpointermove=e=>{let old=fingers.get(e.pointerId);if(!old)return;let x=e.offsetX,y=e.offsetY,dx=x-old.x,dy=y-old.y,d=fingers.size===2?gap():0
+ if(Math.hypot(x-start.x,y-start.y)>5)moved=true;if(!moved)return
+ fingers.set(e.pointerId,{x,y});if(d){let [a,b]=[...fingers.values()];zoom(gap()/d,(a.x+b.x)/2,(a.y+b.y)/2);return}
+ X-=dx/z;Y-=dy/z;if(reduced.matches){draw();return}let pupil=$('pupils');pupil.style.transform='translate('+clamp(dx,-1.5,1.5)+'px,'+clamp(dy,-2,2)+'px)';clearTimeout(reset);reset=setTimeout(()=>pupil.style.transform='',280);draw()}
+c.onpointerup=e=>{if(!fingers.delete(e.pointerId))return;if(!moved)tap(e.offsetX,e.offsetY)}
+c.onpointercancel=e=>{fingers.delete(e.pointerId);moved=true}
+c.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.002),e.offsetX,e.offsetY)}
+window.onresize=resize;resize();if(document.fonts) document.fonts.ready.then(draw)
+</script></html>
