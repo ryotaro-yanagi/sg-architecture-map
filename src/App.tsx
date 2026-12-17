@@ -3,7 +3,6 @@ import type { CSSProperties } from 'react'
 import GenerativeLoading from './GenerativeLoading'
 import { ArrowLeft, ArrowRight, ArrowSquareOut, CheckCircle, Cloud, CloudRain, CloudSun, DownloadSimple, Gear, Info, Lightning, MagnifyingGlass, Moon, NavigationArrow, ExploreEyes, VisitTrace, Voices, SoftArrow, NorthMark, ListMark, PlusMark, TrashMark, graphicGlyphs, createSoftArrowSvg, InkPath, InkSvg, graphicInkWeight, ShareNetwork, Sun, X, drawnCategoryPaths, drawnGenericBuildingPath } from './drawnIcons'
 import * as maplibregl from 'maplibre-gl'
-import { flushSync } from 'react-dom'
 import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl'
 import coast from './data/share-record-coastline-sla.json'
 import data from './data/buildings.json'
@@ -31,7 +30,7 @@ import type { ExperienceMode, MapVoice } from './mapExperience'
 import type { BuildingCollectionState } from './collectionState'
 import { advancePlace, visiblePlaceOrder, type InstrumentMode } from './instrumentNavigation'
 import { InstrumentTool } from './InstrumentTool'
-import { InkLayer, MarkerInk } from './InkLayer'
+import { InkLayer, MarkerInk, bookmarkPath } from './InkLayer'
 
 import type { CollectionUpdate } from './collection'
 import { canShareRecordFile, createShareRecordFile, generateShareRecordPng, SHARE_RECORD_FILENAME } from './shareRecordExport'
@@ -809,7 +808,6 @@ function App() {
   const userMarkerRef = useRef<maplibregl.Marker | null>(null)
 
   const selectedMarkerRef = useRef<maplibregl.Marker | null>(null)
-  const detailBackRef = useRef<HTMLButtonElement>(null)
   const visitTriggerRef = useRef<HTMLButtonElement>(null)
   const notebookTriggerRef = useRef<HTMLButtonElement>(null)
   const searchTriggerRef = useRef<HTMLButtonElement>(null)
@@ -828,11 +826,8 @@ function App() {
   const searchInputRef = useRef<HTMLInputElement>(null)
   const previewSurfaceRef = useRef<HTMLDivElement>(null)
   const previewContentRef = useRef<HTMLDivElement>(null)
-  const detailContentRef = useRef<HTMLDivElement>(null)
   const previewReleaseAnimationRef = useRef<Animation | null>(null)
   const previewReleaseTargetRef = useRef<string | null>(null)
-  const panelDepthAnimationsRef = useRef<Animation[]>([])
-  const panelDepthTransitionIdRef = useRef(0)
   const [selectedId, setSelectedId] = useState<string | null>(requestedSelectedId ?? restoredState?.selectedId ?? null)
   const [expanded, setExpanded] = useState(getRequestedExpandedState() ?? restoredState?.expanded ?? false)
   const selectedIdRef = useRef(selectedId)
@@ -1129,31 +1124,6 @@ function App() {
     window.requestAnimationFrame(() => revealBuilding(mapRef.current, building.coordinates))
   }
 
-  // Shift only when the information sheet would cover this building.
-  useLayoutEffect(()=>{
-    const map=mapRef.current, sheet=previewSurfaceRef.current
-    if(!expanded || !selected || !map || !sheet || detailOrigin.current!==selected.id)return
-    const rect=map.getContainer().getBoundingClientRect()
-    const panel=sheet.getBoundingClientRect()
-    const point=map.project(selected.coordinates)
-    const vertical=panel.width>rect.width*.8
-    if(!vertical && (point.y<panel.top-rect.top-20 || point.y>panel.bottom-rect.top+20))return
-    const offset=vertical
-      ? Math.max(0,point.y-(panel.top-rect.top-44))
-      : Math.min(0,point.x-(panel.right-rect.left+44))
-    if(!offset)return
-    const start=map.getCenter()
-    let moved=false
-    const track=(e:maplibregl.MapLibreEvent & {originalEvent?:Event})=>{if(e.originalEvent)moved=true}
-    map.on('movestart',track)
-    map.panBy(vertical?[0,offset]:[offset,0],{duration:motionDuration(210)})
-    return ()=>{
-      map.off('movestart',track)
-      if(!moved && mapRef.current===map && !detailOrigin.current)
-        map.easeTo({center:start,duration:motionDuration(190)})
-    }
-  },[expanded,selected])
-
   const releasePreview = () => {
     const surface = previewSurfaceRef.current
     const releasingId = selectedIdRef.current
@@ -1195,108 +1165,17 @@ function App() {
     previewReleaseTargetRef.current = null
   }, [selectedId])
 
-  const transitionSurfaceDepth = (toExpanded: boolean, keyboardActivated = false) => {
-    const surface = previewSurfaceRef.current
-    const outgoing = toExpanded ? previewContentRef.current : detailContentRef.current
-    const incoming = toExpanded ? detailContentRef.current : previewContentRef.current
-    if (!surface || !outgoing || !incoming || expandedRef.current === toExpanded) return
-
-    const transitionId = ++panelDepthTransitionIdRef.current
-    panelDepthAnimationsRef.current.forEach(animation => animation.cancel())
-    panelDepthAnimationsRef.current = []
-
-    const first = surface.getBoundingClientRect()
-    const reduced = prefersReducedMotion()
-
-    outgoing.style.opacity = '1'
-    incoming.style.opacity = '0'
-
-    const activeBeforeTransition = document.activeElement
-    flushSync(() => setExpanded(toExpanded))
-    const last = surface.getBoundingClientRect()
-
-    if (keyboardActivated) {
-      window.requestAnimationFrame(() => {
-        if (toExpanded) {
-          detailBackRef.current?.focus({ preventScroll: true })
-        } else {
-          previewContentRef.current?.querySelector<HTMLButtonElement>('.preview-details')?.focus({ preventScroll: true })
-        }
-      })
-    } else if (activeBeforeTransition instanceof HTMLElement && outgoing.contains(activeBeforeTransition)) {
-      activeBeforeTransition.blur()
-    }
-
-    if (reduced) {
-      const outgoingFade = outgoing.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 60,
-        easing: 'linear',
-        fill: 'forwards',
-      })
-      panelDepthAnimationsRef.current = [outgoingFade]
-      outgoingFade.addEventListener('finish', () => {
-        if (panelDepthTransitionIdRef.current !== transitionId) return
-        outgoing.style.removeProperty('opacity')
-        const incomingFade = incoming.animate([{ opacity: 0 }, { opacity: 1 }], {
-          duration: 80,
-          easing: 'linear',
-          fill: 'forwards',
-        })
-        panelDepthAnimationsRef.current = [incomingFade]
-        incomingFade.addEventListener('finish', () => {
-          if (panelDepthTransitionIdRef.current !== transitionId) return
-          incoming.style.removeProperty('opacity')
-          incomingFade.cancel()
-          panelDepthAnimationsRef.current = []
-        }, { once: true })
-      }, { once: true })
-      return
-    }
-
-    const duration = toExpanded ? 280 : 240
-    const shell = surface.animate(
-      panelSpringHeightFrames(first.height, last.height),
-      {
-        duration,
-        easing: 'linear',
-        fill: 'both',
-      },
-    )
-    const outgoingFade = outgoing.animate(
-      [
-        { opacity: 1, offset: 0 },
-        { opacity: 1, offset: 0.12, easing: 'cubic-bezier(.2, 0, 1, .9)' },
-        { opacity: 0, offset: 0.42 },
-        { opacity: 0, offset: 1 },
-      ],
-      {
-        duration,
-        easing: 'linear',
-        fill: 'forwards',
-      },
-    )
-    const incomingFade = incoming.animate(
-      [
-        { opacity: 0, offset: 0 },
-        { opacity: 0, offset: 0.32, easing: 'cubic-bezier(0, 0, .38, .9)' },
-        { opacity: 1, offset: 0.78 },
-        { opacity: 1, offset: 1 },
-      ],
-      {
-        duration,
-        easing: 'linear',
-        fill: 'forwards',
-      },
-    )
-    panelDepthAnimationsRef.current = [shell, outgoingFade, incomingFade]
-
-    shell.addEventListener('finish', () => {
-      if (panelDepthTransitionIdRef.current !== transitionId) return
-      outgoing.style.removeProperty('opacity')
-      incoming.style.removeProperty('opacity')
-      panelDepthAnimationsRef.current.forEach(animation => animation.cancel())
-      panelDepthAnimationsRef.current = []
-    }, { once: true })
+  const closeInformation = (keyboard:boolean) => {
+    const origin=detailOrigin.current
+    if(origin && origin===selectedId){
+      detailOrigin.current=null
+      releasePreview()
+      setInstrumentFocusId(origin)
+    }else setExpanded(false)
+    if(keyboard)window.requestAnimationFrame(()=>{
+      const target=origin?visitTriggerRef.current:previewContentRef.current?.querySelector<HTMLButtonElement>('.preview-details')
+      target?.focus({preventScroll:true})
+    })
   }
 
   useEffect(() => {
@@ -1358,7 +1237,7 @@ function App() {
     if (!map || !map.getLayer('building-pins')) return
     applyMapTheme(map, activeColorTokens, nightPreview, interactionStudy)
     if (interactionStudy) applySingaporeFocus(map, activeColorTokens.geographic.background)
-    if (isMrtNetworkEnabled(window.location.search)) applyMrtNetworkAppearance(map, nightPreview ? 'night' : 'day')
+    if (isMrtNetworkEnabled(window.location.search)) applyMrtNetworkAppearance(map, nightPreview ? 'night' : 'day',colorTokensRef.current)
     else if (isMrtPilotEnabled(window.location.search)) applyMrtPilotAppearance(map, nightPreview ? 'night' : 'day')
   }, [activeColorTokens, nightPreview, interactionStudy])
 
@@ -1387,12 +1266,6 @@ function App() {
     })
     window.history.replaceState({}, '', url)
   }, [colorLabEnabled, locale])
-
-  useEffect(() => {
-    if (expanded) {
-      detailBackRef.current?.closest('.sheet-expanded')?.scrollTo({ top: 0 })
-    }
-  }, [expanded, selectedId])
 
   useEffect(() => {
     if (!mapContainer.current || mapRef.current) return
@@ -1773,7 +1646,9 @@ function App() {
     const nearest=candidates[0]?.building
     if(mode==='explore'){
       if(nearest && nearest.id===focusRef.current){
-        recordInstrument(nearest,'explore',!collectionStateStore.getBuildingState(nearest.id).saved)
+        detailOrigin.current=nearest.id
+        chooseBuilding(nearest)
+        setExpanded(true)
         return
       }
       if(nearest&&candidates[1]&&candidates[1].distance-candidates[0].distance<7&&map.getZoom()<map.getMaxZoom()-1){
@@ -1950,8 +1825,8 @@ function App() {
       } else if (searchOpen) {
         closeSearch()
       } else if (expanded) {
-        if(detailOrigin.current)detailBackRef.current?.click()
-        else transitionSurfaceDepth(false, true)
+        // The modal dialog owns Escape via its native cancel event.
+        return
       } else if (experienceMode !== 'browse') {
         setExperienceMode('browse')
       }
@@ -2177,8 +2052,7 @@ function App() {
 
       {surfaceState === 'explore' && !voiceEditing && <>
         {reading && mapRef.current && <PlaceCaption key={reading.id} map={mapRef.current}
-          building={reading} locale={locale} t={t} saved={isSaved}
-          onSave={()=>recordInstrument(reading,'explore',!isSaved)}/>}
+          building={reading} locale={locale} t={t} onInfo={()=>{detailOrigin.current=reading.id;chooseBuilding(reading);setExpanded(true)}}/>}
         <div className="instrument-head">
           <button ref={settingsTriggerRef} type="button" className="instrument-utility" aria-label={locale==='ja'?'設定':'Settings'} aria-haspopup="dialog" onClick={openSettings}><Gear size={25} aria-hidden="true"/></button>
           <div aria-hidden="true"/>
@@ -2203,10 +2077,10 @@ function App() {
                   <circle cx="15" cy="8.5" r="1.45" fill="currentColor"/>
                 </svg>
               </a>
-              <button className="instrument-utility place-details" type="button"
-                aria-label={locale==='ja'?'建築の詳細':'Building details'}
-                onClick={()=>{detailOrigin.current=reading.id;chooseBuilding(reading);setExpanded(true)}}>
-                <Info size={23} aria-hidden="true"/>
+              <button className="instrument-utility place-save" type="button" aria-pressed={isSaved}
+                aria-label={t.wantToVisit} title={t.wantToVisit}
+                onClick={()=>recordInstrument(reading,'explore',!collectionStateStore.getBuildingState(reading.id).saved)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><MarkerInk d={bookmarkPath} width={isSaved?0:2}/></svg>
               </button>
             </>}
             <button className="instrument-utility" disabled={!instrumentUndo} style={{visibility:instrumentUndo?'visible':'hidden'}} type="button" aria-label={locale==='ja'?'直前の記録を取り消す':'Undo last record edit'} onClick={undoInstrument}><InkSvg width={25} height={25} aria-hidden="true"><path d="M19 21V8C19 2 9 2 9 8V10M4 7L9 12L14 7" stroke="currentColor" strokeWidth="1.8" fill="none"/></InkSvg></button>
@@ -2376,7 +2250,10 @@ function App() {
         </div>
       </dialog>
 
-      {selected && !collectionOpen && (
+      {selected && !collectionOpen && expanded &&
+        <BuildingBubble key={selected.id} building={selected} locale={locale} t={t}
+          map={mapRef.current} onClose={closeInformation}/>}
+      {selected && !collectionOpen && !expanded && (
         <div ref={previewSurfaceRef} className={`bottom-surface ${surfaceState}`}>
           <aside className="place-surface" aria-label={expanded ? t.detailLabel(getBuildingCopy(locale, selected.id, selected.name).name) : t.previewLabel(getBuildingCopy(locale, selected.id, selected.name).name)}>
             <div ref={previewContentRef} inert={expanded} className="sheet-compact" aria-hidden={expanded}>
@@ -2392,18 +2269,9 @@ function App() {
                   }
                   releasePreview()
                 }}
-                onDetails={(keyboardActivated) => transitionSurfaceDepth(true, keyboardActivated)}
+                onDetails={()=>setExpanded(true)}
                 onClose={releasePreview}
               />
-            </div>
-            <div ref={detailContentRef} inert={!expanded} className="sheet-expanded" aria-hidden={!expanded}>
-              <DetailContent building={selected} locale={locale} t={t} onClose={(keyboardActivated) => {
-                if(detailOrigin.current!==selected.id){transitionSurfaceDepth(false, keyboardActivated);return}
-                detailOrigin.current=null
-                releasePreview()
-                setInstrumentFocusId(selected.id)
-                if(keyboardActivated)window.requestAnimationFrame(()=>visitTriggerRef.current?.focus({preventScroll:true}))
-              }} backRef={detailBackRef} />
             </div>
           </aside>
         </div>
@@ -2709,7 +2577,7 @@ function captionPosition(x:number,y:number,w:number,h:number,width:number,top:nu
   return best
 }
 
-function PlaceCaption({map,building,locale,t,saved,onSave}:LocalizedProps & {map:MapLibreMap;saved:boolean;onSave:()=>void}) {
+function PlaceCaption({map,building,locale,t,onInfo}:LocalizedProps & {map:MapLibreMap;onInfo:()=>void}) {
   const ref=useRef<HTMLDivElement>(null)
   const name=getBuildingCopy(locale,building.id,building.name).name
   useLayoutEffect(()=>{
@@ -2737,7 +2605,7 @@ function PlaceCaption({map,building,locale,t,saved,onSave}:LocalizedProps & {map
   },[map,building])
   return <div ref={ref} className="place-caption" aria-live="polite">
     <span>{name}</span>
-    <button className="caption-save-access" type="button" aria-pressed={saved} onClick={onSave}>{t.wantToVisit}</button>
+    <button className="caption-info-access" type="button" aria-haspopup="dialog" onClick={onInfo}>{t.detailLabel(name)}</button>
   </div>
 }
 
@@ -2810,7 +2678,53 @@ function PreviewCard({ building, locale, t, mode, onRecorded, onDetails, onClose
   )
 }
 
-function DetailContent({ building, locale, t, onClose, backRef }: LocalizedProps & { onClose: (keyboardActivated: boolean) => void; backRef: RefObject<HTMLButtonElement | null> }) {
+function bubbleFrame(width:number,height:number,x:number,y:number){
+  const w=Math.min(390,width-32)
+  const above=y>height/2
+  const h=Math.min(560,Math.max(150,(above?y:height-y)-43),height-32)
+  const left=Math.max(16,Math.min(width-w-16,x-w/2))
+  const top=Math.max(16,Math.min(height-h-16,above?y-h-25:y+25))
+  const tail=Math.max(32,Math.min(w-32,x-left))
+  return {w,h,left,top,tail,above,lean:Math.max(-30,Math.min(30,x-left-tail))}
+}
+
+function BuildingBubble({building,locale,t,map,onClose}:LocalizedProps & {map:MapLibreMap|null;onClose:(keyboard:boolean)=>void}){
+  const dialog=useRef<HTMLDialogElement>(null)
+  useLayoutEffect(()=>{
+    const node=dialog.current!
+    const position=()=>{
+      const rect=node.getBoundingClientRect()
+      const bounds=map?.getContainer().getBoundingClientRect()
+      const point=map?.project(building.coordinates)
+      const x=point&&bounds?point.x+bounds.left-rect.left:rect.width/2
+      const y=point&&bounds?point.y+bounds.top-rect.top:rect.height/2
+      const f=bubbleFrame(rect.width,rect.height,x,y)
+      const box=node.querySelector<HTMLElement>('.building-bubble')!
+      Object.assign(box.style,{width:f.w+'px',height:f.h+'px',left:f.left+'px',top:f.top+'px'})
+      box.dataset.side=f.above?'above':'below'
+      box.style.setProperty('--tip',f.tail+'px')
+      box.style.setProperty('--lean',f.lean+'px')
+    }
+    node.showModal()
+    position()
+    const observer=new ResizeObserver(position)
+    observer.observe(node)
+    map?.on('move',position)
+    return ()=>{observer.disconnect();map?.off('move',position);node.close()}
+  },[map,building])
+  const name=getBuildingCopy(locale,building.id,building.name).name
+  return <dialog className="bubble-stage" ref={dialog} aria-label={name}
+    onCancel={e=>{e.preventDefault();onClose(true)}}
+    onClick={e=>{if(e.target===e.currentTarget)onClose(false)}}>
+    <article className="building-bubble">
+      <button type="button" className="bubble-close" aria-label={locale==='ja'?'閉じる':'Close'}
+        onClick={e=>onClose(e.detail===0)}><X size={21} aria-hidden="true"/></button>
+      <div className="bubble-scroll" tabIndex={0}><DetailContent building={building} locale={locale} t={t}/></div>
+    </article>
+  </dialog>
+}
+
+function DetailContent({building,locale,t}:LocalizedProps) {
   const copy = getBuildingCopy(locale, building.id, building.name)
   const mapsQuery = encodeURIComponent(`${building.name}, ${building.address}`)
   const searchQuery = encodeURIComponent(`${copy.name} Singapore architecture`)
@@ -2819,17 +2733,11 @@ function DetailContent({ building, locale, t, onClose, backRef }: LocalizedProps
   const { collectionState, collectionError, updateCollectionState } = useBuildingCollection(building, t)
   return (
     <div className="detail-content">
-      <div className="detail-heading">
-        <button ref={backRef} className="back-button" onClick={(event) => onClose(event.detail === 0)} aria-label={t.backToOverviewLabel(copy.name)}>
-          <ArrowLeft aria-hidden="true" size={16} weight="regular" />
-          {t.back}
-        </button>
-        <span className="eyebrow">{t.types[building.buildingType]}</span>
-      </div>
       <header className="detail-intro">
         <h1>{copy.name}</h1>
         <p className="detail-architects"><a href={lookup(building.architects.join(' '))} target="_blank" rel="noreferrer">
           {copy.architectCredit} <ArrowSquareOut size={14} aria-hidden="true"/></a></p>
+        <p className="detail-type">{t.types[building.buildingType]}</p>
         {yearDetails.length>0 && <p className="detail-year">{yearDetails.join(' · ')}</p>}
       </header>
       {evidence.length>0 && <section className="detail-traits" aria-label={locale==='ja'?'建築を見る視点':'Perspectives'}>
@@ -2862,7 +2770,7 @@ function DetailContent({ building, locale, t, onClose, backRef }: LocalizedProps
       <section className="collection-actions" aria-label={t.collectionActions}>
         <div className="collection-toggle-row">
           <button type="button" className={`collection-toggle ${collectionState.saved ? 'is-active' : ''}`} aria-pressed={collectionState.saved} onClick={() => updateCollectionState({ saved: !collectionState.saved })}>
-            <span className="collection-toggle-glyph ui-ring-glyph" aria-hidden="true"><ExploreEyes size={20} weight={collectionState.saved ? 'fill' : 'regular'} /></span><span>{t.wantToVisit}</span>
+            <span className="collection-toggle-glyph ui-ring-glyph" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><MarkerInk d={bookmarkPath} width={collectionState.saved?0:2}/></svg></span><span>{t.wantToVisit}</span>
           </button>
           <button type="button" className={`collection-toggle ${collectionState.visited ? 'is-active' : ''}`} aria-pressed={collectionState.visited} onClick={() => updateCollectionState({ visited: !collectionState.visited })}>
             <span className="collection-toggle-glyph ui-ring-glyph" aria-hidden="true"><VisitTrace size={20} weight={collectionState.visited ? 'fill' : 'regular'} /></span><span>{t.visited}</span>
@@ -2872,7 +2780,7 @@ function DetailContent({ building, locale, t, onClose, backRef }: LocalizedProps
       </section>
 
       <div className="sources">
-        <p>{t.sources}</p>
+
         <a href={building.officialSource} target="_blank" rel="noreferrer">{t.officialProject} <ArrowSquareOut aria-hidden="true" size={16} weight="regular" /></a>
         {building.pdaAwardSource && <a href={building.pdaAwardSource} target="_blank" rel="noreferrer">{t.pdaSourceLabel} <ArrowSquareOut aria-hidden="true" size={16} weight="regular" /></a>}
         <a href={building.coordinateSource} target="_blank" rel="noreferrer">{t.coordinateSource} <ArrowSquareOut aria-hidden="true" size={16} weight="regular" /></a>

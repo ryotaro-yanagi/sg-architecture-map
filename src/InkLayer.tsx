@@ -4,6 +4,7 @@ import type {InstrumentMode} from './instrumentNavigation'
 import type {CollectionSnapshot} from './collectionState'
 import type {MapInks} from './colorTokens'
 import type {MapVoice} from './mapExperience'
+export const bookmarkPath = 'M6 3Q12 2.5 18 3L18.3 21Q15 19.3 12 16.2L5.7 21Z'
 function oval(cx:number,cy:number,rx:number,ry:number,seed:number,rough=.032){
  const pts=[]
  for(let j=0;j<64;j++){
@@ -50,6 +51,7 @@ export function InkLayer(props:InkProps){
   const c=canvas.current!,g=c.getContext('2d')
   if(!g)return
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
+  const bookmark=new Path2D(bookmarkPath)
   const ring=new Path2D(oval(0,0,14.6,15.2,7,.019)),foot=new Path2D(shapes.foot)
   const points=places.map((place,i)=>({place,shape:new Path2D(oval(0,0,5.4,5.15,i*2.41,.067)),inside:false,start:0,scale:0,from:0,visit:!!latest.current.records.buildings[place.id]?.visited,pressed:-1000}))
   function paint(ctx:CanvasRenderingContext2D,path:Path2D,color:string){
@@ -92,19 +94,22 @@ export function InkLayer(props:InkProps){
     if(p.scale<.01||edge < -20)continue
     g.save();g.translate(x,y);g.globalAlpha=Math.min(1,p.scale)*(editing?.31:emphasis&&!emphasis.has(id)?.17:1)
     g.scale(p.scale,p.scale)
+    if(marked?.saved){
+      // Same filled paper tab as the control. A visited place keeps its footprint.
+      g.save()
+      if(visit)g.translate(6,-5)
+      const scale=visit?.43:clamp(size*.87,.58,.9)
+      g.scale(scale,scale);g.translate(-12,-12);paint(g,bookmark,ink)
+      g.restore()
+    }
     if(visit){
       const age=reduced.matches?1:clamp((time-p.pressed)/195,0,1)
       if(age<1)moving=true
       const s=clamp(size*.68,.41,.74)*(1+.29*(1-age)**3-.055*Math.sin(age*Math.PI))
-      g.rotate(-.19+.095*Math.sin(i*71));g.scale(s,s);g.translate(-16,-16);paint(g,foot,marked?.saved ? (inks?.explore ?? ink) : footprint)
-    }else{
+      if(marked?.saved)g.translate(-3,2)
+      g.rotate(-.19+.095*Math.sin(i*71));g.scale(s,s);g.translate(-16,-16);paint(g,foot,footprint)
+    }else if(!marked?.saved){
       g.scale(size,size);paint(g,p.shape,ink)
-      if(marked?.saved){
-        // Saving changes the dot itself. The selection line remains single.
-        if(!inks){g.fillStyle=red;g.fill(p.shape)}
-        g.globalCompositeOperation='destination-out'
-        g.beginPath();g.arc(0,0,2.55,0,2*Math.PI);g.fill()
-      }
     }
     g.restore()
    }

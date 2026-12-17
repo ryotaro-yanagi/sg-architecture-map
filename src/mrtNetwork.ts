@@ -1,11 +1,10 @@
-import type { ExpressionSpecification, FilterSpecification, Map as MapLibreMap } from 'maplibre-gl'
+import type { FilterSpecification, Map as MapLibreMap } from 'maplibre-gl'
 import data from './data/mrtStations2026.json'
 import type { ColorTokens } from './colorTokens'
-import { makeMrtCapletSvg } from './mrtPilot'
-import type { PilotStation, MrtAppearance, MrtIconMode } from './mrtPilot'
+import { mrtLineColors } from './mrtPilot'
+import type { PilotStation, MrtAppearance } from './mrtPilot'
 
-// The published v0.3.1 renderer reuses the approved caplets from v0.2 for the
-// complete snapshot of 146 operational MRT stations. It is enabled by default.
+// Render 146 stations with native labels and one small dot per line.
 // Station codes, geographic proxy points and provenance live in one JSON file.
 export const networkSourceId = 'sma-mrt-network'
 export const networkOverviewLayerId = 'sma-mrt-network-overview'
@@ -58,6 +57,7 @@ const featureCollection = {
     properties: {
       id: station.id,
       name: station.nameEn,
+      closeName: station.nameEn+'  '+station.codes.map(c=>c.code).join(' · '),
       lineCount: station.codes.length,
       // Lower symbol-sort-key is placed first when overlap is disabled.
       // Interchanges are more useful as orientation landmarks at intermediate zooms.
@@ -66,29 +66,18 @@ const featureCollection = {
   })),
 }
 
-// SVG caplets are decoded on demand using MapLibre v6's missing-image resolver,
-// rather than eagerly decoding 146 stations × 2 zoom levels × Day/Night.
-// This preserves v0.2's appearance and reduces initial map-load work.
-const imagePrefix = 'sma-network-'
-const imageKey = (scheme: MrtAppearance, mode: MrtIconMode, id: string) =>
-  `${imagePrefix}${scheme}-${mode}-${id}`
-
-const appearanceExpression = (scheme: MrtAppearance, mode: MrtIconMode): ['concat', string, ['get', 'id']] =>
-  ['concat', `${imagePrefix}${scheme}-${mode}-`, ['get', 'id']]
-
-// Keep the same station names at street scale. Show platform codes only up close.
-const streetLabel = (scheme: MrtAppearance): ExpressionSpecification =>
-  ['step', ['zoom'], appearanceExpression(scheme,'context'), 17, appearanceExpression(scheme,'full')]
-
-export const applyMrtNetworkAppearance = (map: MapLibreMap, scheme: MrtAppearance): void => {
-  if (map.getLayer(networkOverviewLayerId)) {
-    map.setLayoutProperty(networkOverviewLayerId, 'icon-image', appearanceExpression(scheme, 'context'))
-  }
-  if (map.getLayer(networkContextLayerId)) {
-    map.setLayoutProperty(networkContextLayerId, 'icon-image', appearanceExpression(scheme, 'context'))
-  }
-  if (map.getLayer(networkFullLayerId)) {
-    map.setLayoutProperty(networkFullLayerId, 'icon-image', streetLabel(scheme))
+// Only the line colours are rasterised. Station names use the basemap glyphs.
+function routeDots(station:PilotStation){
+  const width=station.codes.length*7
+  const dots=station.codes.map(({line},i)=>
+    `<circle cx="${3.5+7*i}" cy="3.5" r="2.65" fill="${mrtLineColors[line]}"/>`).join('')
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width*3}" height="21" viewBox="0 0 ${width} 7">${dots}</svg>`
+}
+export function applyMrtNetworkAppearance(map:MapLibreMap,scheme:MrtAppearance,tokens:ColorTokens){
+  for(const id of [networkOverviewLayerId,networkContextLayerId,networkFullLayerId]){
+    if(!map.getLayer(id))continue
+    map.setPaintProperty(id,'text-color',tokens[scheme].typography.geographicSecondary)
+    map.setPaintProperty(id,'text-halo-color',tokens[scheme].typography.geographicHalo)
   }
 }
 
@@ -102,13 +91,9 @@ export const installMrtNetwork = (map: MapLibreMap, tokens: ColorTokens, scheme:
   // styleimagemissing event only reports unresolved images in v6.
   const resolveMissingImage = (id: string): Promise<void> | void => {
     if (disposed) return
-    const match = /^sma-network-(day|night)-(context|full)-([a-z0-9-]+)$/.exec(id)
-    if (!match) return
-    const station = stationsById.get(match[3])
-    if (!station) return
-    const appearance = match[1] as MrtAppearance
-    const mode = match[2] as MrtIconMode
-    if (id !== imageKey(appearance, mode, station.id) || map.hasImage(id)) return
+    if(!id.startsWith('mrt-dots-') || map.hasImage(id))return
+    const station=stationsById.get(id.slice('mrt-dots-'.length))
+    if(!station)return
     const existing = pending.get(id)
     if (existing) return existing
 
@@ -119,7 +104,7 @@ export const installMrtNetwork = (map: MapLibreMap, tokens: ColorTokens, scheme:
           try {
             if (!map.hasImage(id)) map.addImage(id, image, { pixelRatio: 3 })
           } catch (error) {
-            console.warn('MRT station caplet image could not be installed:', error)
+            console.warn('MRT line dots image could not be installed:', error)
           }
         }
         pending.delete(id)
@@ -127,10 +112,10 @@ export const installMrtNetwork = (map: MapLibreMap, tokens: ColorTokens, scheme:
       }
       image.onerror = () => {
         pending.delete(id)
-        console.warn('MRT station caplet image failed to decode:', station.id)
+        console.warn('MRT line dots image failed to decode:', station.id)
         resolve()
       }
-      const svg = makeMrtCapletSvg(station, mode, appearance, tokens)
+      const svg = routeDots(station)
       image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
     })
     pending.set(id, task)
@@ -146,14 +131,25 @@ export const installMrtNetwork = (map: MapLibreMap, tokens: ColorTokens, scheme:
     id: networkOverviewLayerId,
     type: 'symbol',
     source: networkSourceId,
-    paint: { 'icon-opacity': ['interpolate',['linear'],['zoom'],13,0.73,16,0.82,17,0.94] },
+    paint: {
+      'icon-opacity':.87, 'text-opacity':.82,
+      'text-color':tokens[scheme].typography.geographicSecondary,
+      'text-halo-color':tokens[scheme].typography.geographicHalo,
+      'text-halo-width':1.1
+    },
     minzoom: networkOverviewMinZoom,
     maxzoom: networkContextMinZoom,
     filter: ['>=', ['get', 'lineCount'], 2],
     layout: {
-      'icon-image': appearanceExpression(scheme, 'context'),
-      'icon-size': 0.95,
-      'icon-anchor': 'bottom',
+      'icon-image': ['concat','mrt-dots-',['get','id']],
+      'icon-size':1,
+      'icon-anchor':'center',
+      'text-field':['step',['zoom'],['get','name'],17,['get','closeName']],
+      'text-size':['interpolate',['linear'],['zoom'],13,11.5,15,12,17,13],
+      'text-font':['Noto Sans Regular'],
+      'text-anchor':'top',
+      'text-offset':[0,.48],
+      'text-max-width':14,
       'icon-allow-overlap': false,
       'icon-ignore-placement': false,
       'symbol-sort-key': ['get', 'labelPriority'],
@@ -165,13 +161,24 @@ export const installMrtNetwork = (map: MapLibreMap, tokens: ColorTokens, scheme:
     id: networkContextLayerId,
     type: 'symbol',
     source: networkSourceId,
-    paint: { 'icon-opacity': ['interpolate',['linear'],['zoom'],13,0.73,16,0.82,17,0.94] },
+    paint: {
+      'icon-opacity':.87, 'text-opacity':.82,
+      'text-color':tokens[scheme].typography.geographicSecondary,
+      'text-halo-color':tokens[scheme].typography.geographicHalo,
+      'text-halo-width':1.1
+    },
     minzoom: networkContextMinZoom,
     maxzoom: networkFullMinZoom,
     layout: {
-      'icon-image': appearanceExpression(scheme, 'context'),
-      'icon-size': 0.95,
-      'icon-anchor': 'bottom',
+      'icon-image': ['concat','mrt-dots-',['get','id']],
+      'icon-size':1,
+      'icon-anchor':'center',
+      'text-field':['step',['zoom'],['get','name'],17,['get','closeName']],
+      'text-size':['interpolate',['linear'],['zoom'],13,11.5,15,12,17,13],
+      'text-font':['Noto Sans Regular'],
+      'text-anchor':'top',
+      'text-offset':[0,.48],
+      'text-max-width':14,
       'icon-allow-overlap': false,
       'icon-ignore-placement': false,
       'symbol-sort-key': ['get', 'labelPriority'],
@@ -181,12 +188,23 @@ export const installMrtNetwork = (map: MapLibreMap, tokens: ColorTokens, scheme:
     id: networkFullLayerId,
     type: 'symbol',
     source: networkSourceId,
-    paint: { 'icon-opacity': ['interpolate',['linear'],['zoom'],13,0.73,16,0.82,17,0.94] },
+    paint: {
+      'icon-opacity':.87, 'text-opacity':.82,
+      'text-color':tokens[scheme].typography.geographicSecondary,
+      'text-halo-color':tokens[scheme].typography.geographicHalo,
+      'text-halo-width':1.1
+    },
     minzoom: networkFullMinZoom,
     layout: {
-      'icon-image': streetLabel(scheme),
-      'icon-size': 0.95,
-      'icon-anchor': 'bottom',
+      'icon-image': ['concat','mrt-dots-',['get','id']],
+      'icon-size':1,
+      'icon-anchor':'center',
+      'text-field':['step',['zoom'],['get','name'],17,['get','closeName']],
+      'text-size':['interpolate',['linear'],['zoom'],13,11.5,15,12,17,13],
+      'text-font':['Noto Sans Regular'],
+      'text-anchor':'top',
+      'text-offset':[0,.48],
+      'text-max-width':14,
       'icon-allow-overlap': false,
       'icon-ignore-placement': false,
       'symbol-sort-key': ['get', 'labelPriority'],
