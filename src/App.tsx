@@ -114,8 +114,8 @@ type RestoredMapState = {
 const buildings = data.buildings as unknown as Building[]
 // Main island, Sentosa and Pulau Ubin; peripheral southern islands are outside this overview.
 const cityHall: Coordinates = [103.8524408, 1.2932059]
-function areaZoom(width: number) {
-  return Math.min(14.5, Math.max(12.5, Math.log2(40075017 * width / (512 * 2400))))
+function areaZoom(width: number, span=2400) {
+  return Math.min(14.5, Math.max(12.5, Math.log2(40075017 * width / (512 * span))))
 }
 
 // Work locally with the four island outlines already licensed for the map.
@@ -820,7 +820,7 @@ function lookAhead(origin:Coordinates, heading:number, previous:Set<string>, vis
     const y=(lat-origin[1])*110575
     const distance=Math.hypot(x,y)
     const delta=Math.abs((Math.atan2(x,y)*180/Math.PI-heading+540)%360-180)
-    if(distance<1 || distance>600 || delta>(previous.has(id)?40:30))return []
+    if(distance<1 || distance>450 || delta>(previous.has(id)?32:22))return []
     return [{id,distance,score:delta+distance/60-(preferred===id?8:0)}]
   }).sort((a,b)=>a.score-b.score)
   return {ids:new Set(hits.map(h=>h.id)),best:hits[0]??null}
@@ -1108,7 +1108,7 @@ function App() {
       position=point
       if(userMarkerRef.current)userMarkerRef.current.setLngLat(point)
       else showPosition(map,point)
-      if(first)map.jumpTo({center:point,zoom:areaZoom(map.getContainer().clientWidth)})
+      if(first)map.jumpTo({center:point,zoom:areaZoom(map.getContainer().clientWidth,1500)})
       update()
     },()=>fail(ja?'現在地を確認できません。':'Location unavailable.'),{enableHighAccuracy:true,maximumAge:10000,timeout:10000})
     return ()=>{
@@ -1120,6 +1120,8 @@ function App() {
       map.off('moveend',update)
     }
   },[look,lookContext,stopLook,compassMissing,ja])
+  const scanning=lookContext && (look==='waiting'||look==='live')
+  const scanName=scanning && reading?getBuildingCopy(locale,reading.id,reading.name).name:''
   const lookStatus=look==='waiting'||(look==='live'&&!range)?(ja?'方位を確認中…':'Finding direction…'):
     looking ? (look==='held'?(ja?'固定':'Held'):(ja?'前方':'Ahead'))+' · '+
       (range>0?(ja?'約 ':'~')+range+' m'+(ahead.size>1?' +'+(ahead.size-1):''):(ja?'候補なし':'No matches')):''
@@ -2123,11 +2125,38 @@ function App() {
       } : {}), ...(interactionStudy ? { '--interaction-study-ink': activeArchitecture.genericFill, '--interaction-study-stroke': graphicInkWeight, '--experience-sun': softPolychromy[activeScheme].sun } : {}) } as CSSProperties}
       aria-busy={initialMapState !== 'hidden'}
     >
-      <div className="sgm-stage">
+      <div className={scanning?'sgm-stage scanning':'sgm-stage'}>
+      {scanning && <style>{`
+        /* Keep the thumb target in its original grid cell while sighting. */
+        .scanning .top-ui, .scanning .instrument-secondary,
+        .scanning .instrument-main-row > :not(.tool-explore) {
+          visibility:hidden; pointer-events:none;
+        }
+        .scanning .instrument-main-row .map-tools {display:none}
+        .scanning .instrument-head {
+          top:max(20px,env(safe-area-inset-top)); display:flex;
+          justify-content:center; align-items:center; height:88px;
+        }
+        .scanning .scan-name {
+          margin:0; font:600 clamp(21px,6vw,26px)/1.12 var(--font-ui);
+          text-wrap:balance; overflow-wrap:anywhere; text-align:center;
+          color:var(--ink); text-shadow:0 0 2px var(--paper),0 0 4px var(--paper),0 0 7px var(--paper);
+        }
+        .scanning .scan-name[data-long=true] {font-size:clamp(17px,5vw,21px)}
+        .scanning .scan-name:lang(ja) {line-break:strict}
+        .scanning .scan-name[data-empty=true] {font-size:17px;font-weight:450}
+        .scanning .user-location-marker--soft-arrow svg {scale:1.2}
+        .scanning .instrument-dock {height:48px;grid-template-rows:0 48px}
+        .scanning .instrument-secondary {min-height:0;overflow:hidden}
+        @media (max-height:500px) {
+          .scanning .instrument-head {top:env(safe-area-inset-top);height:52px}
+          .scanning .scan-name {font-size:18px}
+        }
+      `}</style>}
       <div ref={mapContainer} className="map" role="region" aria-label={t.mapLabel} inert={collectionOpen ? true : undefined} />
       {interactionStudy&&mapRef.current&&(initialMapState==='hidden'||initialMapState==='fading')&&
         <InkLayer map={mapRef.current} places={buildings} records={experienceSnapshot} notes={mapVoices} inks={inks}
-          emphasis={looking && ahead.size ? ahead : emphasis} night={nightPreview} editing={voiceEditing}
+          emphasis={scanning && range ? (reading?new Set([reading.id]):ahead) : looking && ahead.size ? ahead : emphasis} night={nightPreview} editing={voiceEditing}
           focus={selectedId??(surfaceState==='explore'&&activeInstrument==='explore'?instrumentFocusId:null)}/>}
 
       <div className="top-ui" aria-hidden={collectionOpen} inert={collectionOpen ? true : undefined}>
@@ -2212,12 +2241,16 @@ function App() {
       </div>
 
       {surfaceState === 'explore' && !voiceEditing && <>
-        {reading && mapRef.current && <PlaceCaption key={reading.id} map={mapRef.current}
+        {!scanning && reading && mapRef.current && <PlaceCaption key={reading.id} map={mapRef.current}
           building={reading} locale={locale} t={t} onInfo={()=>{detailOrigin.current=reading.id;chooseBuilding(reading);setExpanded(true)}}/>}
         <div className="instrument-head">
+          {scanning?<div className="scan-name" data-long={scanName.length>40} data-empty={!scanName} role="status">
+            {scanName || (range<0?(ja?'この方向に候補なし':'No matches ahead'):lookStatus)}
+          </div>:<>
           <button ref={settingsTriggerRef} type="button" className="instrument-utility" aria-label={locale==='ja'?'設定':'Settings'} aria-haspopup="dialog" onClick={openSettings}><Gear size={25} aria-hidden="true"/></button>
           <div className="plot-caption" aria-live="polite">{lookStatus}{activeInstrument==='voices' && !voiceIndexOpen && (locale==='ja'?'自分の点':'My places')}</div>
           <button ref={searchTriggerRef} type="button" className="instrument-utility" onClick={openSearch} aria-label={t.searchLabel}><MagnifyingGlass size={25} aria-hidden="true"/></button>
+          </>}
         </div>
         <div className="instrument-dock" role="group" aria-label={locale==='ja'?'地図の道具':'Map tools'}>
           {experienceMode === 'voices' && voiceIndexOpen && <section ref={voiceIndexPanelRef} className="voice-index" aria-label={locale === 'ja' ? '自分の点' : 'My places'}>
