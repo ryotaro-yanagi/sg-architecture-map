@@ -827,6 +827,7 @@ function lookAhead(origin:Coordinates, heading:number, previous:Set<string>, vis
   return {
     ids:new Set(hits.map(h=>h.id)),
     distant:new Set(hits.filter(h=>h.far).map(h=>h.id)),
+    pages:hits.map(({id,distance})=>({id,meters:Math.max(10,Math.round(distance/10)*10)})),
     best:hits[0]??null
   }
 }
@@ -1007,6 +1008,8 @@ function App() {
   const [ahead,setAhead]=useState<Set<string>>(new Set())
   const [distant,setDistant]=useState<Set<string>>(new Set())
   const [range,setRange]=useState(0)
+  // The last compass sample is also the reading order once the eye closes.
+  const pagesRef=useRef<{id:string;meters:number}[]>([])
   const lookSession=useRef(0)
   const lookFilter=useRef(emphasis)
   lookFilter.current=emphasis
@@ -1019,7 +1022,7 @@ function App() {
   },[])
   function pressEyes(){
     if(look==='live'){
-      if(!range){stopLook();return}
+      if(range<=0 || !pagesRef.current.length){stopLook();return}
       ++lookSession.current
       setLook('held')
       if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -1031,6 +1034,7 @@ function App() {
     if(look==='waiting'){stopLook();return}
     if(!navigator.geolocation || !window.DeviceOrientationEvent){setNotice(compassMissing);return}
     const session=++lookSession.current
+    pagesRef.current=[]
     setRange(0)
     setAhead(new Set())
     setLook('waiting')
@@ -1095,9 +1099,10 @@ function App() {
         farIds=result.distant
         setDistant(farIds)
       }
+      pagesRef.current=result.pages
       preferred=result.best?.id??null
       setInstrumentFocusId(preferred)
-      setRange(result.best?Math.max(10,Math.round(result.best.distance/10)*10):-1)
+      setRange(result.pages[0]?.meters??-1)
       aligned=true
     }
     const orient=(event:DeviceOrientationEvent)=>{
@@ -1134,9 +1139,17 @@ function App() {
   const scanning=lookContext && (look==='waiting'||look==='live')
   const farFocus=!!reading && distant.has(reading.id)
   const scanName=scanning && reading?getBuildingCopy(locale,reading.id,reading.name).name:''
+  const pageCount=look==='held'?pagesRef.current.length:0
+  const pageNumber=pageCount?pagesRef.current.findIndex(p=>p.id===instrumentFocusId)+1:0
+  const eyeLabel=look==='live' && range>0 ? (ja?'方向を固定':'Hold direction')
+    :look==='held' ? (pageCount>1
+      ? (ja?'左右になぞって建築を切替、タップで追従を再開':'Swipe to browse matches, tap to resume compass')
+      : (ja?'追従を再開':'Resume compass'))
+    :look!=='off' ? (ja?'探索を終了':'Exit compass')
+    : (ja?'向いている方向の建築を探す':'Find buildings ahead')
   const lookStatus=look==='waiting'||(look==='live'&&!range)?(ja?'方位を確認中…':'Finding direction…'):
     looking ? (look==='held'?(ja?'固定':'Held'):(ja?'前方':'Ahead'))+' · '+
-      (range>0?(ja?'約 ':'~')+range+' m'+(ahead.size>1?' +'+(ahead.size-1):''):(ja?'候補なし':'No matches')):''
+      (range>0?(ja?'約 ':'~')+range+' m'+(pageCount>1?' · '+pageNumber+'/'+pageCount:''):(ja?'候補なし':'No matches')):''
 
 
   useEffect(() => {
@@ -1765,6 +1778,16 @@ function App() {
   },[instrumentTarget,activeInstrument,initialMapState,looking])
 
   const stepInstrument=(direction:1|-1)=>{
+    if(look==='held'){
+      const pages=pagesRef.current
+      if(pages.length<2)return
+      const index=pages.findIndex(page=>page.id===instrumentFocusId)
+      const next=pages[(index+direction+pages.length)%pages.length]
+      setInstrumentFocusId(next.id)
+      setRange(next.meters)
+      return
+    }
+    if(look!=='off')return
     stopLook()
     if(activeInstrument!=='explore'||experienceMode==='browse')toggleExperience('explore')
     const map=mapRef.current
@@ -2321,7 +2344,8 @@ function App() {
             {(['trace','explore','voices'] as const).map(mode=>
               <InstrumentTool key={mode} mode={mode} active={mode===activeInstrument}
                 buttonRef={mode==='explore'?visitTriggerRef:mode==='trace'?notebookTriggerRef:voiceToolRef}
-                label={mode==='explore'?(look==='live' && range?(ja?'方向を固定':'Hold direction'):look==='held'?(ja?'追従を再開':'Resume compass'):look!=='off'?(ja?'中止':'Cancel'):(ja?'向いている方向の建築を探す':'Find buildings ahead')):
+                paging={mode==='explore' && look==='held'} showSwipe={mode==='explore' && pageCount>1}
+                label={mode==='explore'?eyeLabel:
                   mode==='trace'?(reading && experienceSnapshot.buildings[reading.id]?.visited?t.removeVisitedBuilding:t.markVisited):
                   (locale==='ja'?'自分の点を置く':'Plot a place')}
                 gaze={looking && !instrumentTarget?0:instrumentGaze} onTap={()=>{
