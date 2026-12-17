@@ -96,15 +96,14 @@ export function InkLayer(props:InkProps){
       const age=reduced.matches?1:clamp((time-p.pressed)/195,0,1)
       if(age<1)moving=true
       const s=clamp(size*.68,.41,.74)*(1+.29*(1-age)**3-.055*Math.sin(age*Math.PI))
-      g.rotate(-.19+.095*Math.sin(i*71));g.scale(s,s);g.translate(-16,-16);paint(g,foot,footprint)
+      g.rotate(-.19+.095*Math.sin(i*71));g.scale(s,s);g.translate(-16,-16);paint(g,foot,marked?.saved ? (inks?.explore ?? ink) : footprint)
     }else{
       g.scale(size,size);paint(g,p.shape,ink)
       if(marked?.saved){
-        if(inks){
-          // A saved building stays in the explore family, with an open centre.
-          g.globalCompositeOperation='destination-out'
-          g.beginPath();g.arc(0,0,2.55,0,2*Math.PI);g.fill()
-        }else{g.fillStyle=red;g.fill(p.shape)}
+        // Saving changes the dot itself. The selection line remains single.
+        if(!inks){g.fillStyle=red;g.fill(p.shape)}
+        g.globalCompositeOperation='destination-out'
+        g.beginPath();g.arc(0,0,2.55,0,2*Math.PI);g.fill()
       }
     }
     g.restore()
