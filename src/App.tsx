@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, ArrowSquareOut, CheckCircle, Cloud, CloudRain, C
 import * as maplibregl from 'maplibre-gl'
 import { flushSync } from 'react-dom'
 import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl'
+import coast from './data/share-record-coastline-sla.json'
 import data from './data/buildings.json'
 import { getBuildingCopy, getLocaleFromPath, localeHref, translations } from './i18n'
 import type { ErrorInfo, ReactNode, RefObject } from 'react'
@@ -113,6 +114,29 @@ type RestoredMapState = {
 
 const buildings = data.buildings as unknown as Building[]
 // Main island, Sentosa and Pulau Ubin; peripheral southern islands are outside this overview.
+const cityHall: Coordinates = [103.8524408, 1.2932059]
+function areaZoom(width: number) {
+  return Math.min(14.5, Math.max(12.5, Math.log2(40075017 * width / (512 * 2400))))
+}
+
+// Work locally with the four island outlines already licensed for the map.
+function onMappedLand([x,y]: Coordinates) {
+  const [west,south,east,north] = coast.bbox
+  if (!(x>=west && x<=east && y>=south && y<=north)) return false
+  function inside(ring:number[][]) {
+    let hit=false
+    for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+      const [a,b]=ring[i], [c,d]=ring[j]
+      if((b>y)!==(d>y) && x < a+(c-a)*(y-b)/(d-b)) hit=!hit
+    }
+    return hit
+  }
+  return coast.features.some(({geometry:g})=>{
+    const parts=(g.type==='Polygon'?[g.coordinates]:g.coordinates) as number[][][][]
+    return parts.some(([outer,...holes])=>inside(outer)&&!holes.some(inside))
+  })
+}
+
 const overviewBounds: [[number, number], [number, number]] = [[103.62, 1.205], [104.085, 1.465]]
 const overviewPadding = { top: 132, right: 18, bottom: 100, left: 18 }
 const mapStateKey = 'sgm-language-map-state'
@@ -919,6 +943,11 @@ function App() {
   const selected = buildings.find((building) => building.id === selectedId) ?? null
   const surfaceState = collectionOpen ? 'collection' : expanded ? 'detail' : selected ? 'preview' : searchOpen ? 'search' : 'explore'
   const activeInstrument:InstrumentMode = experienceMode === 'browse' ? 'explore' : experienceMode
+  const detailOrigin = useRef<string|null>(null)
+  const focusRef = useRef(instrumentFocusId)
+  focusRef.current = instrumentFocusId
+  useEffect(()=>{if(selectedId!==detailOrigin.current)detailOrigin.current=null},[selectedId])
+  const cameraRequest = useRef(0)
   const instrumentTarget = buildings.find(b=>b.id===instrumentFocusId)
   const reading = activeInstrument === 'explore' ? instrumentTarget : undefined
   const isSaved = !!reading && !!experienceSnapshot.buildings[reading.id]?.saved
@@ -1362,8 +1391,6 @@ function App() {
       const reviewParams = new URLSearchParams(window.location.search)
       const studyCamera = getCartographyStudyCamera(reviewParams.get('cartographyPreview'))
       const reviewZoom = studyCamera ? getCartographyReviewZoom(reviewParams.get('cartographyZoom')) : null
-      // Start with a walkable area around Tanjong Pagar. Home still fits the island.
-      const areaZoom = Math.log2(40075017 * mapContainer.current.clientWidth / (512 * 1800))
       map = new maplibregl.Map({
         container: mapContainer.current,
         style: 'https://tiles.openfreemap.org/styles/liberty',
@@ -1373,7 +1400,7 @@ function App() {
           : restoredState
             ? { center: restoredState.center, zoom: restoredState.zoom }
             : interactionStudy && !requestedSelectedId
-              ? { center: [103.8451, 1.2791] as Coordinates, zoom: Math.min(14.5, Math.max(13, areaZoom)) }
+              ? { center: cityHall, zoom: areaZoom(mapContainer.current.clientWidth) }
               : { bounds: overviewBounds, fitBoundsOptions: { padding: overviewPadding, maxZoom: 12 } }),
         bearing: restoredState?.bearing ?? 0,
         pitch: 0,
@@ -1593,7 +1620,35 @@ function App() {
     map.on('rotate', syncBearing)
     syncBearing()
     mapRef.current = map
+    // MapLibre consumes the second touch before click on a double-tap.
+    // Keep its normal zoom gesture on open ground, never on a building.
+    const guardZoom = (e:maplibregl.MapTouchEvent|maplibregl.MapMouseEvent)=>{
+      const near=buildings.some(b=>map.project(b.coordinates).dist(e.point)<=24)
+      if(near) map.doubleClickZoom.disable()
+      else if(!map.doubleClickZoom.isEnabled()) map.doubleClickZoom.enable()
+    }
+    if(interactionStudy){
+      map.on('mousedown',guardZoom)
+      map.on('touchstart',guardZoom)
+    }
+    // Never pull the reader back after they have started using the map.
+    const cancelCamera=()=>{cameraRequest.current++;setLocating(false)}
+    const stage=map.getContainer().parentElement
+    stage?.addEventListener('pointerdown',cancelCamera,true)
+    stage?.addEventListener('wheel',cancelCamera,true)
+    stage?.addEventListener('keydown',cancelCamera,true)
+    let startup:number|undefined
+    if(interactionStudy && !restoredState && !requestedSelectedId && !getRequestedCollectionState()
+      && !new URLSearchParams(window.location.search).has('cartographyPreview')){
+      const before=cameraRequest.current
+      startup=window.setTimeout(()=>{if(!disposed && before===cameraRequest.current) locate(true)},0)
+    }
     return () => {
+      window.clearTimeout(startup)
+      cameraRequest.current++
+      stage?.removeEventListener('pointerdown',cancelCamera,true)
+      stage?.removeEventListener('wheel',cancelCamera,true)
+      stage?.removeEventListener('keydown',cancelCamera,true)
       disposed = true
       disposeCharacterLab?.()
       disposeMrtNetwork?.()
@@ -1665,7 +1720,7 @@ function App() {
     const update=addInitialVisitDate(before,{[field]:desired},new Date(),undatedVisitedIdsThisSession.has(building.id))
     const result=collectionStateStore.updateBuildingState(building.id,update)
     if(!result.ok){setNotice(t.collectionSaveError);return}
-    setInstrumentUndo({kind:'mark',id:building.id,field,before,after:result.state})
+    setInstrumentUndo(field==='saved'?null:{kind:'mark',id:building.id,field,before,after:result.state})
   }
   const undoInstrument=()=>{
     if(!instrumentUndo)return
@@ -1692,6 +1747,10 @@ function App() {
     }).filter(p=>p.distance<=24).sort((a,b)=>a.distance-b.distance)
     const nearest=candidates[0]?.building
     if(mode==='explore'){
+      if(nearest && nearest.id===focusRef.current){
+        recordInstrument(nearest,'explore',!collectionStateStore.getBuildingState(nearest.id).saved)
+        return
+      }
       if(nearest&&candidates[1]&&candidates[1].distance-candidates[0].distance<7&&map.getZoom()<map.getMaxZoom()-1){
         setInstrumentFocusId(null)
         map.easeTo({center:nearest.coordinates,zoom:Math.max(markerSwitchZoom+.5,map.getZoom()+1.6)})
@@ -1956,48 +2015,39 @@ function App() {
     mapRef.current?.easeTo({ bearing: 0, duration: motionDuration(350) })
   }
 
-  const locate = () => {
-    if (!navigator.geolocation) {
-      setNotice(t.locationUnsupported)
-      return
+  function locate(automatic=false) {
+    const map=mapRef.current
+    if(!map)return
+    const request=++cameraRequest.current
+    const current=()=>request===cameraRequest.current && mapRef.current===map
+    function finish(point?:Coordinates, error?:string) {
+      if(!current() || !map)return
+      setLocating(false)
+      userMarkerRef.current?.remove()
+      userMarkerRef.current=null
+      if(point){
+        const element=document.createElement('div')
+        element.className='user-location-marker user-location-marker--soft-arrow'
+        element.setAttribute('aria-label',locale==='ja'?'現在地':'Your current location')
+        element.setAttribute('role','img')
+        element.innerHTML=createSoftArrowSvg()
+        userMarkerRef.current=new maplibregl.Marker({element,anchor:'center'}).setLngLat(point).addTo(map)
+      }
+      if(point || !automatic){
+        setInstrumentFocusId(null)
+        map.easeTo({center:point??cityHall,zoom:areaZoom(map.getContainer().clientWidth),
+          duration:motionDuration(650),padding:{top:0,left:0,right:0,bottom:0}})
+      }
+      if(!automatic)setNotice(error??null)
     }
+    if(!navigator.geolocation){finish(undefined,t.locationUnsupported);return}
     setLocating(true)
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        const location: Coordinates = [coords.longitude, coords.latitude]
-        const map = mapRef.current
-        if (!map) {
-          setLocating(false)
-          setNotice(t.locationFailure)
-          return
-        }
-
-        userMarkerRef.current?.remove()
-
-        // A static Soft Arrow uses the same geometry and ink as Locate.
-        // The marker stays centered on the actual geolocation coordinate.
-        const element = document.createElement('div')
-        element.className = 'user-location-marker user-location-marker--soft-arrow'
-        element.setAttribute('aria-label', locale === 'ja' ? '現在地' : 'Your current location')
-        element.setAttribute('role', 'img')
-        element.innerHTML = createSoftArrowSvg()
-        userMarkerRef.current = new maplibregl.Marker({ element, anchor: 'center' })
-          .setLngLat(location).addTo(map)
-
-        const wide = window.matchMedia('(min-width: 720px)').matches
-        map.flyTo({
-          center: location, zoom: Math.max(map.getZoom(), 14),
-          offset: wide ? [210, 0] : [0, -76], duration: motionDuration(700),
-        })
-        setLocating(false)
-        setNotice(t.locationSuccess)
-      },
-      (error) => {
-        setLocating(false)
-        setNotice(error.code === 1 ? t.locationDenied : error.code === 3 ? t.locationTimeout : t.locationFailure)
-      },
-      { enableHighAccuracy: false, timeout: 15000, maximumAge: 30000 },
-    )
+    navigator.geolocation.getCurrentPosition(({coords})=>{
+      const point:Coordinates=[coords.longitude,coords.latitude]
+      if(onMappedLand(point))finish(point)
+      else finish(undefined,locale==='ja'?'現在地を地図の対象範囲で確認できないため、City Hallを表示します。':'Location outside mapped area. Showing City Hall.')
+    },error=>finish(undefined,error.code===1?t.locationDenied:error.code===3?t.locationTimeout:t.locationFailure),
+    {enableHighAccuracy:true,timeout:9000,maximumAge:30000})
   }
 
   return (
@@ -2104,7 +2154,7 @@ function App() {
           <button ref={settingsTriggerRef} type="button" className="instrument-utility" aria-label={locale==='ja'?'設定':'Settings'} aria-haspopup="dialog" onClick={openSettings}><Gear size={25} aria-hidden="true"/></button>
           <div className="instrument-heading" aria-live="polite">
             {reading && <PlaceCaption building={reading} locale={locale} t={t}
-              onDetails={()=>chooseBuilding(reading)}/>}
+              saved={isSaved} onSave={()=>recordInstrument(reading,'explore',!isSaved)}/>}
           </div>
           <button ref={searchTriggerRef} type="button" className="instrument-utility" onClick={openSearch} aria-label={t.searchLabel}><MagnifyingGlass size={25} aria-hidden="true"/></button>
         </div>
@@ -2127,12 +2177,10 @@ function App() {
                   <circle cx="15" cy="8.5" r="1.45" fill="currentColor"/>
                 </svg>
               </a>
-              <button className="instrument-utility place-save" type="button" aria-pressed={isSaved}
-                aria-label={t.wantToVisit} title={t.wantToVisit}
-                onClick={()=>recordInstrument(reading,'explore',!collectionStateStore.getBuildingState(reading.id).saved)}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <MarkerInk d="M6 3Q12 2.5 18 3L18.4 21L12 16.4L5.7 21Z" width={isSaved?0:2.15}/>
-                </svg>
+              <button className="instrument-utility place-details" type="button"
+                aria-label={locale==='ja'?'建築の詳細':'Building details'}
+                onClick={()=>{detailOrigin.current=reading.id;chooseBuilding(reading);setExpanded(true)}}>
+                <Info size={23} aria-hidden="true"/>
               </button>
             </>}
             <button className="instrument-utility" disabled={!instrumentUndo} style={{visibility:instrumentUndo?'visible':'hidden'}} type="button" aria-label={locale==='ja'?'直前の記録を取り消す':'Undo last record edit'} onClick={undoInstrument}><InkSvg width={25} height={25} aria-hidden="true"><path d="M19 21V8C19 2 9 2 9 8V10M4 7L9 12L14 7" stroke="currentColor" strokeWidth="1.8" fill="none"/></InkSvg></button>
@@ -2150,7 +2198,7 @@ function App() {
         >
           <NorthMark aria-hidden="true" className="compass-north" style={{transform:`rotate(${-mapBearing}deg)`}}/>
         </button>
-        <button className={`locate-button ${locating ? 'loading' : ''}`} onClick={locate} disabled={locating} aria-label={locating ? t.locating : t.locate}>
+        <button className={`locate-button ${locating ? 'loading' : ''}`} onClick={()=>locate()} disabled={locating} aria-label={locating ? t.locating : t.locate}>
           <SoftArrow aria-hidden="true" size={20} />
         </button>
       </div>
@@ -2161,8 +2209,19 @@ function App() {
             {(['trace','explore','voices'] as const).map(mode=>
               <InstrumentTool key={mode} mode={mode} active={mode===activeInstrument}
                 buttonRef={mode==='explore'?visitTriggerRef:mode==='trace'?notebookTriggerRef:voiceToolRef}
-                label={mode==='explore'?(locale==='ja'?'建築を見る・左右になぞる':'Explore or swipe to browse'):mode==='trace'?(locale==='ja'?'足跡を押す':'Stamp a visit'):(locale==='ja'?'メモを書く':'Write a note')}
-                gaze={instrumentGaze} onTap={()=>mode==='explore'&&mode===activeInstrument?stepInstrument(1):toggleExperience(mode)}
+                label={mode==='explore'?(locale==='ja'?'建築を見る・左右になぞる':'Explore or swipe to browse'):
+                  mode==='trace'?(reading && experienceSnapshot.buildings[reading.id]?.visited?t.removeVisitedBuilding:t.markVisited):
+                  (locale==='ja'?'メモを書く':'Write a note')}
+                gaze={instrumentGaze} onTap={()=>{
+                  if(mode==='explore' && mode===activeInstrument){stepInstrument(1);return}
+                  if(!reading || mode==='explore'){toggleExperience(mode);return}
+                  if(mode==='trace'){
+                    recordInstrument(reading,'trace',!collectionStateStore.getBuildingState(reading.id).visited)
+                    return
+                  }
+                  const [x,y]=reading.coordinates
+                  startVoice(reading.coordinates,mapVoicesRef.current.find(v=>v.coordinates[0]===x&&v.coordinates[1]===y))
+                }}
                 onStep={stepInstrument} onDrop={(x,y)=>dropInstrument(x,y,mode)}/>)}
             <button type="button" className="zoom-in" aria-label={locale==='ja'?'拡大':'Zoom in'} onClick={()=>mapRef.current?.zoomIn()}>
               <svg viewBox="0 0 24 24" width="23" height="23"><MarkerInk d="M4 12Q11 11.5 20 12 M12 4Q11.5 13 12 20" width={2.42}/></svg>
@@ -2208,7 +2267,7 @@ function App() {
         >
           <NorthMark aria-hidden="true" className="compass-north" style={{transform:`rotate(${-mapBearing}deg)`}}/>
         </button>
-        <button className={`locate-button ${locating ? 'loading' : ''}`} onClick={locate} disabled={locating} aria-label={locating ? t.locating : t.locate}>
+        <button className={`locate-button ${locating ? 'loading' : ''}`} onClick={()=>locate()} disabled={locating} aria-label={locating ? t.locating : t.locate}>
           <SoftArrow aria-hidden="true" size={20} />
         </button>
       </div>
@@ -2280,6 +2339,7 @@ function App() {
           <section>
             <h3>{locale === 'ja' ? 'ベースマップ' : 'Basemap'}</h3>
             <p><a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a></p>
+            <p><a href={coast.metadata.datasetUrl} target="_blank" rel="noreferrer">SLA National Map Polygon</a> · <a href={coast.metadata.licenceUrl} target="_blank" rel="noreferrer">Singapore Open Data Licence</a></p>
             <p>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></p>
           </section>
           <section>
@@ -2311,7 +2371,13 @@ function App() {
               />
             </div>
             <div ref={detailContentRef} className="sheet-expanded" aria-hidden={!expanded}>
-              <DetailContent building={selected} locale={locale} t={t} onClose={(keyboardActivated) => transitionSurfaceDepth(false, keyboardActivated)} backRef={detailBackRef} />
+              <DetailContent building={selected} locale={locale} t={t} onClose={(keyboardActivated) => {
+                if(detailOrigin.current!==selected.id){transitionSurfaceDepth(false, keyboardActivated);return}
+                detailOrigin.current=null
+                releasePreview()
+                setInstrumentFocusId(selected.id)
+                if(keyboardActivated)window.requestAnimationFrame(()=>visitTriggerRef.current?.focus({preventScroll:true}))
+              }} backRef={detailBackRef} />
             </div>
           </aside>
         </div>
@@ -2600,11 +2666,9 @@ function lookup(name: string, images = false) {
     'q=' + encodeURIComponent(name + ' Singapore architecture')
 }
 
-function PlaceCaption({building:b,locale,t,onDetails}:LocalizedProps & {onDetails:()=>void}) {
+function PlaceCaption({building:b,locale,t,saved,onSave}:LocalizedProps & {saved:boolean;onSave:()=>void}) {
   const copy = getBuildingCopy(locale,b.id,b.name)
   const credit = copy.previewArchitectCredit ?? copy.architectCredit
-  const tags = getPerspectiveIds(b.id).map(id=>perspectives.find(p=>p.id===id)?.[locale])
-  const facts = [t.types[b.buildingType], ...tags].filter(Boolean).join(' · ')
   return <div className="place-caption">
     <a href={lookup(b.name)} target="_blank" rel="noreferrer" title={copy.name}>
       <span>{copy.name}</span>{b.completionYear && <time>{b.completionYear}</time>}
@@ -2612,13 +2676,7 @@ function PlaceCaption({building:b,locale,t,onDetails}:LocalizedProps & {onDetail
     <a href={lookup(b.architects.join(' '))} target="_blank" rel="noreferrer" title={copy.architectCredit}>
       <span>{credit}</span><ArrowSquareOut size={13} aria-hidden="true"/>
     </a>
-    <div className="place-facts">
-      <button type="button" onClick={onDetails} title={facts} aria-label={facts+' · '+(locale==='ja'?'詳細':'Details')}>
-        <span>{facts}</span> ›
-      </button>
-      {b.pdaAwardYear && b.pdaAwardSource &&
-        <a href={b.pdaAwardSource} target="_blank" rel="noreferrer">P*DA {b.pdaAwardYear} ↗</a>}
-    </div>
+    <button className="caption-save-access" type="button" aria-pressed={saved} onClick={onSave}>{t.wantToVisit}</button>
   </div>
 }
 
@@ -2708,7 +2766,9 @@ function DetailContent({ building, locale, t, onClose, backRef }: LocalizedProps
       </div>
 
       <header className="detail-intro">
-        <p className="eyebrow">{t.types[building.buildingType]}</p>
+        <p className="eyebrow">{t.types[building.buildingType]}
+          {building.pdaAwardYear && building.pdaAwardSource && <> · <a href={building.pdaAwardSource} target="_blank" rel="noreferrer">P*DA {building.pdaAwardYear} ↗</a></>}
+        </p>
         <h1>{copy.name}</h1>
         <p className="detail-architects">{copy.architectCredit}</p>
         {yearDetails.length > 0 && <p className="detail-year">{yearDetails.join(' · ')}</p>}
