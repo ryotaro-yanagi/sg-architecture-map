@@ -3153,18 +3153,29 @@ function SightDetail({building,locale,t,distance,close}:LocalizedProps & {distan
   const ja=locale==='ja'
   const copy=getBuildingCopy(locale,building.id,building.name)
   const info=useRef<HTMLElement>(null)
-  const address=useRef<HTMLSpanElement>(null)
-  const [copyStatus,status]=useState('')
+  const mapsQuery=encodeURIComponent([building.name,building.address||'Singapore'].join(', '))
+  const facts=[
+    [ja?'建築名':'building name',copy.name],
+    [ja?'設計者':'architect',copy.architectCredit],
+    [ja?'住所':'address',building.address],
+    [ja?'竣工・受賞情報':'dates and awards',getBuildingYearDetails(building,locale,t).details.join(' · ')]
+  ] as const
+  const [copied,setCopied]=useState<{label:string;ok:boolean}|null>(null)
+  useEffect(()=>{
+    if(!copied)return
+    const timer=window.setTimeout(()=>setCopied(null),copied.ok?1600:4500)
+    return ()=>window.clearTimeout(timer)
+  },[copied])
   const evidence=getPerspectiveEvidence(building.id)
   const buildingType=t.types[building.buildingType]
   const move=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'
-  async function copyAddress(){
+  async function copyFact(label:string,value:string,element:Element|null){
     try {
-      await navigator.clipboard.writeText(building.address)
-      status(ja?'コピーしました':'Copied')
+      await navigator.clipboard.writeText(value)
+      setCopied({label,ok:true})
     } catch {
-      if(address.current) window.getSelection()?.selectAllChildren(address.current)
-      status(ja?'住所を長押ししてコピー':'Press and hold the address to copy')
+      if(element) window.getSelection()?.selectAllChildren(element)
+      setCopied({label,ok:false})
     }
   }
   useLayoutEffect(()=>{
@@ -3183,7 +3194,7 @@ function SightDetail({building,locale,t,distance,close}:LocalizedProps & {distan
     <h2>{[copy.architectCredit,building.completionYear].filter(Boolean).join(' · ')}</h2>
     </div>
     <nav>
-      <a href={building.officialSource} target="_blank" rel="noreferrer">{ja?'公式サイト':'Official site'} <span>↗︎</span></a>
+      <a href={'https://www.google.com/maps/search/?api=1&query='+mapsQuery} target="_blank" rel="noreferrer">Google Maps <span>↗︎</span></a>
       <a href={lookup(building.name,true)} target="_blank" rel="noreferrer">{ja?'画像検索':'Images'} <span>↗︎</span></a>
     </nav>
     {(distance||buildingType)&&<div className="place-bearing">
@@ -3215,20 +3226,25 @@ function SightDetail({building,locale,t,distance,close}:LocalizedProps & {distan
     </button>
     </div>
     <section className="place-info" ref={info} tabIndex={-1} aria-labelledby="place-info-title">
-      <h3 id="place-info-title">{copy.name}</h3>
-      <p>{getBuildingYearDetails(building,locale,t).details.join(' · ')}</p>
-      {building.address&&<p className="place-address"><span ref={address}>{building.address}</span></p>}
-      <div className="address-actions">
-        {building.address&&<button onClick={copyAddress} aria-label={ja?'住所をコピー':'Copy address'}>
-          {ja?'住所をコピー':'Copy address'}
-        </button>}
-        <a href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(building.name+' Singapore')} target="_blank" rel="noreferrer">Google Maps ↗</a>
-      </div>
-      <small role="status">{copyStatus}</small>
-      <h4>{ja?'出典':'Sources'}</h4>
+      <h3 id="place-info-title">{ja?'出典':'Sources'}</h3>
+      <a href={building.officialSource} target="_blank" rel="noreferrer">{ja?'公式サイト':'Official site'} ↗</a>
       {evidence.map(e=><a key={e.id} href={e.source} target="_blank" rel="noreferrer">{e[locale]} ↗</a>)}
       {building.pdaAwardSource&&<a href={building.pdaAwardSource} target="_blank" rel="noreferrer">{t.pdaSourceLabel} ↗</a>}
       <a href={building.coordinateSource} target="_blank" rel="noreferrer">{t.coordinateSource} ↗</a>
+      <div className="place-facts">
+        {facts.map(([label,value])=>value&&<p key={label}>
+          <span>{value}</span><button aria-label={ja?label+'をコピー':'Copy '+label}
+            onClick={e=>copyFact(label,value,e.currentTarget.previousElementSibling)}>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              {copied?.label===label&&copied.ok?<path d="M4 12L10 18L20 6"/>:<>
+                <rect x="8" y="8" width="12" height="13" rx="2"/>
+                <path d="M15 5V3H4V16H5"/>
+              </>}
+            </svg>
+          </button>
+        </p>)}
+        <small role="status">{copied&&(copied.ok?(ja?'コピーしました':'Copied'):(ja?'長押ししてコピー':'Press and hold to copy'))}</small>
+      </div>
       <button className="place-back" onClick={()=>{
         dialog.current?.querySelector('button')?.focus({preventScroll:true})
         dialog.current?.scrollTo({top:0,behavior:move()})
