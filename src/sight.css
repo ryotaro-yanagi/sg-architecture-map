@@ -50,3 +50,46 @@
 .sight-detail details{font-size:14px;margin-top:5vh}
 .sight-detail summary{cursor:pointer;padding:12px 0}
 .sight-detail details a{display:block;margin:10px 0}
+
+/* Bearing study: one horizontal plane, with light concentrated at the centre. */
+.sight.in-sphere{--paper:#f5f9fb;--pen:#213d50;--pick:#006c85;--light:70,176,207;font-weight:450;font-variant-numeric:tabular-nums}
+.sight.in-sphere.night{--paper:#101e29;--pen:#e0f0f7;--pick:#9ae4f4;--light:90,197,231}
+.sight.in-sphere .sight-sky{background:radial-gradient(ellipse 68% 21% at 50% 48%,rgba(var(--light),.16),transparent),linear-gradient(180deg,rgba(var(--light),.07),transparent 48%,rgba(var(--light),.05) 51%,transparent 82%),var(--paper)}
+.in-sphere .sight-row,.in-sphere .sight-status{-webkit-text-stroke:0;font-weight:450}
+.in-sphere .sight-row svg{stroke-width:1.45;width:25px;height:25px}
+.in-sphere .sight-bottom button:nth-child(2) svg{width:30px;height:30px}
+.bearing-line{position:absolute;inset:48% 0 auto;height:1px;background:linear-gradient(90deg,transparent,currentColor 45%,currentColor 55%,transparent);opacity:.5}
+.bearing-line i{position:absolute;top:-2px;width:1px;height:5px;background:currentColor}
+.bearing-line span{position:absolute;transform:translateX(-50%);top:27px;font:500 11px/1 system-ui;letter-spacing:.06em}
+.bearing-line:after,.bearing-line:before{content:"";position:absolute;left:50%;width:1px;height:12px;background:currentColor}
+.bearing-line:before{bottom:13px}.bearing-line:after{top:13px}
+.in-sphere .sight-point i{width:9px;height:9px;transition:box-shadow .25s,background .25s}
+.in-sphere .sight-point.front i{width:13px;height:13px;background:var(--pick);box-shadow:0 0 0 6px rgba(var(--light),.15),0 0 24px 9px rgba(var(--light),.32)}
+.in-sphere .sight-point small{position:absolute;bottom:31px;left:32px;font-size:12px}
+.sight .bearing-title,.bearing-readout{position:absolute;left:50%;transform:translateX(-50%);width:min(86%,480px);text-align:center;z-index:5}
+.sight .bearing-title{bottom:61%;max-height:calc(39% - 66px - env(safe-area-inset-top));overflow:auto}
+.bearing-title strong{display:block;font:450 clamp(23px,6.9vw,34px)/1.1 system-ui;letter-spacing:-.033em;text-wrap:balance;overflow-wrap:anywhere;animation:sight-in .24s}
+.bearing-title span{display:block;margin-top:9px;font:400 15px/1.3 system-ui;opacity:.82}
+.bearing-readout{top:58%;width:auto;white-space:nowrap}
+.bearing-readout strong{font:400 24px/1.2 system-ui;letter-spacing:-.025em}
+.bearing-readout div{display:flex;justify-content:center;gap:20px;font-size:15px}
+.bearing-readout a,.bearing-readout button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.in-sphere.camera{--pen:white;--pick:#a5f2ff;color:white;text-shadow:0 1px 5px #000}
+.sight.camera .sight-row button,.sight.camera .sight-top div{background:none;padding:0}
+.sight.camera :is(button,a){text-shadow:0 1px 5px #000}
+.sight.camera .sight-sky:after{content:"";position:absolute;inset:0;background:linear-gradient(#08131c85,transparent 20%,#07162055 34%,transparent 47%,#07162055 64%,transparent 80%,#07162090)}
+.camera .bearing-line{z-index:1;opacity:.9;filter:drop-shadow(0 1px 2px #000)}
+.sight.camera .sight-point i{outline:1px solid #14272e77}
+.camera .sight-row svg{filter:drop-shadow(0 1px 3px #000)}
+.sight.in-sphere .sight-status{top:calc(74px + env(safe-area-inset-top));font-size:13px;pointer-events:none}
+.in-sphere .sight-detail{--pick:#006c85;--pen:#213d50;--paper:#f5f9fb;text-shadow:none}
+.in-sphere.night .sight-detail{--pick:#9ae4f4;--pen:#e0f0f7;--paper:#101e29}
+@media(max-height:540px){
+ .sight.in-sphere .sight-bottom{bottom:4px}
+ .sight.in-sphere .sight-top{top:2px}
+ .sight.in-sphere .sight-status{top:55px}
+ .sight .bearing-title{bottom:59%;max-height:calc(41% - 66px)}
+ .bearing-title strong{font-size:19px}.bearing-title span{margin-top:3px;font-size:13px}
+ .bearing-readout{top:61%}.bearing-readout strong{font-size:19px}
+}
+.sight.camera .bearing-line i{outline:none}
