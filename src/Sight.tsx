@@ -170,7 +170,13 @@ export default function Sight(p:Props){
    return {group,b:chosen??group[0],chosen}
  })
  const front=ranked.slice().sort((a,b)=>Math.abs(a.b.offset)-Math.abs(b.b.offset))[0]
- const active=ranked.find(row=>row.chosen)??(front&&Math.abs(front.b.offset)<=18?front:undefined)
+ // Keep a reading through small changes in heading near the acquisition boundary.
+ const reading=useRef<string|null>(null)
+ const held=ranked.find(row=>row.b.id===reading.current)
+ const keep=held&&front&&Math.abs(held.b.offset)<=19&&Math.abs(held.b.offset)<=Math.abs(front.b.offset)+3
+ const active=ranked.find(row=>row.chosen)??(keep?held:front&&Math.abs(front.b.offset)<=14?front:undefined)
+ const readingId=sphere?active?.b.id:null
+ useLayoutEffect(()=>{reading.current=readingId??null},[readingId])
  const current=active?.b
  function openPlace(b:typeof visible[number]){
    if(b.personal){p.edit(b.id);return}
@@ -189,7 +195,7 @@ export default function Sight(p:Props){
        if(chosen)openPlace(b);else p.select(b.id)
      }}>
      <i/>
-     {sphere&&group.length>1&&<small>{group.length}</small>}
+     {sphere&&row!==active&&group.length>1&&<small>{group.length}</small>}
      {!sphere&&<span style={{width:size,marginLeft:shift}}><strong>{b.name}</strong>
        {p.current()&&<span>{meters(b.distance)}</span>}
        <b>{b.credit} ›</b></span>}
@@ -226,11 +232,11 @@ export default function Sight(p:Props){
    </div>
    {sphere&&current&&<>
      <button className="bearing-title" onClick={()=>openPlace(current)}>
-       <strong key={current.id}>{current.name}</strong>
-       {current.credit&&<span>{current.credit}</span>}
+       <span key={current.id} className="bearing-copy"><strong>{current.name}</strong>
+       {current.credit&&<span>{current.credit}</span>}</span>
      </button>
      <div className="bearing-readout">
-       <strong>{meters(current.distance)}</strong>
+       <strong key={current.id}>{meters(current.distance)}</strong>
        <div>
          {active&&active.group.length>1&&next&&<button onClick={()=>p.select(next.id)}>
            {active.group.indexOf(current)+1} / {active.group.length} ›
@@ -248,7 +254,7 @@ export default function Sight(p:Props){
     </div>:<div className="sight-scale">{unit===1000?'1 km':unit+' m'}<i style={{width:scale*unit/100}}/></div>}
     {icon('settings',tr('Settings','設定'),()=>{setCamera(false);p.settings()})}
    </div>
-   {(message||sphere&&(!gps||!active))&&<div className="sight-status" role="status">{message||(!gps?tr('From map centre','地図中心から表示'):tr('Turn to explore','向きを変えて探索'))}</div>}
+   {(message||sphere&&(!gps||!points.some(Boolean)))&&<div className="sight-status" role="status">{message||(!gps?tr('From map centre','地図中心から表示'):tr('Turn to explore','向きを変えて探索'))}</div>}
    {plotting&&<div className="sight-cross">＋</div>}
    <div className="sight-row sight-bottom">
     {plotting?<><button onClick={()=>plot(false)}>{tr('Cancel','戻る')}</button>

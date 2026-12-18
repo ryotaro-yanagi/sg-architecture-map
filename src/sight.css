@@ -63,13 +63,13 @@
 .bearing-line span{position:absolute;transform:translateX(-50%);top:27px;font:500 11px/1 system-ui;letter-spacing:.06em}
 .bearing-line:after,.bearing-line:before{content:"";position:absolute;left:50%;width:1px;height:12px;background:currentColor}
 .bearing-line:before{bottom:13px}.bearing-line:after{top:13px}
-.in-sphere .sight-point i{width:9px;height:9px;transition:box-shadow .25s,background .25s}
+.in-sphere .sight-point i{width:9px;height:9px;transition:box-shadow .38s,background .3s,width .24s,height .24s}
 .in-sphere .sight-point.front i{width:13px;height:13px;background:var(--pick);box-shadow:0 0 0 6px rgba(var(--light),.15),0 0 24px 9px rgba(var(--light),.32)}
 .in-sphere .sight-point small{position:absolute;bottom:31px;left:32px;font-size:12px}
 .sight .bearing-title,.bearing-readout{position:absolute;left:50%;transform:translateX(-50%);width:min(86%,480px);text-align:center;z-index:5}
 .sight .bearing-title{bottom:61%;max-height:calc(39% - 66px - env(safe-area-inset-top));overflow:auto}
-.bearing-title strong{display:block;font:450 clamp(23px,6.9vw,34px)/1.1 system-ui;letter-spacing:-.033em;text-wrap:balance;overflow-wrap:anywhere;animation:sight-in .24s}
-.bearing-title span{display:block;margin-top:9px;font:400 15px/1.3 system-ui;opacity:.82}
+.bearing-title strong{display:block;font:450 clamp(23px,6.9vw,34px)/1.1 system-ui;letter-spacing:-.033em;text-wrap:balance;overflow-wrap:anywhere;}
+.bearing-copy>span{display:block;margin-top:9px;font:400 15px/1.3 system-ui;opacity:.82}
 .bearing-readout{top:58%;width:auto;white-space:nowrap}
 .bearing-readout strong{font:400 24px/1.2 system-ui;letter-spacing:-.025em}
 .bearing-readout div{display:flex;justify-content:center;gap:20px;font-size:15px}
@@ -89,7 +89,24 @@
  .sight.in-sphere .sight-top{top:2px}
  .sight.in-sphere .sight-status{top:55px}
  .sight .bearing-title{bottom:59%;max-height:calc(41% - 66px)}
- .bearing-title strong{font-size:19px}.bearing-title span{margin-top:3px;font-size:13px}
+ .bearing-title strong{font-size:19px}.bearing-copy>span{margin-top:3px;font-size:13px}
  .bearing-readout{top:61%}.bearing-readout strong{font-size:19px}
 }
 .sight.camera .bearing-line i{outline:none}
+
+/* One soft response on arrival. No ambient loop. */
+.in-sphere .sight-point.front::after{
+ content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:0;
+ background:radial-gradient(circle,transparent 28%,rgba(var(--light),.18) 52%,rgba(var(--light),.42) 61%,transparent 71%);
+ animation:bearing-spread 1.1s .09s cubic-bezier(.18,.54,.28,1) both
+}
+@keyframes bearing-spread{
+ 0%{transform:scale(.35);opacity:0}
+ 22%{opacity:.86}
+ 100%{transform:scale(2.35);opacity:0}
+}
+.bearing-copy,.bearing-readout>strong{display:block;animation:bearing-arrive .34s ease-out both}
+@keyframes bearing-arrive{from{opacity:.18}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ .in-sphere .sight-point.front::after{animation:none}
+}
