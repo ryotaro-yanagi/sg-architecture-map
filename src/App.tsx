@@ -3152,6 +3152,21 @@ function SightDetail({building,locale,t,distance,close}:LocalizedProps & {distan
   const [note,setNote]=useState(state.note)
   const ja=locale==='ja'
   const copy=getBuildingCopy(locale,building.id,building.name)
+  const info=useRef<HTMLElement>(null)
+  const address=useRef<HTMLSpanElement>(null)
+  const [copyStatus,status]=useState('')
+  const evidence=getPerspectiveEvidence(building.id)
+  const lens=perspectives.find(item=>item.id===evidence[0]?.id)
+  const move=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'
+  async function copyAddress(){
+    try {
+      await navigator.clipboard.writeText(building.address)
+      status(ja?'コピーしました':'Copied')
+    } catch {
+      if(address.current) window.getSelection()?.selectAllChildren(address.current)
+      status(ja?'住所を長押ししてコピー':'Press and hold the address to copy')
+    }
+  }
   useLayoutEffect(()=>{
     const el=dialog.current!
     el.showModal()
@@ -3159,15 +3174,22 @@ function SightDetail({building,locale,t,distance,close}:LocalizedProps & {distan
   },[])
   return <dialog className="sight-detail" aria-labelledby="sight-title" ref={dialog}
     onCancel={e=>{e.preventDefault();if(editing)edit(false);else close()}}>
-    <header><span>● {distance}</span>
+    <header>
       <button aria-label={ja?'閉じる':'Close'} onClick={close}>×</button>
     </header>
+    <div className="place-actions">
+    <div>
     <h1 id="sight-title">{copy.name}</h1>
     <h2>{[copy.architectCredit,building.completionYear].filter(Boolean).join(' · ')}</h2>
-    <p>{building.address}</p>
+    </div>
+    <div className="place-bearing">
+      {lens&&<svg aria-hidden="true" viewBox="0 0 24 24"><path d={lens.path}/></svg>}
+      {distance&&<strong>{distance}</strong>}
+      {lens&&<span>{lens[locale]}</span>}
+    </div>
     <nav>
       <a href={lookup(building.name,true)} target="_blank" rel="noreferrer">{ja?'画像検索':'Images'} <span>↗︎</span></a>
-      <a href={building.officialSource} target="_blank" rel="noreferrer">{t.officialProject} <span>↗︎</span></a>
+      <a href={building.officialSource} target="_blank" rel="noreferrer">{ja?'公式サイト':'Official site'} <span>↗︎</span></a>
     </nav>
     {editing&&<form onSubmit={e=>{e.preventDefault();if(update({note:note.trim()}))edit(false)}}>
       <textarea autoFocus maxLength={2000} aria-label={t.personalNote} value={note} onChange={e=>setNote(e.target.value)}/>
@@ -3180,19 +3202,45 @@ function SightDetail({building,locale,t,distance,close}:LocalizedProps & {distan
         <svg viewBox="0 0 24 24"><path d="M5 3H19V21L12 16L5 21Z" fill={state.saved?'currentColor':'none'}/></svg>
         {state.saved?(ja?'保存済み':'Saved'):(ja?'行きたい':'Save')}</button>
       <button aria-pressed={state.visited} onClick={()=>update({visited:!state.visited})}>
-        <svg viewBox="0 0 24 24"><path d="M3 12L10 19L21 5"/></svg>{t.visited}</button>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill={state.visited?'currentColor':'none'}/><path d="M7.5 12L11 15.5L17 9" stroke={state.visited?'var(--paper)':'currentColor'}/></svg>{t.visited}</button>
       <button aria-expanded={editing} onClick={()=>{setNote(state.note);edit(!editing)}}>
         <svg viewBox="0 0 24 24"><path d="M3 21L5 14L17 2L22 7L10 19Z M14 5L19 10"/></svg>
         {state.note?(ja?'メモ編集':'Edit note'):(ja?'メモ':'Note')}</button>
     </footer>
-    <details><summary>{ja?'建築情報・出典':'More information & sources'}</summary>
+    <button className="place-more" onClick={()=>{
+      info.current?.focus({preventScroll:true})
+      info.current?.scrollIntoView({behavior:move()})
+    }}>{ja?'建築情報・出典':'Information & sources'}
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 9L12 16L19 9"/></svg>
+    </button>
+    </div>
+    <section className="place-info" ref={info} tabIndex={-1} aria-labelledby="place-info-title">
+      <h3 id="place-info-title">{copy.name}</h3>
+      {building.address&&<>
+        <div className="place-address">
+          <span ref={address}>{building.address}</span>
+          <button onClick={copyAddress} aria-label={ja?'住所をコピー':'Copy address'}>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4V16H5"/></svg>
+            {ja?'コピー':'Copy'}
+          </button>
+        </div>
+        <small role="status">{copyStatus}</small>
+      </>}
+      <a href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(building.name+' Singapore')} target="_blank" rel="noreferrer">Google Maps ↗</a>
+      <h4>{ja?'建築情報':'Information'}</h4>
+      <p>{copy.architectCredit}</p>
       <p>{getBuildingYearDetails(building,locale,t).details.join(' · ')}</p>
       <p>{t.types[building.buildingType]}</p>
-      {getPerspectiveEvidence(building.id).map(e=><a key={e.id} href={e.source} target="_blank" rel="noreferrer">{e[locale]} ↗</a>)}
+      <h4>{ja?'出典':'Sources'}</h4>
+      <a href={building.officialSource} target="_blank" rel="noreferrer">{t.officialProject} ↗</a>
+      {evidence.map(e=><a key={e.id} href={e.source} target="_blank" rel="noreferrer">{e[locale]} ↗</a>)}
       {building.pdaAwardSource&&<a href={building.pdaAwardSource} target="_blank" rel="noreferrer">{t.pdaSourceLabel} ↗</a>}
       <a href={building.coordinateSource} target="_blank" rel="noreferrer">{t.coordinateSource} ↗</a>
-      <a href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(building.name+' Singapore')} target="_blank" rel="noreferrer">Google Maps ↗</a>
-    </details>
+      <button className="place-back" onClick={()=>{
+        dialog.current?.querySelector('button')?.focus({preventScroll:true})
+        dialog.current?.scrollTo({top:0,behavior:move()})
+      }}>{ja?'上に戻る':'Back to top'} ↑</button>
+    </section>
   </dialog>
 }
 
