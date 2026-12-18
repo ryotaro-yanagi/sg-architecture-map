@@ -76,7 +76,7 @@ export function InkLayer(props:InkProps){
    g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h)
    const palette=softPolychromy[night?'night':'day']
    const ink=inks?.explore ?? palette.ink
-   const noteInk=inks?.voices ?? palette.pen
+   const noteInk=latest.current.simple?(night?'#9ac0cd':'#476e82'):(inks?.voices ?? palette.pen)
    const zoom=map.getZoom(),time=performance.now(),size=clamp(.56+(zoom-11)*.117,.48,1.18)
    let moving=false,selected:null|{x:number;y:number}=null
    for(const [i,p] of points.entries()){
@@ -98,7 +98,7 @@ export function InkLayer(props:InkProps){
     g.save();g.translate(x,y);g.globalAlpha=Math.min(1,p.scale)*(editing?.31:emphasis&&!emphasis.has(id)?.17:distant?.has(id)?.53:1)
     g.scale(p.scale,p.scale)
     if(latest.current.simple){
-      g.fillStyle=id===focus?(night?'#ff956c':'#b03516'):(night?'#fcf6da':'#1a2867')
+      g.fillStyle=id===focus?(night?'#9ae4f4':'#006c85'):(night?'#e0f0f7':'#213d50')
       g.beginPath()
       g.arc(0,0,id===focus?9:clamp(zoom-8,3,6.5),0,2*Math.PI)
       g.fill();g.restore();continue

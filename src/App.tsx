@@ -618,11 +618,17 @@ const applyMapColors = (map: MapLibreMap, palette: MapPalette) => {
 }
 const applyMapTheme = (map: MapLibreMap, tokens: ColorSchemeTokens, nightPreview = false, interactionStudy = false) => {
   const palette = mapPaletteFromTokens(tokens)
-  if(sightPreview && interactionStudy && !nightPreview) Object.assign(palette,{
-    background:'#fff8da',residential:'#f7f0d3',building:'#e8e2c7',buildingOutline:'#e8e2c7',
-    water:'#d8d2ba',waterway:'#d8d2ba',park:'#f0ead0',wood:'#ede6cb',grass:'#f0ead0',
-    roadMinor:'#fff8da',roadMajor:'#fff8da',roadMotorway:'#fff8da',roadCasing:'#f6efd4',
-    label:'#595850',labelSecondary:'#726e63',labelWater:'#726e63',labelHalo:'#fff8da'
+  const sightMap=sightPreview && interactionStudy
+  if(sightMap) Object.assign(palette,nightPreview ? {
+    background:'#182631',residential:'#1d2c37',building:'#31434f',buildingOutline:'#405461',
+    water:'#0b1823',waterway:'#0c1c28',park:'#203936',wood:'#213d39',grass:'#223935',
+    roadMinor:'#455969',roadMajor:'#506675',roadMotorway:'#566e7e',roadCasing:'#21323f',
+    label:'#c4d4dc',labelSecondary:'#acc0cd',labelWater:'#92b6c9',labelHalo:'#182631'
+  } : {
+    background:'#e5eaed',residential:'#dce3e7',building:'#c3cdd3',buildingOutline:'#afbec6',
+    water:'#abc9d6',waterway:'#a0c1d0',park:'#d2e2da',wood:'#c8dcd2',grass:'#d5e4dc',
+    roadMinor:'#f9fbfc',roadMajor:'#ffffff',roadMotorway:'#ffffff',roadCasing:'#d5dee3',
+    label:'#394f5e',labelSecondary:'#536875',labelWater:'#365a6d',labelHalo:'#f5f9fb'
   })
   applyMapColors(map, palette)
   // Day: use the chosen landcover palette directly, without Liberty's inherited alpha blending.
@@ -636,7 +642,7 @@ const applyMapTheme = (map: MapLibreMap, tokens: ColorSchemeTokens, nightPreview
     setPaint(map, 'park', 'fill-opacity', 1)
     setPaint(map, 'landcover_wood', 'fill-opacity', 1)
     setPaint(map, 'landcover_grass', 'fill-opacity', 1)
-    ;['landuse_hospital', 'landuse_school'].forEach(id => setPaint(map, id, 'fill-color', palette.building))
+    ;['landuse_hospital', 'landuse_school'].forEach(id => setPaint(map, id, 'fill-color', sightMap ? palette.residential : palette.building))
   }
   if (map.getLayer('building-pins')) {
     map.setLayoutProperty('building-pins', 'icon-image', ['concat', nightPreview ? 'building-pin-night-' : 'building-pin-day-', ['coalesce', ['get', 'mapCategory'], 'fallback']])
@@ -712,6 +718,16 @@ const applyMapTheme = (map: MapLibreMap, tokens: ColorSchemeTokens, nightPreview
       setPaint(map, id, 'text-halo-width', 1.25)
       setPaint(map, id, 'text-halo-blur', 1)
     })
+  }
+  if(sightMap){
+    for(const id of ['road_path_pedestrian','bridge_path_pedestrian']){
+      setPaint(map,id,'line-color',nightPreview?'#708696':'#a1afb7')
+      setPaint(map,id,'line-opacity',0.75)
+    }
+    for(const id of ['highway-name-major','highway-name-minor']){
+      setPaint(map,id,'text-halo-width',1.4)
+      setPaint(map,id,'text-halo-blur',0.25)
+    }
   }
   if (!map.getLayer('building-labels')) return
   map.setPaintProperty('building-labels', 'text-color', tokens.typography.architectureLabel)
@@ -1672,9 +1688,8 @@ function App() {
         map.setLayoutProperty(id,'visibility','none')
       }
       applyProductionTypeScaleToMap(map)
-      // Preview: use the same Web font as the interface for map text.
-      // Keep the provider glyphs unchanged when the Web font cannot load.
-      try {
+      // Keep the provider's road and district typography on the integrated map.
+      if (!(sightPreview && interactionStudy)) try {
         const faces = await document.fonts.load('400 24px "Shantell Sans"', 'Singapore')
         if (!disposed && faces.length > 0 && faces.every(face => face.status === 'loaded')) {
           map.setGlyphs('')
