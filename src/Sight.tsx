@@ -285,7 +285,7 @@ export default function Sight(p:Props){
        {current.credit&&<span>{current.credit}</span>}</span>
      </button>
      <div className="bearing-readout">
-       <strong key={current.id}>{meters(current.distance)}{label&&<span> · {label}</span>}</strong>
+       <strong key={current.id}>{meters(current.distance)}<span>{label}</span></strong>
        <div>
          {active&&active.group.length>1&&next&&<button onClick={()=>p.select(next.id)}>
            {active.group.indexOf(current)+1} / {active.group.length} ›
