@@ -1,3 +1,4 @@
+import {getPerspectiveEvidence,perspectives} from './perspectives'
 import {useState,useLayoutEffect,useEffect,useMemo,useRef} from 'react'
 import type {ReactNode} from 'react'
 import type {Map as LiveMap} from 'maplibre-gl'
@@ -7,6 +8,8 @@ import './sight.css'
 
 type Place={id:string; name:string; credit:string; coordinates:Point; personal?:boolean}
 type Props={
+ flags:(id:string)=>{saved:boolean;visited:boolean}|undefined
+ mark:(id:string,field:'saved'|'visited')=>void
  map:LiveMap; ja:boolean; night:boolean; places:Place[]; focus:string|null
  select:(id:string|null)=>void; locate:()=>void; current:()=>Point|undefined
  valid:(p:Point)=>boolean; heading:(e:DeviceOrientationEvent,rotation:number)=>number
@@ -178,9 +181,11 @@ export default function Sight(p:Props){
  const readingId=sphere?active?.b.id:null
  useLayoutEffect(()=>{reading.current=readingId??null},[readingId])
  const current=active?.b
- // A fixed pool of light responds to alignment, independent of distance and time.
- const alignment=current?clamp(1-Math.abs(current.offset)/19,0,1):0
- const illumination=alignment*alignment*(3-2*alignment)
+ // Use one documented lens at a time. Untagged and personal points keep their shape.
+ const fact=sphere&&current&&!current.personal?getPerspectiveEvidence(current.id)[0]:undefined
+ const lens=perspectives.find(item=>item.id===fact?.id)
+ const label=lens?.[ja?'ja':'en']
+ const flags=current&&!current.personal?p.flags(current.id):undefined
  function openPlace(b:typeof visible[number]){
    if(b.personal){p.edit(b.id);return}
    p.select(b.id);setCamera(false);show(true)
@@ -192,12 +197,12 @@ export default function Sight(p:Props){
    const size=Math.min(236,w-24),shift=clamp(x,size/2+5,w-size/2-5)-x
    return <button key={b.id} type="button" className={'sight-point'+(chosen?' chosen':'')+(b.personal?' mine':'')+(row===active?' front':'')}
      style={{left:x,top:y,zIndex:row===active?4:1,transform:'translate(-50%,-50%)'}}
-     aria-label={b.name+' '+(sphere||p.current()?meters(b.distance):'')} aria-pressed={!!chosen}
+     aria-label={b.name+' '+(row===active&&label?label+' ':'')+(sphere||p.current()?meters(b.distance):'')} aria-pressed={!!chosen}
      onClick={()=>{
        if(drag.current?.moved)return
        if(chosen)openPlace(b);else p.select(b.id)
      }}>
-     <i/>
+     {row===active&&lens?<svg className="bearing-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d={lens.path}/></svg>:<i/>}
      {sphere&&row!==active&&group.length>1&&<small>{group.length}</small>}
      {!sphere&&<span style={{width:size,marginLeft:shift}}><strong>{b.name}</strong>
        {p.current()&&<span>{meters(b.distance)}</span>}
@@ -211,7 +216,6 @@ export default function Sight(p:Props){
  return <div className={'sight'+(sphere?' in-sphere':'')+(camera?' camera':'')+(p.night?' night':'')} data-view={rev?'ready':'initial'}>
    <div className="sight-sky" aria-hidden="true">
      <video ref={video} playsInline muted autoPlay/>
-     {sphere&&<div className="bearing-light" style={{opacity:illumination,left:current?.x??w/2}}/>}
      {sphere&&<div className="bearing-line">
        {ticks.map(a=><i key={a} style={{left:(50+100*delta(a,view.yaw)/span)+'%'}}>
          {a%45===0&&<span>{['N','NE','E','SE','S','SW','W','NW'][a/45]}</span>}
@@ -240,12 +244,20 @@ export default function Sight(p:Props){
        {current.credit&&<span>{current.credit}</span>}</span>
      </button>
      <div className="bearing-readout">
-       <strong key={current.id}>{meters(current.distance)}</strong>
+       <strong key={current.id}>{meters(current.distance)}{label&&<span> · {label}</span>}</strong>
        <div>
          {active&&active.group.length>1&&next&&<button onClick={()=>p.select(next.id)}>
            {active.group.indexOf(current)+1} / {active.group.length} ›
          </button>}
          {!current.personal&&<a target="_blank" rel="noreferrer" href={'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(current.name+' Singapore architecture')}>{tr('Images','画像検索')} ↗︎</a>}
+         {!current.personal&&<>
+           <button aria-pressed={!!flags?.saved} aria-label={tr('Want to visit','行きたい')} onClick={()=>p.mark(current.id,'saved')}>
+             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3H19V21L12 16L5 21Z" fill={flags?.saved?'currentColor':'none'}/></svg>
+           </button>
+           <button aria-pressed={!!flags?.visited} aria-label={tr('Visited','行った')} onClick={()=>p.mark(current.id,'visited')}>
+             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill={flags?.visited?'currentColor':'none'}/><path d="M7.5 12L11 15.5L17 9" stroke={flags?.visited?'var(--paper)':'currentColor'}/></svg>
+           </button>
+         </>}
        </div>
      </div>
    </>}
@@ -270,4 +282,5 @@ export default function Sight(p:Props){
    {details&&selected&&p.detail(selected.id,distance,()=>show(false))}
  </div>
 }
+
 

@@ -2406,6 +2406,11 @@ function App() {
 
       {useSight && initialMapState==='hidden' && mapRef.current && <Sight
         map={mapRef.current} ja={ja} night={nightPreview} places={sightPlaces}
+        flags={id=>experienceSnapshot.buildings[id]}
+        mark={(id,field)=>{
+          const b=buildings.find(item=>item.id===id)
+          if(b)recordInstrument(b,field==='saved'?'explore':'trace',!collectionStateStore.getBuildingState(id)[field])
+        }}
         focus={instrumentFocusId} select={setInstrumentFocusId}
         valid={onMappedLand} heading={compassAngle} locate={()=>locate()}
         current={()=>{const point=userMarkerRef.current?.getLngLat();return point?[point.lng,point.lat]:undefined}}

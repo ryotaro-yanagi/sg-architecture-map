@@ -54,7 +54,7 @@
 /* Bearing study: one horizontal plane, with light concentrated at the centre. */
 .sight.in-sphere{--paper:#f5f9fb;--pen:#213d50;--pick:#006c85;--light:70,176,207;font-weight:450;font-variant-numeric:tabular-nums}
 .sight.in-sphere.night{--paper:#101e29;--pen:#e0f0f7;--pick:#9ae4f4;--light:90,197,231}
-.sight.in-sphere .sight-sky{background:radial-gradient(ellipse 68% 21% at 50% 48%,rgba(var(--light),.16),transparent),linear-gradient(180deg,rgba(var(--light),.07),transparent 48%,rgba(var(--light),.05) 51%,transparent 82%),var(--paper)}
+.sight.in-sphere .sight-sky{background:var(--paper)}
 .in-sphere .sight-row,.in-sphere .sight-status{-webkit-text-stroke:0;font-weight:450}
 .in-sphere .sight-row svg{stroke-width:1.45;width:25px;height:25px}
 .in-sphere .sight-bottom button:nth-child(2) svg{width:30px;height:30px}
@@ -94,14 +94,16 @@
 }
 .sight.camera .bearing-line i{outline:none}
 
-/* Diffuse light behind the scale. Only its intensity and bearing change. */
-.bearing-light{
- position:absolute;top:48%;width:min(72vw,340px);height:min(24vh,180px);
- transform:translate(-50%,-50%);pointer-events:none;
- background:radial-gradient(ellipse,rgba(255,255,252,.72),rgba(255,255,252,.32) 38%,transparent 74%);
- transition:opacity .48s ease-out,left .16s ease-out
-}
-.night .bearing-light{background:radial-gradient(ellipse,rgba(170,221,231,.15),transparent 72%)}
-.camera .bearing-light{background:radial-gradient(ellipse,rgba(234,250,255,.13),transparent 72%)}
 .bearing-copy,.bearing-readout>strong{display:block;animation:bearing-arrive .34s ease-out both}
 @keyframes bearing-arrive{from{opacity:.18}to{opacity:1}}
+
+
+.bearing-glyph,.bearing-readout svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.bearing-glyph{width:25px;height:25px;background:var(--paper);border-radius:50%;padding:4px;box-sizing:content-box;color:var(--pick);animation:resolve-point .24s ease-out}
+@keyframes resolve-point{from{transform:scale(.55);opacity:.45}}
+.bearing-readout strong span{font-size:16px;vertical-align:2px}
+.bearing-readout div{gap:clamp(6px,3vw,15px);margin-top:3px}
+.bearing-readout button[aria-pressed=true]{color:var(--pick)}
+.camera .bearing-glyph{background:#14272ed9}
+.camera .bearing-readout svg{filter:drop-shadow(0 1px 2px #000)}
+.camera .bearing-readout button[aria-pressed=true]{--paper:#14272e}
