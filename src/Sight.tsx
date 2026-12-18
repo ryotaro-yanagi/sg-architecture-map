@@ -1,6 +1,6 @@
 import {getPerspectiveEvidence,perspectives} from './perspectives'
 import {useState,useLayoutEffect,useEffect,useMemo,useRef} from 'react'
-import type {ReactNode} from 'react'
+import type {CSSProperties,ReactNode} from 'react'
 import type {Map as LiveMap} from 'maplibre-gl'
 import {relative,clamp,delta,wrap} from './sightProjection'
 import type {Point,View} from './sightProjection'
@@ -14,35 +14,30 @@ function BearingDot({id}:{id:string}){
  </i>
 }
 
-// One text layer at a time. Keep a fading label inert, and skip transient
-// candidates instead of queueing the names crossed during a quick sweep.
-function ReadingFade({identity,children,wait=85}:{identity?:string|null;children:ReactNode;wait?:number}){
+// The dot responds immediately. Its glyph and the reading share one reveal.
+const fadeOutMs=65
+const motionStyle={'--sight-out':fadeOutMs+'ms','--sight-in':'85ms'} as CSSProperties
+function useReveal(identity?:string|null){
  const [shown,setShown]=useState<string|null>(null)
- const [ready,setReady]=useState(false)
- const last=useRef<ReactNode>(null)
- const live=!!identity&&identity===shown
- const exiting=!!shown&&!live
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
- useLayoutEffect(()=>{if(live)last.current=children},[children,live])
  useLayoutEffect(()=>{
-   if(!exiting||identity)return
-   const timer=setTimeout(()=>{setShown(null);last.current=null},145)
+   if(reduced||shown===identity)return
+   if(!identity&&!shown)return
+   const timer=setTimeout(()=>setShown(identity||null),shown?fadeOutMs+30:25)
    return ()=>clearTimeout(timer)
- },[exiting,identity])
+ },[identity,shown,reduced])
+ const key=reduced?identity:shown
+ return {visible:!!key&&key===identity,mounted:!!key}
+}
+
+function ReadingFade({phase,children}:{phase:ReturnType<typeof useReveal>;children:ReactNode}){
+ const last=useRef<ReactNode>(null)
  useLayoutEffect(()=>{
-   if(live||!identity)return
-   const timer=setTimeout(()=>setShown(identity),Math.max(wait,shown?150:0))
-   return ()=>clearTimeout(timer)
- },[identity,live,shown,wait])
- useLayoutEffect(()=>{
-   if(!live){setReady(false);return}
-   const timer=setTimeout(()=>setReady(true),20)
-   return ()=>clearTimeout(timer)
- },[live])
- if(reduced)return identity?<>{children}</>:null
- if(!shown)return null
- return <div className={'reading-fade'+(ready&&live?' readable':'')} inert={!live||!ready}>
-   {live?children:last.current}
+   if(phase.visible)last.current=children
+   else if(!phase.mounted)last.current=null
+ },[children,phase.visible,phase.mounted])
+ return <div className={'reading-fade'+(phase.visible?' readable':'')} inert={!phase.visible}>
+   {phase.visible?children:phase.mounted?last.current:null}
  </div>
 }
 
@@ -221,6 +216,7 @@ export default function Sight(p:Props){
  const active=ranked.find(row=>row.chosen)??(keep?held:front&&Math.abs(front.b.offset)<=6?front:undefined)
  const readingId=sphere?active?.b.id:null
  useLayoutEffect(()=>{reading.current=readingId??null},[readingId])
+ const reveal=useReveal(readingId)
  const current=active?.b
  // Use one documented lens at a time. Untagged and personal points keep their shape.
  const fact=sphere&&current&&!current.personal?getPerspectiveEvidence(current.id)[0]:undefined
@@ -236,7 +232,7 @@ export default function Sight(p:Props){
    const {x,y}=sphere?{x:b.x,y:h*.48}:map.project(b.coordinates)
    if(x<0||x>w||y<0||y>h)return null
    const size=Math.min(236,w-24),shift=clamp(x,size/2+5,w-size/2-5)-x
-   return <button key={b.id} type="button" className={'sight-point'+(chosen?' chosen':'')+(b.personal?' mine':'')+(row===active?' front':'')}
+   return <button key={b.id} type="button" className={'sight-point'+(chosen?' chosen':'')+(b.personal?' mine':'')+(row===active?' front':'')+(row===active&&reveal.visible?' readable':'')}
      style={{left:x,top:y,zIndex:row===active?4:1,transform:'translate(-50%,-50%)'}}
      aria-label={b.name+' '+(row===active&&label?label+' ':'')+(sphere||p.current()?meters(b.distance):'')} aria-pressed={!!chosen}
      onClick={()=>{
@@ -253,9 +249,11 @@ export default function Sight(p:Props){
  const next=active&&active.group[(active.group.indexOf(active.b)+1)%active.group.length]
  const ticks=Array.from({length:72},(_,i)=>i*5).filter(a=>Math.abs(delta(a,view.yaw))<=span/2)
  const status=message||(sphere&&!gps?tr('From map centre','地図中心から表示'):sphere&&!points.some(Boolean)?tr('Turn to explore','向きを変えて探索'):'')
+ const statusReveal=useReveal(status)
+ const resumeReveal=useReveal(sphere&&manual?'manual':null)
  const scale=100/Math.cos(centre.lat*Math.PI/180)*512*2**map.getZoom()/40075017
  const unit=scale<12?1000:scale>130?10:100
- return <div className={'sight'+(sphere?' in-sphere':'')+(camera?' camera':'')+(p.night?' night':'')} data-view={rev?'ready':'initial'}>
+ return <div style={motionStyle} className={'sight'+(sphere?' in-sphere':'')+(camera?' camera':'')+(p.night?' night':'')} data-view={rev?'ready':'initial'}>
    <div className="sight-sky" aria-hidden="true">
      <video ref={video} playsInline muted autoPlay/>
      {sphere&&<div className="bearing-line">
@@ -280,7 +278,7 @@ export default function Sight(p:Props){
     onClick={e=>{if(e.target===e.currentTarget&&!drag.current?.moved)p.select(null)}}>
      {points}
    </div>
-   {sphere&&<ReadingFade identity={current?.id} wait={active?.chosen?0:85}>
+   {sphere&&<ReadingFade phase={reveal}>
    {current&&<>
      <button className="bearing-title" onClick={()=>openPlace(current)}>
        <span key={current.id} className="bearing-copy"><strong>{current.name}</strong>
@@ -313,9 +311,9 @@ export default function Sight(p:Props){
     </div>:<div className="sight-scale">{unit===1000?'1 km':unit+' m'}<i style={{width:scale*unit/100}}/></div>}
     {icon('settings',tr('Settings','設定'),()=>{setCamera(false);p.settings()})}
    </div>
-   <ReadingFade identity={status} wait={message?0:130}><div className="sight-status" role="status">{status}</div></ReadingFade>
+   <ReadingFade phase={statusReveal}><div className="sight-status" role="status">{status}</div></ReadingFade>
    {plotting&&<div className="sight-cross">＋</div>}
-   {sphere&&<ReadingFade identity={manual?"manual":null} wait={65}><button className="bearing-resume" onClick={follow}>
+   {sphere&&<ReadingFade phase={resumeReveal}><button className="bearing-resume" onClick={follow}>
      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons.locate}/></svg>
      {tr('Follow compass','方位追従に戻る')}
    </button></ReadingFade>}
