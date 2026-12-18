@@ -3156,7 +3156,7 @@ function SightDetail({building,locale,t,distance,close}:LocalizedProps & {distan
   const address=useRef<HTMLSpanElement>(null)
   const [copyStatus,status]=useState('')
   const evidence=getPerspectiveEvidence(building.id)
-  const lens=perspectives.find(item=>item.id===evidence[0]?.id)
+  const buildingType=t.types[building.buildingType]
   const move=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'
   async function copyAddress(){
     try {
@@ -3182,15 +3182,15 @@ function SightDetail({building,locale,t,distance,close}:LocalizedProps & {distan
     <h1 id="sight-title">{copy.name}</h1>
     <h2>{[copy.architectCredit,building.completionYear].filter(Boolean).join(' · ')}</h2>
     </div>
-    <div className="place-bearing">
-      {lens&&<svg aria-hidden="true" viewBox="0 0 24 24"><path d={lens.path}/></svg>}
-      {distance&&<strong>{distance}</strong>}
-      {lens&&<span>{lens[locale]}</span>}
-    </div>
     <nav>
-      <a href={lookup(building.name,true)} target="_blank" rel="noreferrer">{ja?'画像検索':'Images'} <span>↗︎</span></a>
       <a href={building.officialSource} target="_blank" rel="noreferrer">{ja?'公式サイト':'Official site'} <span>↗︎</span></a>
+      <a href={lookup(building.name,true)} target="_blank" rel="noreferrer">{ja?'画像検索':'Images'} <span>↗︎</span></a>
     </nav>
+    {(distance||buildingType)&&<div className="place-bearing">
+      {distance&&<strong>{distance}</strong>}
+      {distance&&buildingType&&<span aria-hidden="true"> · </span>}
+      {buildingType&&<span>{buildingType}</span>}
+    </div>}
     {editing&&<form onSubmit={e=>{e.preventDefault();if(update({note:note.trim()}))edit(false)}}>
       <textarea autoFocus maxLength={2000} aria-label={t.personalNote} value={note} onChange={e=>setNote(e.target.value)}/>
       <button type="button" onClick={()=>edit(false)}>{t.cancel}</button>
@@ -3210,29 +3210,22 @@ function SightDetail({building,locale,t,distance,close}:LocalizedProps & {distan
     <button className="place-more" onClick={()=>{
       info.current?.focus({preventScroll:true})
       info.current?.scrollIntoView({behavior:move()})
-    }}>{ja?'建築情報・出典':'Information & sources'}
+    }}>{ja?'詳細':'Details'}
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 9L12 16L19 9"/></svg>
     </button>
     </div>
     <section className="place-info" ref={info} tabIndex={-1} aria-labelledby="place-info-title">
       <h3 id="place-info-title">{copy.name}</h3>
-      {building.address&&<>
-        <div className="place-address">
-          <span ref={address}>{building.address}</span>
-          <button onClick={copyAddress} aria-label={ja?'住所をコピー':'Copy address'}>
-            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4V16H5"/></svg>
-            {ja?'コピー':'Copy'}
-          </button>
-        </div>
-        <small role="status">{copyStatus}</small>
-      </>}
-      <a href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(building.name+' Singapore')} target="_blank" rel="noreferrer">Google Maps ↗</a>
-      <h4>{ja?'建築情報':'Information'}</h4>
-      <p>{copy.architectCredit}</p>
       <p>{getBuildingYearDetails(building,locale,t).details.join(' · ')}</p>
-      <p>{t.types[building.buildingType]}</p>
+      {building.address&&<p className="place-address"><span ref={address}>{building.address}</span></p>}
+      <div className="address-actions">
+        {building.address&&<button onClick={copyAddress} aria-label={ja?'住所をコピー':'Copy address'}>
+          {ja?'住所をコピー':'Copy address'}
+        </button>}
+        <a href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(building.name+' Singapore')} target="_blank" rel="noreferrer">Google Maps ↗</a>
+      </div>
+      <small role="status">{copyStatus}</small>
       <h4>{ja?'出典':'Sources'}</h4>
-      <a href={building.officialSource} target="_blank" rel="noreferrer">{t.officialProject} ↗</a>
       {evidence.map(e=><a key={e.id} href={e.source} target="_blank" rel="noreferrer">{e[locale]} ↗</a>)}
       {building.pdaAwardSource&&<a href={building.pdaAwardSource} target="_blank" rel="noreferrer">{t.pdaSourceLabel} ↗</a>}
       <a href={building.coordinateSource} target="_blank" rel="noreferrer">{t.coordinateSource} ↗</a>
