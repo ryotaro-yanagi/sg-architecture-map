@@ -138,7 +138,8 @@ export default function Sight(p:Props){
      const here=p.current()
      const from:Point=here??[centre.lng,centre.lat]
      setOrigin(from);setGps(!!here)
-     const target=selected&&relative(from,selected.coordinates)
+     if(selected?.personal)p.select(null)
+     const target=selected&&!selected.personal&&relative(from,selected.coordinates)
      if(target&&target.distance>1000){msg(tr('Outside 1 km · Showing surroundings','1 km圏外です。周囲を表示します'));p.select(null)}
      if(target&&target.distance>range)setRange(1000)
      if(target&&target.distance<=1000){
@@ -158,7 +159,7 @@ export default function Sight(p:Props){
  const distance=info&&(sphere||p.current())?meters(info.distance):''
  // Horizontal bearings only. Reserve one touch target for neighbours sharing a direction.
  const span=82
- const visible=candidates.filter(b=>sphere?b.distance<=range:b.id===focus)
+ const visible=candidates.filter(b=>sphere?!b.personal&&b.distance<=range:b.id===focus)
    .map(b=>({...b,offset:delta(b.bearing,view.yaw),x:w*(.5+delta(b.bearing,view.yaw)/span)}))
    .filter(b=>!sphere||Math.abs(b.offset)<=span/2).sort((a,b)=>a.x-b.x)
  const groups:(typeof visible)[]=[]
@@ -180,11 +181,19 @@ export default function Sight(p:Props){
  const active=ranked.find(row=>row.chosen)??(keep?held:front&&Math.abs(front.b.offset)<=14?front:undefined)
  const readingId=sphere?active?.b.id:null
  useLayoutEffect(()=>{reading.current=readingId??null},[readingId])
+ const [settled,setSettled]=useState<string|null>(null)
+ useEffect(()=>{
+   setSettled(null)
+   if(!readingId)return
+   const timer=setTimeout(()=>setSettled(readingId),350)
+   return ()=>clearTimeout(timer)
+ },[readingId])
  const current=active?.b
  // Use one documented lens at a time. Untagged and personal points keep their shape.
  const fact=sphere&&current&&!current.personal?getPerspectiveEvidence(current.id)[0]:undefined
- const lens=perspectives.find(item=>item.id===fact?.id)
- const label=lens?.[ja?'ja':'en']
+ const perspective=fact&&perspectives.find(item=>item.id===fact.id)
+ const lens=current?.id===settled?perspective:undefined
+ const label=perspective?.[ja?'ja':'en']
  const flags=current&&!current.personal?p.flags(current.id):undefined
  function openPlace(b:typeof visible[number]){
    if(b.personal){p.edit(b.id);return}
@@ -202,7 +211,7 @@ export default function Sight(p:Props){
        if(drag.current?.moved)return
        if(chosen)openPlace(b);else p.select(b.id)
      }}>
-     {row===active&&lens?<svg className="bearing-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d={lens.path}/></svg>:<i/>}
+     <i className={row===active&&lens?"resolved":undefined}>{row===active&&lens&&<svg className="bearing-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d={lens.path}/></svg>}</i>
      {sphere&&row!==active&&group.length>1&&<small>{group.length}</small>}
      {!sphere&&<span style={{width:size,marginLeft:shift}}><strong>{b.name}</strong>
        {p.current()&&<span>{meters(b.distance)}</span>}
@@ -265,19 +274,22 @@ export default function Sight(p:Props){
     {sphere?icon('camera',tr('Camera','カメラ'),()=>{setCamera(!camera);if(!camera&&manual)follow()},camera):icon('locate',tr('My location','現在地'),p.locate)}
     {sphere?<div>
       <button onClick={()=>setRange(range===1000?450:1000)}>{range===1000?'1 km':'450 m'}</button> ·{' '}
-      <button onClick={()=>manual?follow():(setCamera(false),setManual(true))} aria-label={manual?tr('Resume compass','方位追従を再開'):tr('Pause compass','方位追従を停止')}>
-       {manual?tr('Resume','追従する'):String(Math.round(view.yaw)%360).padStart(3,'0')+'°'}</button>
+      <span>{String(Math.round(view.yaw)%360).padStart(3,'0')}°</span>
     </div>:<div className="sight-scale">{unit===1000?'1 km':unit+' m'}<i style={{width:scale*unit/100}}/></div>}
     {icon('settings',tr('Settings','設定'),()=>{setCamera(false);p.settings()})}
    </div>
    {(message||sphere&&(!gps||!points.some(Boolean)))&&<div className="sight-status" role="status">{message||(!gps?tr('From map centre','地図中心から表示'):tr('Turn to explore','向きを変えて探索'))}</div>}
    {plotting&&<div className="sight-cross">＋</div>}
+   {sphere&&manual&&<button className="bearing-resume" onClick={follow}>
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons.locate}/></svg>
+     {tr('Follow compass','方位追従に戻る')}
+   </button>}
    <div className="sight-row sight-bottom">
     {plotting?<><button onClick={()=>plot(false)}>{tr('Cancel','戻る')}</button>
       <button onClick={()=>{plot(false);p.plot([centre.lng,centre.lat])}}>{tr('Plot here','ここに追加')}</button></>:<>
-    {icon('search',tr('Search','検索'),p.search)}
+    {!sphere&&icon('search',tr('Search','検索'),p.search)}
     {icon(sphere?'map':'sphere',sphere?tr('Map','地図'):tr('Explore around me','周囲を探索'),toggle)}
-    {icon('plus',tr('Add my point','自分の点を追加'),()=>{if(sphere)toggle();p.select(null);plot(true)})}</>}
+    {!sphere&&icon('plus',tr('Add my point','自分の点を追加'),()=>{p.select(null);plot(true)})}</>}
    </div>
    {details&&selected&&p.detail(selected.id,distance,()=>show(false))}
  </div>

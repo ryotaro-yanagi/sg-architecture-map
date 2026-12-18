@@ -99,11 +99,28 @@
 
 
 .bearing-glyph,.bearing-readout svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;fill:none}
-.bearing-glyph{width:25px;height:25px;background:var(--paper);border-radius:50%;padding:4px;box-sizing:content-box;color:var(--pick);animation:resolve-point .24s ease-out}
-@keyframes resolve-point{from{transform:scale(.55);opacity:.45}}
+.in-sphere .sight-point i{display:grid;place-items:center;overflow:hidden}
+.in-sphere .sight-point.front i.resolved{width:36px;height:36px;background:var(--pick);transition:width .36s ease-in-out,height .36s ease-in-out}
+.bearing-glyph{color:var(--paper);animation:resolve-point .24s .17s ease-out both}
+.camera .bearing-glyph{color:#14272e}
+@keyframes resolve-point{from{opacity:0}to{opacity:1}}
+.in-sphere .sight-bottom{justify-content:center}
+.sight .bearing-resume{position:absolute;bottom:calc(94px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:7px;align-items:center;justify-content:center;white-space:nowrap;font-size:15px;z-index:6}
+.bearing-resume svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round}
+.sight .bearing-readout div{margin-top:clamp(6px,calc(16vh - 84px - env(safe-area-inset-bottom)),64px)}
+.sight .bearing-readout button,.sight .bearing-readout a{min-width:48px;min-height:48px}
+.sight .bearing-readout svg{width:23px;height:23px}
+@media(max-height:650px){
+ .sight.in-sphere .sight-bottom{bottom:max(6px,env(safe-area-inset-bottom))}
+ .sight .bearing-resume{bottom:calc(54px + env(safe-area-inset-bottom))}
+}
+@media(max-height:540px){
+ .sight .bearing-resume{bottom:4px;left:auto;right:4%;transform:none}
+ .sight .bearing-readout div{margin-top:0}
+}
 .bearing-readout strong span{font-size:16px;vertical-align:2px}
 .bearing-readout div{gap:clamp(6px,3vw,15px);margin-top:3px}
 .bearing-readout button[aria-pressed=true]{color:var(--pick)}
-.camera .bearing-glyph{background:#14272ed9}
+
 .camera .bearing-readout svg{filter:drop-shadow(0 1px 2px #000)}
 .camera .bearing-readout button[aria-pressed=true]{--paper:#14272e}
