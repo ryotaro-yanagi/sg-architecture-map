@@ -39,7 +39,7 @@ export function ToolGlyph({mode,gaze=0}:{mode:InstrumentMode;gaze?:number;large?
 type Place={id:string;coordinates:[number,number]}
 type InkProps={
  map:LiveMap;places:Place[];records:CollectionSnapshot;notes:readonly MapVoice[]
- distant?:ReadonlySet<string>;inks?:MapInks;focus:string|null;night:boolean;emphasis:Set<string>|null;editing:boolean
+ simple?:boolean;distant?:ReadonlySet<string>;inks?:MapInks;focus:string|null;night:boolean;emphasis:Set<string>|null;editing:boolean
 }
 const clamp=(n:number,min:number,max:number)=>Math.min(max,Math.max(min,n))
 // Project the actual map coordinates on every camera change. Only the ink
@@ -97,6 +97,12 @@ export function InkLayer(props:InkProps){
     if(p.scale<.01||edge < -20)continue
     g.save();g.translate(x,y);g.globalAlpha=Math.min(1,p.scale)*(editing?.31:emphasis&&!emphasis.has(id)?.17:distant?.has(id)?.53:1)
     g.scale(p.scale,p.scale)
+    if(latest.current.simple){
+      g.fillStyle=id===focus?(night?'#ff956c':'#b03516'):(night?'#fcf6da':'#1a2867')
+      g.beginPath()
+      g.arc(0,0,id===focus?9:clamp(zoom-8,3,6.5),0,2*Math.PI)
+      g.fill();g.restore();continue
+    }
     const age=reduced.matches?1:clamp((time-p.pressed)/195,0,1)
     if(visit && age<1)moving=true
     if(visit)g.scale(1+.24*(1-age)**3,1+.24*(1-age)**3)
@@ -124,7 +130,7 @@ export function InkLayer(props:InkProps){
     if(onBuilding)g.scale(.73,.73)
     paint(g,placeMark,noteInk);g.restore()
    }
-   if(selected&&!editing){g.save();g.translate(selected.x,selected.y);if(focus && distant?.has(focus))g.globalAlpha=.60;g.lineWidth=1.68;g.strokeStyle=ink;g.stroke(ring);g.restore()}
+   if(selected&&!editing&&!latest.current.simple){g.save();g.translate(selected.x,selected.y);if(focus && distant?.has(focus))g.globalAlpha=.60;g.lineWidth=1.68;g.strokeStyle=ink;g.stroke(ring);g.restore()}
    if(moving&&!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})
   }
   repaint.current=draw;draw();map.on('move',draw);map.on('resize',draw)

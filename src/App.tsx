@@ -1,3 +1,4 @@
+import Sight from './Sight'
 import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties } from 'react'
 import GenerativeLoading from './GenerativeLoading'
@@ -327,6 +328,7 @@ type MapPalette = {
   poiOpacity: number
 }
 
+const sightPreview=import.meta.env.DEV || __SGM_VERCEL_PREVIEW__
 const mapPaletteFromTokens = (tokens: ColorSchemeTokens): MapPalette => ({
   ...tokens.geographic,
   label: tokens.typography.geographicPrimary,
@@ -616,6 +618,12 @@ const applyMapColors = (map: MapLibreMap, palette: MapPalette) => {
 }
 const applyMapTheme = (map: MapLibreMap, tokens: ColorSchemeTokens, nightPreview = false, interactionStudy = false) => {
   const palette = mapPaletteFromTokens(tokens)
+  if(sightPreview && interactionStudy && !nightPreview) Object.assign(palette,{
+    background:'#fff8da',residential:'#f7f0d3',building:'#e8e2c7',buildingOutline:'#e8e2c7',
+    water:'#d8d2ba',waterway:'#d8d2ba',park:'#f0ead0',wood:'#ede6cb',grass:'#f0ead0',
+    roadMinor:'#fff8da',roadMajor:'#fff8da',roadMotorway:'#fff8da',roadCasing:'#f6efd4',
+    label:'#595850',labelSecondary:'#726e63',labelWater:'#726e63',labelHalo:'#fff8da'
+  })
   applyMapColors(map, palette)
   // Day: use the chosen landcover palette directly, without Liberty's inherited alpha blending.
   // Night keeps its previous softer landcover opacity until its palette is evaluated separately.
@@ -974,6 +982,17 @@ function App() {
   const selected = buildings.find((building) => building.id === selectedId) ?? null
   const surfaceState = collectionOpen ? 'collection' : expanded ? 'detail' : selected ? 'preview' : searchOpen ? 'search' : 'explore'
   const activeInstrument:InstrumentMode = experienceMode === 'browse' ? 'explore' : experienceMode
+  const useSight=sightPreview && interactionStudy && surfaceState==='explore' && activeInstrument==='explore' && !voiceEditing
+  const inSphere=useRef(false)
+  useLayoutEffect(()=>{if(!useSight)inSphere.current=false},[useSight])
+  const sightPlaces=useMemo(()=>[
+    ...buildings.map(b=>{
+      const copy=getBuildingCopy(locale,b.id,b.name)
+      return {id:b.id,name:copy.name,coordinates:b.coordinates,
+        credit:[copy.previewArchitectCredit??copy.architectCredit,b.completionYear].filter(Boolean).join(' · ')}
+    }),
+    ...mapVoices.map(v=>({id:v.id,personal:true,coordinates:v.coordinates,credit:'',name:v.title||v.text|| (locale==='ja'?'自分の点':'My point')}))
+  ],[locale,mapVoices])
   const detailOrigin = useRef<string|null>(null)
   const focusRef = useRef(instrumentFocusId)
   focusRef.current = instrumentFocusId
@@ -1281,7 +1300,7 @@ function App() {
       return
     }
     const place={id:crypto.randomUUID?.() ?? Date.now()+'-'+Math.random(),coordinates,title:'',text:''}
-    persistPlaces([...mapVoicesRef.current,place])
+    if(persistPlaces([...mapVoicesRef.current,place]) && sightPreview)setVoiceDraft(place)
   }
   const closeVoiceEditor=()=>{
     setVoiceDraft(null)
@@ -1828,6 +1847,7 @@ function App() {
     const map=mapRef.current
     if(!map||initialMapState==='loading'||initialMapState==='error')return
     const refresh=()=>{
+      if(inSphere.current)return
       const ids=getInstrumentOrder(map)
 
       setInstrumentFocusId(current=>current&&ids.includes(current)?current:null)
@@ -2082,7 +2102,7 @@ function App() {
 
   useEffect(() => {
     const closeLayer = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
+      if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return
       if (shareOpen) {
         closeShareRecord()
       } else if (collectionOpen) {
@@ -2298,7 +2318,7 @@ function App() {
       `}</style>}
       <div ref={mapContainer} className="map" role="region" aria-label={t.mapLabel} inert={collectionOpen ? true : undefined} />
       {interactionStudy&&mapRef.current&&(initialMapState==='hidden'||initialMapState==='fading')&&
-        <InkLayer map={mapRef.current} places={buildings} records={experienceSnapshot} notes={mapVoices} inks={inks}
+        <InkLayer simple={useSight} map={mapRef.current} places={buildings} records={experienceSnapshot} notes={mapVoices} inks={inks}
           distant={looking && range>0 ? distant : undefined}
           emphasis={looking && range ? ahead : emphasis} night={nightPreview} editing={voiceEditing}
           focus={selectedId??(surfaceState==='explore'&&activeInstrument==='explore'?instrumentFocusId:null)}/>}
@@ -2384,7 +2404,26 @@ function App() {
         </button>
       </div>
 
-      {surfaceState === 'explore' && !voiceEditing && <>
+      {useSight && initialMapState==='hidden' && mapRef.current && <Sight
+        map={mapRef.current} ja={ja} night={nightPreview} places={sightPlaces}
+        focus={instrumentFocusId} select={setInstrumentFocusId}
+        valid={onMappedLand} heading={compassAngle} locate={()=>locate()}
+        current={()=>{const point=userMarkerRef.current?.getLngLat();return point?[point.lng,point.lat]:undefined}}
+        position={(pt,angle)=>{
+          const map=mapRef.current
+          if(!map)return
+          if(!userMarkerRef.current)showPosition(map,pt)
+          userMarkerRef.current?.setLngLat(pt).setRotation(angle-map.getBearing()-45)
+        }}
+        settings={openSettings} search={openSearch} plot={pt=>{if(pt)startVoice(pt)}}
+        edit={id=>{const v=mapVoices.find(x=>x.id===id);if(v)startVoice(v.coordinates,v)}}
+        onSphere={active=>{inSphere.current=active}}
+        detail={(id,distance,close)=>{
+          const building=buildings.find(b=>b.id===id)
+          return building?<SightDetail key={id} building={building} distance={distance} close={close} locale={locale} t={t}/>:null
+        }}/>}
+
+      {!useSight && surfaceState === 'explore' && !voiceEditing && <>
         {!scanning && reading && mapRef.current && <PlaceCaption key={reading.id} map={mapRef.current}
           building={reading} locale={locale} t={t} onInfo={()=>{detailOrigin.current=reading.id;chooseBuilding(reading);setExpanded(true)}}/>}
         <div className="instrument-head">
@@ -2529,6 +2568,11 @@ function App() {
           <h2 ref={settingsTitleRef} id="experience-settings-title" tabIndex={-1}>{locale === 'ja' ? '設定' : 'Settings'}</h2>
           <button type="button" className="icon-button" aria-label={locale === 'ja' ? '閉じる' : 'Close settings'} onClick={() => settingsDialogRef.current?.close()}><X aria-hidden="true" size={20} /></button>
         </header>
+        {sightPreview&&<div className="experience-setting-row">
+          <button className="experience-setting-link" onClick={()=>{settingsDialogRef.current?.close();openCollection('saved')}}>{t.wantToVisit}</button>
+          <button className="experience-setting-link" onClick={()=>{settingsDialogRef.current?.close();openCollection('visited')}}>{t.visited}</button>
+          <button className="experience-setting-link" onClick={()=>{settingsDialogRef.current?.close();toggleExperience('voices');setVoiceIndexOpen(true)}}>{ja?'自分の点':'My points'}</button>
+        </div>}
         <div className="experience-setting-row">
           <span>{locale === 'ja' ? '言語' : 'Language'}</span>
             <a
@@ -3093,6 +3137,57 @@ function BuildingBubble({building,locale,t,map,onClose}:LocalizedProps & {map:Ma
         onClick={e=>onClose(e.detail===0)}><X size={21} aria-hidden="true"/></button>
       <div className="bubble-scroll" tabIndex={0}><DetailContent building={building} locale={locale} t={t}/></div>
     </article>
+  </dialog>
+}
+
+function SightDetail({building,locale,t,distance,close}:LocalizedProps & {distance:string;close:()=>void}){
+  const dialog=useRef<HTMLDialogElement>(null)
+  const {collectionState:state,collectionError,updateCollectionState:update}=useBuildingCollection(building,t)
+  const [editing,edit]=useState(false)
+  const [note,setNote]=useState(state.note)
+  const ja=locale==='ja'
+  const copy=getBuildingCopy(locale,building.id,building.name)
+  useLayoutEffect(()=>{
+    const el=dialog.current!
+    el.showModal()
+    return ()=>el.close()
+  },[])
+  return <dialog className="sight-detail" aria-labelledby="sight-title" ref={dialog}
+    onCancel={e=>{e.preventDefault();if(editing)edit(false);else close()}}>
+    <header><span>● {distance}</span>
+      <button aria-label={ja?'閉じる':'Close'} onClick={close}>×</button>
+    </header>
+    <h1 id="sight-title">{copy.name}</h1>
+    <h2>{[copy.architectCredit,building.completionYear].filter(Boolean).join(' · ')}</h2>
+    <p>{building.address}</p>
+    <nav>
+      <a href={lookup(building.name,true)} target="_blank" rel="noreferrer">{ja?'画像検索':'Images'} <span>↗︎</span></a>
+      <a href={building.officialSource} target="_blank" rel="noreferrer">{t.officialProject} <span>↗︎</span></a>
+    </nav>
+    {editing&&<form onSubmit={e=>{e.preventDefault();if(update({note:note.trim()}))edit(false)}}>
+      <textarea autoFocus maxLength={2000} aria-label={t.personalNote} value={note} onChange={e=>setNote(e.target.value)}/>
+      <button type="button" onClick={()=>edit(false)}>{t.cancel}</button>
+      <button>{ja?'保存':'Save note'}</button>
+    </form>}
+    {collectionError&&<p role="alert">{collectionError}</p>}
+    <footer>
+      <button aria-pressed={state.saved} onClick={()=>update({saved:!state.saved})}>
+        <svg viewBox="0 0 24 24"><path d="M5 3H19V21L12 16L5 21Z" fill={state.saved?'currentColor':'none'}/></svg>
+        {state.saved?(ja?'保存済み':'Saved'):(ja?'行きたい':'Save')}</button>
+      <button aria-pressed={state.visited} onClick={()=>update({visited:!state.visited})}>
+        <svg viewBox="0 0 24 24"><path d="M3 12L10 19L21 5"/></svg>{t.visited}</button>
+      <button aria-expanded={editing} onClick={()=>{setNote(state.note);edit(!editing)}}>
+        <svg viewBox="0 0 24 24"><path d="M3 21L5 14L17 2L22 7L10 19Z M14 5L19 10"/></svg>
+        {state.note?(ja?'メモ編集':'Edit note'):(ja?'メモ':'Note')}</button>
+    </footer>
+    <details><summary>{ja?'建築情報・出典':'More information & sources'}</summary>
+      <p>{getBuildingYearDetails(building,locale,t).details.join(' · ')}</p>
+      <p>{t.types[building.buildingType]}</p>
+      {getPerspectiveEvidence(building.id).map(e=><a key={e.id} href={e.source} target="_blank" rel="noreferrer">{e[locale]} ↗</a>)}
+      {building.pdaAwardSource&&<a href={building.pdaAwardSource} target="_blank" rel="noreferrer">{t.pdaSourceLabel} ↗</a>}
+      <a href={building.coordinateSource} target="_blank" rel="noreferrer">{t.coordinateSource} ↗</a>
+      <a href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(building.name+' Singapore')} target="_blank" rel="noreferrer">Google Maps ↗</a>
+    </details>
   </dialog>
 }
 

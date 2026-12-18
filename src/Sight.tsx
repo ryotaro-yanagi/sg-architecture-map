@@ -1,0 +1,235 @@
+import {useState,useLayoutEffect,useEffect,useMemo,useRef} from 'react'
+import type {ReactNode} from 'react'
+import type {Map as LiveMap} from 'maplibre-gl'
+import {relative,clamp,delta,lens,mesh,wrap} from './sightProjection'
+import type {Point,View} from './sightProjection'
+import './sight.css'
+
+type Place={id:string; name:string; credit:string; coordinates:Point; personal?:boolean}
+type Props={
+ map:LiveMap; ja:boolean; night:boolean; places:Place[]; focus:string|null
+ select:(id:string|null)=>void; locate:()=>void; current:()=>Point|undefined
+ valid:(p:Point)=>boolean; heading:(e:DeviceOrientationEvent,rotation:number)=>number
+ position:(p:Point,angle:number)=>void
+ settings:()=>void; search:()=>void; plot:(p?:Point)=>void; edit:(id:string)=>void
+ detail:(id:string,distance:string,close:()=>void)=>ReactNode
+ onSphere:(active:boolean)=>void
+}
+const icons={
+ camera:'M3 7H8L10 4H14L16 7H21V20H3Z M16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13',
+ locate:'M3 11L21 3L13 21L11 13Z',
+ settings:'M3 7H13M19 7H21M3 17H6M12 17H21M19 7A3 3 0 1 1 13 7A3 3 0 1 1 19 7M12 17A3 3 0 1 1 6 17A3 3 0 1 1 12 17',
+ map:'M2 5L9 2L15 5L22 2V19L15 22L9 19L2 22Z M9 2V19 M15 5V22',
+ sphere:'M2 3Q12 7 22 3Q20 12 22 21Q12 17 2 21Q4 12 2 3 M12 5V19 M3 12H21',
+ search:'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10 M15 15L22 22',
+ plus:'M3 12H21 M12 3V21'
+}
+function icon(kind:keyof typeof icons,title:string,action:()=>void,active?:boolean){
+ return <button type="button" aria-label={title} aria-pressed={active} onClick={action}>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[kind]}/></svg>
+ </button>
+}
+const initial={yaw:0,pitch:0,roll:0}
+export default function Sight(p:Props){
+ const {map,ja,places,focus}=p
+ const tr=(en:string,jp:string)=>ja?jp:en
+ const [sphere,setSphere]=useState(false),[manual,setManual]=useState(true)
+ const [view,setView]=useState(initial), [range,setRange]=useState(1000)
+ const [origin,setOrigin]=useState<Point|undefined>(p.current)
+ const [gps,setGps]=useState(false),[camera,setCamera]=useState(false)
+ const [message,msg]=useState(''),[details,show]=useState(false)
+ const [plotting,plot]=useState(false)
+ const [rev,redraw]=useState(0)
+ const video=useRef<HTMLVideoElement>(null)
+ const drag=useRef<{x:number;y:number;v:View;moved:boolean}|null>(null)
+ const latest=useRef(p);latest.current=p
+ const live=useRef(initial)
+ const request=useRef(0)
+ const selected=places.find(x=>x.id===focus)
+ const w=map.getContainer().clientWidth||390,h=map.getContainer().clientHeight||780
+ useLayoutEffect(()=>{
+   const move=()=>redraw(v=>v+1)
+   map.on('resize',move)
+   if(!sphere)map.on('move',move)
+   return ()=>{map.off('resize',move);map.off('move',move)}
+ },[map,sphere])
+ useEffect(()=>{
+   if(!message)return
+   const id=setTimeout(()=>msg(''),3500)
+   return ()=>clearTimeout(id)
+ },[message])
+ useEffect(()=>{
+   const hide=()=>{if(document.hidden){setCamera(false);setManual(true)}}
+   document.addEventListener('visibilitychange',hide)
+   return ()=>{document.removeEventListener('visibilitychange',hide);request.current++}
+ },[])
+ function follow(){
+   const ticket=++request.current
+   const api=window.DeviceOrientationEvent as typeof DeviceOrientationEvent & {requestPermission?:()=>Promise<string>}
+   const denied=()=>{if(ticket===request.current){setCamera(false);setManual(true);msg(tr('Compass unavailable · Drag to look around','方位を取得できません。指で見渡せます'))}}
+   if(!api){denied();return}
+   try{
+     Promise.resolve(api.requestPermission?.()??'granted').then(answer=>{
+       if(ticket!==request.current)return
+       if(answer==='granted')setManual(false)
+       else denied()
+     }).catch(denied)
+   }catch{denied()}
+ }
+ useEffect(()=>{
+   if(!sphere||manual||details)return
+   let last=-Infinity
+   const timeout=setTimeout(()=>{setCamera(false);setManual(true);msg(tr('Drag to look around','指で見渡せます'))},4500)
+   function orient(e:DeviceOrientationEvent){
+     const rotation=window.screen.orientation?.angle??window.orientation??0
+     const yaw=latest.current.heading(e,rotation)
+     const now=performance.now()
+     if(!Number.isFinite(yaw)||now-last<32)return
+     clearTimeout(timeout)
+     const beta=(e.beta??65)*Math.PI/180,gamma=(e.gamma??0)*Math.PI/180
+     const angle=Math.acos(clamp(Math.cos(beta)*Math.cos(gamma),-1,1))*180/Math.PI
+     const pitch=clamp((angle-75)*.55-7,-25,8)
+     const roll=rotation===0?clamp(Math.sin(gamma)*18,-15,15):0
+     const k=last===-Infinity?1:.38
+     last=now
+     const prev=live.current
+     live.current={yaw:wrap(prev.yaw+delta(yaw,prev.yaw)*k),pitch:prev.pitch+(pitch-prev.pitch)*k,roll:prev.roll+(roll-prev.roll)*k}
+     setView(live.current)
+   }
+   window.addEventListener('deviceorientation',orient)
+   window.addEventListener('deviceorientationabsolute',orient as EventListener)
+   return ()=>{clearTimeout(timeout);window.removeEventListener('deviceorientation',orient);window.removeEventListener('deviceorientationabsolute',orient as EventListener)}
+ },[sphere,manual,details,ja])
+ useEffect(()=>{
+   if(!sphere)return
+   function fallback(){setGps(false);const c=map.getCenter();setOrigin([c.lng,c.lat]);msg(tr('Location unavailable · Using map centre','現在地を取得できないため地図中心から表示'))}
+   if(!navigator.geolocation){fallback();return}
+   let alive=true
+   const watch=navigator.geolocation.watchPosition(({coords})=>{
+     if(!alive)return
+     const pt:Point=[coords.longitude,coords.latitude]
+     if(!latest.current.valid(pt)){fallback();return}
+     setOrigin(pt);setGps(true)
+     latest.current.position(pt,live.current.yaw)
+   },()=>{if(alive)fallback()},{enableHighAccuracy:true,maximumAge:5000,timeout:10000})
+   return ()=>{alive=false;navigator.geolocation.clearWatch(watch)}
+ },[sphere,ja])
+ useEffect(()=>{
+   if(!camera||!sphere||details)return
+   const v=video.current!
+   let cancelled=false,stream:MediaStream|undefined
+   function stop(){stream?.getTracks().forEach(track=>track.stop());if(v.srcObject===stream)v.srcObject=null}
+   async function start(){
+     try{
+       stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}})
+       if(cancelled){stop();return}
+       v.srcObject=stream
+       await v.play()
+     }catch{stop();if(!cancelled){setCamera(false);msg(tr('Camera unavailable','カメラを使用できません'))}}
+   }
+   void start()
+   return ()=>{cancelled=true;stop()}
+ },[camera,sphere,details,ja])
+ const centre=map.getCenter()
+ const ref=(sphere?origin:p.current())??[centre.lng,centre.lat] as Point
+ const candidates=useMemo(()=>places.map(place=>({...place,...relative(ref,place.coordinates)})),[places,ref[0],ref[1]])
+ function toggle(){
+   request.current++
+   setCamera(false);plot(false);setManual(true)
+   if(!sphere){
+     const here=p.current()
+     const from:Point=here??[centre.lng,centre.lat]
+     setOrigin(from);setGps(!!here)
+     const target=selected&&relative(from,selected.coordinates)
+     if(target&&target.distance>1000){msg(tr('Outside 1 km · Showing surroundings','1 km圏外です。周囲を表示します'));p.select(null)}
+     if(target&&target.distance>range)setRange(1000)
+     if(target&&target.distance<=1000){
+       setView({yaw:target.bearing,pitch:clamp(target.distance/range*102-63,-38,38),roll:0})
+     }else follow()
+   }else{
+     if(gps) p.position(ref,live.current.yaw)
+     if(selected){
+       const bounds=map.cameraForBounds([[Math.min(ref[0],selected.coordinates[0]),Math.min(ref[1],selected.coordinates[1])],[Math.max(ref[0],selected.coordinates[0]),Math.max(ref[1],selected.coordinates[1])]],{padding:{left:Math.min(100,w*.26),right:Math.min(100,w*.26),top:125,bottom:170},maxZoom:16})
+       if(bounds)map.jumpTo(bounds)
+     }else map.jumpTo({center:ref,zoom:range===1000?14:15})
+   }
+   setSphere(!sphere);p.onSphere(!sphere)
+ }
+ const project=lens(w,h,view)
+ const grid=useMemo(()=>sphere&&!camera?mesh(view,lens(w,h,view)):'',[sphere,camera,w,h,view])
+ const info=candidates.find(v=>v.id===focus)
+ const meters=(n:number)=>Math.max(0,Math.round(n/10)*10)+' m'
+ const distance=info&&(sphere||p.current())?meters(info.distance):''
+ const bounds:{x:number;y:number}[]=[]
+ const points=candidates.filter(b=>sphere?b.distance<=range:b.id===focus)
+   .sort((a,b)=>Number(b.id===focus)-Number(a.id===focus)||Math.abs(delta(a.bearing,view.yaw))-Math.abs(delta(b.bearing,view.yaw)))
+   .map(b=>{
+     const picked=b.id===focus
+     const lat=b.distance/range*102-63
+     const pt=project(b.bearing,lat)
+     if(sphere&&pt.depth<=0)return null
+     const {x,y}=sphere?pt:map.project(b.coordinates)
+     if(x<0||x>w||y<0||y>h)return null
+     const angle=sphere?Math.atan2(project(b.bearing+.1,lat).y-y,project(b.bearing+.1,lat).x-x)*180/Math.PI:0
+     const size=Math.min(236,w-24),shift=clamp(x,size/2+5,w-size/2-5)-x
+     const strength=clamp((40-Math.abs(delta(b.bearing,view.yaw)))/24,0,1)
+     const label=picked||strength>.1&&!bounds.some(q=>Math.abs(q.x-x)<size&&Math.abs(q.y-y)<92)
+     if(label)bounds.push({x,y})
+     return <button key={b.id} type="button" className={'sight-point'+(picked?' chosen':'')+(b.personal?' mine':'')}
+       style={{left:x,top:y,zIndex:picked?4:label?2:1,transform:'translate(-50%,-50%) rotate('+angle+'deg)'}}
+       aria-label={b.name+' '+(sphere||p.current()?meters(b.distance):'')} aria-pressed={picked}
+       onClick={()=>{
+         if(drag.current?.moved)return
+         if(b.personal){p.edit(b.id);return}
+         if(picked){setCamera(false);show(true)}else p.select(b.id)
+       }}>
+       <i/>
+       {label&&<span style={{width:size,marginLeft:shift,opacity:picked?1:Math.max(.35,strength)}}><strong>{b.name}</strong>
+       {(sphere||p.current())&&<span>{meters(b.distance)}</span>}
+       {picked&&<b>{b.credit} ›</b>}</span>}
+     </button>
+   })
+ const scale=100/Math.cos(centre.lat*Math.PI/180)*512*2**map.getZoom()/40075017
+ const unit=scale<12?1000:scale>130?10:100
+ return <div className={'sight'+(sphere?' in-sphere':'')+(camera?' camera':'')+(p.night?' night':'')} data-view={rev?'ready':'initial'}>
+   <div className="sight-sky" aria-hidden="true">
+     <video ref={video} playsInline muted autoPlay/>
+     <svg width="100%" height="100%"><path d={grid} fill="none" stroke="currentColor" strokeWidth=".6" opacity=".38"/></svg>
+   </div>
+   <div className="sight-field"
+    onPointerDown={e=>{drag.current={x:e.clientX,y:e.clientY,v:view,moved:false}}}
+    onPointerMove={e=>{
+      const begin=drag.current
+      if(!sphere||!begin||!e.buttons)return
+      const dx=e.clientX-begin.x,dy=e.clientY-begin.y
+      if(!begin.moved&&Math.hypot(dx,dy)<6)return
+      begin.moved=true;request.current++
+      e.currentTarget.setPointerCapture(e.pointerId)
+      setManual(true);setCamera(false)
+      setView({yaw:wrap(begin.v.yaw-dx*82/w),pitch:clamp(begin.v.pitch+dy*82/w,-65,65),roll:0})
+    }}
+    onPointerCancel={()=>drag.current=null}
+    onClick={e=>{if(e.target===e.currentTarget&&!drag.current?.moved)p.select(null)}}>
+     {points}
+   </div>
+   <div className="sight-row sight-top">
+    {sphere?icon('camera',tr('Camera','カメラ'),()=>{setCamera(!camera);if(!camera&&manual)follow()},camera):icon('locate',tr('My location','現在地'),p.locate)}
+    {sphere?<div>
+      <button onClick={()=>setRange(range===1000?450:1000)}>{range===1000?'1 km':'450 m'}</button> ·{' '}
+      <button onClick={()=>manual?follow():(setCamera(false),setManual(true))} aria-label={manual?tr('Resume compass','方位追従を再開'):tr('Pause compass','方位追従を停止')}>
+       {manual?tr('Resume','追従する'):String(Math.round(view.yaw)%360).padStart(3,'0')+'°'}</button>
+    </div>:<div className="sight-scale">{unit===1000?'1 km':unit+' m'}<i style={{width:scale*unit/100}}/></div>}
+    {icon('settings',tr('Settings','設定'),()=>{setCamera(false);p.settings()})}
+   </div>
+   {(message||sphere&&(!gps||!points.some(Boolean)))&&<div className="sight-status" role="status">{message||(!gps?tr('From map centre','地図中心から表示'):tr('Look around','周囲を見渡す'))}</div>}
+   {plotting&&<div className="sight-cross">＋</div>}
+   <div className="sight-row sight-bottom">
+    {plotting?<><button onClick={()=>plot(false)}>{tr('Cancel','戻る')}</button>
+      <button onClick={()=>{plot(false);p.plot([centre.lng,centre.lat])}}>{tr('Plot here','ここに追加')}</button></>:<>
+    {icon('search',tr('Search','検索'),p.search)}
+    {icon(sphere?'map':'sphere',sphere?tr('Map','地図'):tr('Explore around me','周囲を探索'),toggle)}
+    {icon('plus',tr('Add my point','自分の点を追加'),()=>{if(sphere)toggle();p.select(null);plot(true)})}</>}
+   </div>
+   {details&&selected&&p.detail(selected.id,distance,()=>show(false))}
+ </div>
+}
