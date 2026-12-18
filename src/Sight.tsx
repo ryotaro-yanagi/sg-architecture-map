@@ -178,6 +178,9 @@ export default function Sight(p:Props){
  const readingId=sphere?active?.b.id:null
  useLayoutEffect(()=>{reading.current=readingId??null},[readingId])
  const current=active?.b
+ // A fixed pool of light responds to alignment, independent of distance and time.
+ const alignment=current?clamp(1-Math.abs(current.offset)/19,0,1):0
+ const illumination=alignment*alignment*(3-2*alignment)
  function openPlace(b:typeof visible[number]){
    if(b.personal){p.edit(b.id);return}
    p.select(b.id);setCamera(false);show(true)
@@ -208,6 +211,7 @@ export default function Sight(p:Props){
  return <div className={'sight'+(sphere?' in-sphere':'')+(camera?' camera':'')+(p.night?' night':'')} data-view={rev?'ready':'initial'}>
    <div className="sight-sky" aria-hidden="true">
      <video ref={video} playsInline muted autoPlay/>
+     {sphere&&<div className="bearing-light" style={{opacity:illumination,left:current?.x??w/2}}/>}
      {sphere&&<div className="bearing-line">
        {ticks.map(a=><i key={a} style={{left:(50+100*delta(a,view.yaw)/span)+'%'}}>
          {a%45===0&&<span>{['N','NE','E','SE','S','SW','W','NW'][a/45]}</span>}
