@@ -6,36 +6,44 @@ import {relative,clamp,delta,wrap} from './sightProjection'
 import type {Point,View} from './sightProjection'
 import './sight.css'
 
-function smooth(value:number){
- const t=clamp(value,0,1)
- return t*t*(3-2*t)
-}
-
-function BearingDot({offset,id}:{offset:number;id:string}){
- const element=useRef<HTMLElement>(null)
- const armed=useRef(true)
- const distance=Math.abs(offset)
+function BearingDot({id}:{id:string}){
  const feature=getPerspectiveEvidence(id)[0]
  const symbol=feature&&perspectives.find(item=>item.id===feature.id)
- const near=smooth(1-distance/21)
- const diameter=9+(symbol?27:9)*near
- // Position controls size on both passes. One small elastic accent at alignment.
- useLayoutEffect(()=>{
-   if(distance>6)armed.current=true
-   if(distance>1.6||!armed.current)return
-   armed.current=false
-   const dot=element.current
-   if(!dot?.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
-   dot.animate([
-     {transform:'scale(1)'},
-     {transform:'scale(1.065,1.09)',offset:.36},
-     {transform:'scale(1.012,.975)',offset:.68},
-     {transform:'scale(1)'}
-   ],{duration:380,easing:'ease-in-out'})
- },[distance])
- return <i ref={element} style={{scale:diameter/36}}>
-   {symbol&&<svg className="bearing-glyph" style={{opacity:smooth((near-.34)/.48)}} viewBox="0 0 24 24" aria-hidden="true"><path d={symbol.path}/></svg>}
+ return <i className={symbol?'has-glyph':undefined}>
+   {symbol&&<svg className="bearing-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d={symbol.path}/></svg>}
  </i>
+}
+
+// One text layer at a time. Keep a fading label inert, and skip transient
+// candidates instead of queueing the names crossed during a quick sweep.
+function ReadingFade({identity,children,wait=85}:{identity?:string|null;children:ReactNode;wait?:number}){
+ const [shown,setShown]=useState<string|null>(null)
+ const [ready,setReady]=useState(false)
+ const last=useRef<ReactNode>(null)
+ const live=!!identity&&identity===shown
+ const exiting=!!shown&&!live
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
+ useLayoutEffect(()=>{if(live)last.current=children},[children,live])
+ useLayoutEffect(()=>{
+   if(!exiting||identity)return
+   const timer=setTimeout(()=>{setShown(null);last.current=null},145)
+   return ()=>clearTimeout(timer)
+ },[exiting,identity])
+ useLayoutEffect(()=>{
+   if(live||!identity)return
+   const timer=setTimeout(()=>setShown(identity),Math.max(wait,shown?150:0))
+   return ()=>clearTimeout(timer)
+ },[identity,live,shown,wait])
+ useLayoutEffect(()=>{
+   if(!live){setReady(false);return}
+   const timer=setTimeout(()=>setReady(true),20)
+   return ()=>clearTimeout(timer)
+ },[live])
+ if(reduced)return identity?<>{children}</>:null
+ if(!shown)return null
+ return <div className={'reading-fade'+(ready&&live?' readable':'')} inert={!live||!ready}>
+   {live?children:last.current}
+ </div>
 }
 
 type Place={id:string; name:string; credit:string; coordinates:Point; personal?:boolean}
@@ -209,8 +217,8 @@ export default function Sight(p:Props){
  // Keep a reading through small changes in heading near the acquisition boundary.
  const reading=useRef<string|null>(null)
  const held=ranked.find(row=>row.b.id===reading.current)
- const keep=held&&front&&Math.abs(held.b.offset)<=19&&Math.abs(held.b.offset)<=Math.abs(front.b.offset)+3
- const active=ranked.find(row=>row.chosen)??(keep?held:front&&Math.abs(front.b.offset)<=14?front:undefined)
+ const keep=held&&front&&Math.abs(held.b.offset)<=8&&Math.abs(held.b.offset)<=Math.abs(front.b.offset)+1.5
+ const active=ranked.find(row=>row.chosen)??(keep?held:front&&Math.abs(front.b.offset)<=6?front:undefined)
  const readingId=sphere?active?.b.id:null
  useLayoutEffect(()=>{reading.current=readingId??null},[readingId])
  const current=active?.b
@@ -235,7 +243,7 @@ export default function Sight(p:Props){
        if(drag.current?.moved)return
        if(chosen)openPlace(b);else p.select(b.id)
      }}>
-     {sphere?<BearingDot id={b.id} offset={b.offset}/>:<i/>}
+     {sphere?<BearingDot id={b.id}/>:<i/>}
      {sphere&&row!==active&&group.length>1&&<small>{group.length}</small>}
      {!sphere&&<span style={{width:size,marginLeft:shift}}><strong>{b.name}</strong>
        {p.current()&&<span>{meters(b.distance)}</span>}
@@ -244,6 +252,7 @@ export default function Sight(p:Props){
  })
  const next=active&&active.group[(active.group.indexOf(active.b)+1)%active.group.length]
  const ticks=Array.from({length:72},(_,i)=>i*5).filter(a=>Math.abs(delta(a,view.yaw))<=span/2)
+ const status=message||(sphere&&!gps?tr('From map centre','地図中心から表示'):sphere&&!points.some(Boolean)?tr('Turn to explore','向きを変えて探索'):'')
  const scale=100/Math.cos(centre.lat*Math.PI/180)*512*2**map.getZoom()/40075017
  const unit=scale<12?1000:scale>130?10:100
  return <div className={'sight'+(sphere?' in-sphere':'')+(camera?' camera':'')+(p.night?' night':'')} data-view={rev?'ready':'initial'}>
@@ -271,7 +280,8 @@ export default function Sight(p:Props){
     onClick={e=>{if(e.target===e.currentTarget&&!drag.current?.moved)p.select(null)}}>
      {points}
    </div>
-   {sphere&&current&&<>
+   {sphere&&<ReadingFade identity={current?.id} wait={active?.chosen?0:85}>
+   {current&&<>
      <button className="bearing-title" onClick={()=>openPlace(current)}>
        <span key={current.id} className="bearing-copy"><strong>{current.name}</strong>
        {current.credit&&<span>{current.credit}</span>}</span>
@@ -294,6 +304,7 @@ export default function Sight(p:Props){
        </div>
      </div>
    </>}
+   </ReadingFade>}
    <div className="sight-row sight-top">
     {sphere?icon('camera',tr('Camera','カメラ'),()=>{setCamera(!camera);if(!camera&&manual)follow()},camera):icon('locate',tr('My location','現在地'),p.locate)}
     {sphere?<div>
@@ -302,12 +313,12 @@ export default function Sight(p:Props){
     </div>:<div className="sight-scale">{unit===1000?'1 km':unit+' m'}<i style={{width:scale*unit/100}}/></div>}
     {icon('settings',tr('Settings','設定'),()=>{setCamera(false);p.settings()})}
    </div>
-   {(message||sphere&&(!gps||!points.some(Boolean)))&&<div className="sight-status" role="status">{message||(!gps?tr('From map centre','地図中心から表示'):tr('Turn to explore','向きを変えて探索'))}</div>}
+   <ReadingFade identity={status} wait={message?0:130}><div className="sight-status" role="status">{status}</div></ReadingFade>
    {plotting&&<div className="sight-cross">＋</div>}
-   {sphere&&manual&&<button className="bearing-resume" onClick={follow}>
+   {sphere&&<ReadingFade identity={manual?"manual":null} wait={65}><button className="bearing-resume" onClick={follow}>
      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons.locate}/></svg>
      {tr('Follow compass','方位追従に戻る')}
-   </button>}
+   </button></ReadingFade>}
    <div className="sight-row sight-bottom">
     {plotting?<><button onClick={()=>plot(false)}>{tr('Cancel','戻る')}</button>
       <button onClick={()=>{plot(false);p.plot([centre.lng,centre.lat])}}>{tr('Plot here','ここに追加')}</button></>:<>

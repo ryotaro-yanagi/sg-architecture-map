@@ -63,8 +63,10 @@
 .bearing-line span{position:absolute;transform:translateX(-50%);top:27px;font:500 11px/1 system-ui;letter-spacing:.06em}
 .bearing-line:after,.bearing-line:before{content:"";position:absolute;left:50%;width:1px;height:12px;background:currentColor}
 .bearing-line:before{bottom:13px}.bearing-line:after{top:13px}
-.in-sphere .sight-point i{width:36px;height:36px;transition:background .22s,scale .125s ease-out}
-.in-sphere .sight-point.front i{background:var(--pick)}
+.in-sphere .sight-point i{width:36px;height:36px;transform:scale(.25);transition:background .17s,transform .19s cubic-bezier(.32,0,.22,1)}
+.in-sphere .sight-point.front i{background:var(--pick);transform:scale(.52);transition:background .12s,transform .32s cubic-bezier(.2,1.58,.38,1)}
+.in-sphere .sight-point.front i.has-glyph{transform:scale(1)}
+.in-sphere .sight-point.front .bearing-glyph{opacity:1;transition:opacity .14s .05s}
 .in-sphere .sight-point small{position:absolute;bottom:31px;left:32px;font-size:12px}
 .sight .bearing-title,.bearing-readout{position:absolute;left:50%;transform:translateX(-50%);width:min(86%,480px);text-align:center;z-index:5}
 .sight .bearing-title{bottom:61%;max-height:calc(39% - 66px - env(safe-area-inset-top));overflow:auto}
@@ -94,13 +96,15 @@
 }
 .sight.camera .bearing-line i{outline:none}
 
-.bearing-copy,.bearing-readout>strong{display:block;animation:bearing-arrive .34s ease-out both}
-@keyframes bearing-arrive{from{opacity:.18}to{opacity:1}}
+.bearing-copy,.bearing-readout>strong{display:block}
+.reading-fade{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .14s ease-out}
+.reading-fade.readable{opacity:1;transition:opacity .29s cubic-bezier(.28,0,.32,1)}
+.sight .reading-fade[inert] *{pointer-events:none}
 
 
 .bearing-glyph,.bearing-readout svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;fill:none}
 .in-sphere .sight-point i{display:grid;place-items:center;overflow:hidden}
-.bearing-glyph{color:var(--paper);transition:opacity .125s ease-out}
+.bearing-glyph{color:var(--paper);opacity:0;transition:opacity .08s}
 .camera .bearing-glyph{color:#14272e}
 
 .in-sphere .sight-bottom{justify-content:center}
