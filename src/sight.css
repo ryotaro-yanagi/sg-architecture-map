@@ -63,8 +63,8 @@
 .bearing-line span{position:absolute;transform:translateX(-50%);top:27px;font:500 11px/1 system-ui;letter-spacing:.06em}
 .bearing-line:after,.bearing-line:before{content:"";position:absolute;left:50%;width:1px;height:12px;background:currentColor}
 .bearing-line:before{bottom:13px}.bearing-line:after{top:13px}
-.in-sphere .sight-point i{width:9px;height:9px;transition:background .3s,width .24s,height .24s}
-.in-sphere .sight-point.front i{width:13px;height:13px;background:var(--pick)}
+.in-sphere .sight-point i{width:36px;height:36px;transition:background .22s,scale .125s ease-out}
+.in-sphere .sight-point.front i{background:var(--pick)}
 .in-sphere .sight-point small{position:absolute;bottom:31px;left:32px;font-size:12px}
 .sight .bearing-title,.bearing-readout{position:absolute;left:50%;transform:translateX(-50%);width:min(86%,480px);text-align:center;z-index:5}
 .sight .bearing-title{bottom:61%;max-height:calc(39% - 66px - env(safe-area-inset-top));overflow:auto}
@@ -100,10 +100,9 @@
 
 .bearing-glyph,.bearing-readout svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;fill:none}
 .in-sphere .sight-point i{display:grid;place-items:center;overflow:hidden}
-.in-sphere .sight-point.front i.resolved{width:36px;height:36px;background:var(--pick);transition:width .36s ease-in-out,height .36s ease-in-out}
-.bearing-glyph{color:var(--paper);animation:resolve-point .24s .17s ease-out both}
+.bearing-glyph{color:var(--paper);transition:opacity .125s ease-out}
 .camera .bearing-glyph{color:#14272e}
-@keyframes resolve-point{from{opacity:0}to{opacity:1}}
+
 .in-sphere .sight-bottom{justify-content:center}
 .sight .bearing-resume{position:absolute;bottom:calc(94px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:7px;align-items:center;justify-content:center;white-space:nowrap;font-size:15px;z-index:6}
 .bearing-resume svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round}

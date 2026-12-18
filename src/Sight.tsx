@@ -6,6 +6,38 @@ import {relative,clamp,delta,wrap} from './sightProjection'
 import type {Point,View} from './sightProjection'
 import './sight.css'
 
+function smooth(value:number){
+ const t=clamp(value,0,1)
+ return t*t*(3-2*t)
+}
+
+function BearingDot({offset,id}:{offset:number;id:string}){
+ const element=useRef<HTMLElement>(null)
+ const armed=useRef(true)
+ const distance=Math.abs(offset)
+ const feature=getPerspectiveEvidence(id)[0]
+ const symbol=feature&&perspectives.find(item=>item.id===feature.id)
+ const near=smooth(1-distance/21)
+ const diameter=9+(symbol?27:9)*near
+ // Position controls size on both passes. One small elastic accent at alignment.
+ useLayoutEffect(()=>{
+   if(distance>6)armed.current=true
+   if(distance>1.6||!armed.current)return
+   armed.current=false
+   const dot=element.current
+   if(!dot?.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+   dot.animate([
+     {transform:'scale(1)'},
+     {transform:'scale(1.065,1.09)',offset:.36},
+     {transform:'scale(1.012,.975)',offset:.68},
+     {transform:'scale(1)'}
+   ],{duration:380,easing:'ease-in-out'})
+ },[distance])
+ return <i ref={element} style={{scale:diameter/36}}>
+   {symbol&&<svg className="bearing-glyph" style={{opacity:smooth((near-.34)/.48)}} viewBox="0 0 24 24" aria-hidden="true"><path d={symbol.path}/></svg>}
+ </i>
+}
+
 type Place={id:string; name:string; credit:string; coordinates:Point; personal?:boolean}
 type Props={
  flags:(id:string)=>{saved:boolean;visited:boolean}|undefined
@@ -181,18 +213,10 @@ export default function Sight(p:Props){
  const active=ranked.find(row=>row.chosen)??(keep?held:front&&Math.abs(front.b.offset)<=14?front:undefined)
  const readingId=sphere?active?.b.id:null
  useLayoutEffect(()=>{reading.current=readingId??null},[readingId])
- const [settled,setSettled]=useState<string|null>(null)
- useEffect(()=>{
-   setSettled(null)
-   if(!readingId)return
-   const timer=setTimeout(()=>setSettled(readingId),350)
-   return ()=>clearTimeout(timer)
- },[readingId])
  const current=active?.b
  // Use one documented lens at a time. Untagged and personal points keep their shape.
  const fact=sphere&&current&&!current.personal?getPerspectiveEvidence(current.id)[0]:undefined
  const perspective=fact&&perspectives.find(item=>item.id===fact.id)
- const lens=current?.id===settled?perspective:undefined
  const label=perspective?.[ja?'ja':'en']
  const flags=current&&!current.personal?p.flags(current.id):undefined
  function openPlace(b:typeof visible[number]){
@@ -211,7 +235,7 @@ export default function Sight(p:Props){
        if(drag.current?.moved)return
        if(chosen)openPlace(b);else p.select(b.id)
      }}>
-     <i className={row===active&&lens?"resolved":undefined}>{row===active&&lens&&<svg className="bearing-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d={lens.path}/></svg>}</i>
+     {sphere?<BearingDot id={b.id} offset={b.offset}/>:<i/>}
      {sphere&&row!==active&&group.length>1&&<small>{group.length}</small>}
      {!sphere&&<span style={{width:size,marginLeft:shift}}><strong>{b.name}</strong>
        {p.current()&&<span>{meters(b.distance)}</span>}
