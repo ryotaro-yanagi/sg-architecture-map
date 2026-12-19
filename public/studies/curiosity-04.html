@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>地図の中の自分は、どちらを向いているか。 — Singapore Archimap 04</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f8f6ef;color:#232421;margin:0;font-family:Arial,"Hiragino Sans","Noto Sans CJK JP",sans-serif}
+main{width:min(92%,1040px);margin:auto;padding:clamp(16px,3vh,40px) 0}
+header,footer,.bar{display:flex;align-items:center;justify-content:space-between}
+header{font-size:18px;letter-spacing:-.5px;border-bottom:1px solid;padding-bottom:12px}
+small,em,output{font:13px ui-monospace,monospace;letter-spacing:.01em}
+h1{font-size:clamp(20px,3vw,32px);font-weight:500;margin:16px 0}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 4%}
+button{color:inherit;background:none;font:inherit;border:none;padding:0;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible{outline:2px solid #c34721}
+section button{border-top:1px solid #cccac1;text-align:left;font-size:16px;padding-top:8px}
+em{color:#b94040;margin-right:5px;font-size:15px}
+canvas{display:block;margin:auto;width:min(100%,41svh);aspect-ratio:1}
+section.solo{display:block}
+.solo canvas{width:min(90%,56svh)}
+.solo button{width:100%}
+nav{display:flex;gap:5px;justify-content:center}
+nav button{min-width:44px}
+nav button[aria-pressed=true]{color:#b94040;text-decoration:underline;text-underline-offset:6px}
+[hidden]{display:none!important}
+.bar{border-top:1px solid #aaa99f;gap:18px;font-size:14px}
+input{accent-color:#cd4825;min-width:40px;flex:1}
+footer{font-size:12px;color:#625f56;line-height:1.7}
+a{color:inherit;text-underline-offset:4px}
+p{font-size:14px;text-align:center;margin:4px 0 12px}
+@media(max-width:690px){
+section{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+section:not(.solo) button{min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px} section:not(.solo) button[hidden]{display:none} canvas{width:100%}
+main{width:90%}header{font-size:15px}small,output{font-size:11px}
+section button{font-size:12px;padding-top:5px}
+h1{font-size:17px;margin:14px 0 18px}
+.bar{gap:10px;font-size:13px}nav{gap:0}nav button{min-width:12%}
+footer{font-size:11px} .solo canvas{width:min(100%,47svh)}
+}
+</style>
+<main>
+<header>Singapore Archimap<small>Identity study　04</small></header>
+<h1>地図の中の自分は、どちらを向いているか。</h1>
+<nav hidden aria-label="形を選択"></nav>
+<section></section>
+<p hidden></p>
+<div class="bar">
+<button id="play">停止</button>
+<input aria-label="再生位置（秒）" type="range" min="0" max="8" step="0.01">
+<output></output>
+<button id="trail" aria-pressed="false">形だけ</button>
+</div>
+<footer><span>タップで拡大・切替</span><a href="curiosity-03.html">Study 03</a></footer>
+</main>
+<script>
+const ink='#242521',paper='#f8f6ef',red='#bc421f'
+const names=['線矢印','現在地マーク','浅い切れ込み']
+const notes=['前回の線矢印を同じ中心で回す。','アプリの Soft Arrow の輪郭を使う。','後ろの切れ込みを浅くし、面を残す。']
+const keys='0AB'
+const rad=Math.PI/180
+// A single score in seconds and degrees. The last glance returns to the same side.
+const score=[[0,0],[.65,0],[1.06,45],[1.26,39],[1.96,39],[2.63,-59],[2.85,-52],[3.66,-52],[4.19,2],[4.41,0],[4.66,0],[4.99,-54],[5.19,-50],[6.33,-50],[7.19,4],[7.55,0],[8,0]]
+function motion(t){
+ for(let n=1;n<score.length;n++){
+  const [b,y]=score[n], [a,x]=score[n-1]
+  if(t<=b){const f=Math.max(0,(t-a)/(b-a));return x+(y-x)*f*f*(3-2*f)}
+ }
+ return 0
+}
+const current=new Path2D('M4.4 12.5C1.4 11.2 2.3 10.5 5.3 9.6L27.1 2.8C29.7 2 30.6 3.2 29.8 5.8L22.8 27.2C22 29.8 20.8 30.1 19.7 27.8L15.1 18.2Z')
+const shallow=new Path2D('M4.4 12.5C1.4 11.2 2.3 10.5 5.3 9.6L27.1 2.8C29.7 2 30.6 3.2 29.8 5.8L22.8 27.2C22 29.8 20.8 30.1 19.7 27.8L13.6 19.7Z')
+function draw(g,size,i,t,plain=false){
+ g.save();g.setTransform(size/320,0,0,size/320,size/2,size/2)
+ g.clearRect(-161,-161,322,322)
+ if(!plain){
+  g.save();g.rotate(-.33);g.fillStyle='#e8e7df'
+  for(const [x,y,w,h] of [[-225,-202,178,105],[-225,-84,178,45],[-225,39,108,165],[-106,39,59,165],[47,-205,94,166],[152,-205,80,166],[47,39,180,70],[47,120,180,95]])g.fillRect(x,y,w,h)
+  g.fillStyle='#d1d1c8'
+  for(const x of [-214,-158,-100,56,111,166])for(const y of [-169,49,132])g.fillRect(x,y,39,51)
+  g.fillStyle=paper;g.fillRect(-47,-220,94,440);g.fillRect(-220,-39,440,78);g.restore()
+ }
+ g.rotate(motion(t)*rad);g.scale(plain?4.7:1.54,plain?4.7:1.54)
+ g.strokeStyle=g.fillStyle=ink;g.lineCap=g.lineJoin='round'
+ if(i===0){
+  g.lineWidth=3.2;g.stroke(new Path2D('M0 15 L0 -16 M-9 -6 L0 -16 L9 -6'))
+ }else{
+  g.rotate(-45*rad);g.translate(-16,-16);g.fill(i===1?current:shallow)
+ }
+ g.restore()
+}
+const el=s=>document.querySelector(s),stage=el('section'),nav=el('nav'),slider=el('input'),trail=el('#trail'),play=el('#play')
+const canvases=names.map((name,i)=>{
+ const b=document.createElement('button'),c=document.createElement('canvas')
+ b.innerHTML='<em>'+keys[i]+'</em>'+name
+ b.append(c);stage.append(b);b.onclick=()=>choose(active===i?-1:i)
+ return c
+})
+let active=-1,trace=false,running=!matchMedia('(prefers-reduced-motion: reduce)').matches,time=running?0:2.9,last=0
+const tabs=['一覧',...keys].map((key,j)=>{
+ const b=document.createElement('button');b.textContent=key;b.onclick=()=>choose(j-1);nav.append(b);return b
+})
+function choose(i){
+ active=i;nav.hidden=i<0;stage.classList.toggle('solo',i>=0)
+ tabs.forEach((b,n)=>b.setAttribute('aria-pressed',n===i+1))
+ canvases.forEach((c,j)=>c.parentNode.hidden=i!==j&&i>=0)
+ el('p').hidden=i<0;el('p').textContent=notes[i]||''
+ el('footer span').textContent=i<0?'タップで拡大・切替':'タップで一覧へ'
+ paint()
+}
+function paint(){
+ canvases.forEach((c,i)=>{
+   if(active!==-1&&active!==i)return
+   const size=Math.round(c.clientWidth*Math.min(3,devicePixelRatio||1))
+   if(!size)return
+   if(c.width!==size)c.width=c.height=size
+   draw(c.getContext('2d'),size,i,time,trace)
+ })
+ slider.value=time;el('output').textContent=time.toFixed(1)+' s'
+ play.textContent=running?'停止':'再生'
+}
+slider.oninput=()=>{running=false;time=+slider.value;paint()}
+trail.onclick=()=>{trace=!trace;trail.setAttribute('aria-pressed',trace);trail.textContent=trace?'地図と見る':'形だけ';paint()}
+play.onclick=()=>{running=!running;paint()}
+function tick(now){
+ if(running){time=(time+Math.min(64,now-last)/1000)%8;paint()}
+ last=now;requestAnimationFrame(tick)
+}
+window.addEventListener('resize',paint);choose(window.innerWidth<691?1:-1);requestAnimationFrame(tick)
+</script></html>
