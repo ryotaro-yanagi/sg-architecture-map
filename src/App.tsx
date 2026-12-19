@@ -1005,6 +1005,7 @@ function App() {
   const surfaceState = collectionOpen ? 'collection' : expanded ? 'detail' : selected ? 'preview' : searchOpen ? 'search' : 'explore'
   const activeInstrument:InstrumentMode = experienceMode === 'browse' ? 'explore' : experienceMode
   const useSight=sightPreview && interactionStudy && surfaceState==='explore' && activeInstrument==='explore' && !voiceEditing
+  const placingPoint=useRef(false)
   const inSphere=useRef(false)
   useLayoutEffect(()=>{if(!useSight)inSphere.current=false},[useSight])
   const sightPlaces=useMemo(()=>[
@@ -1013,7 +1014,7 @@ function App() {
       return {id:b.id,name:copy.name,coordinates:b.coordinates,
         credit:[copy.previewArchitectCredit??copy.architectCredit,b.completionYear].filter(Boolean).join(' · ')}
     }),
-    ...mapVoices.map(v=>({id:v.id,personal:true,coordinates:v.coordinates,credit:'',name:v.title||v.text|| (locale==='ja'?'自分の点':'My point')}))
+    ...mapVoices.map(v=>({id:v.id,personal:true,coordinates:v.coordinates,credit:'',name:v.title||v.text.split(/\r?\n/)[0].slice(0,60)|| (locale==='ja'?'自分の点':'My point')}))
   ],[locale,mapVoices])
   const detailOrigin = useRef<string|null>(null)
   const focusRef = useRef(instrumentFocusId)
@@ -1312,7 +1313,7 @@ function App() {
       return false
     }
   }
-  const startVoice = (coordinates: Coordinates, existing?: MapVoice) => {
+  const startVoice = (coordinates: Coordinates, existing?: MapVoice, quick=false) => {
     setVoiceError(false)
     setNotice(null)
     setVoiceIndexOpen(false)
@@ -1322,7 +1323,10 @@ function App() {
       return
     }
     const place={id:crypto.randomUUID?.() ?? Date.now()+'-'+Math.random(),coordinates,title:'',text:''}
-    if(persistPlaces([...mapVoicesRef.current,place]) && sightPreview)setVoiceDraft(place)
+    if(!persistPlaces([...mapVoicesRef.current,place]))return
+    if(quick)setInstrumentFocusId(place.id)
+    else if(sightPreview)setVoiceDraft(place)
+    return place.id
   }
   const closeVoiceEditor=()=>{
     setVoiceDraft(null)
@@ -1334,7 +1338,10 @@ function App() {
     const edited={...voiceDraft,title:voiceDraft.title?.trim()??'',text:voiceDraft.text.trim()}
     const next=remove ? mapVoicesRef.current.filter(v=>v.id!==edited.id)
       : mapVoicesRef.current.map(v=>v.id===edited.id?edited:v)
-    if(persistPlaces(next))closeVoiceEditor()
+    if(persistPlaces(next)){
+      if(sightPreview&&interactionStudy)setInstrumentFocusId(remove?null:edited.id)
+      closeVoiceEditor()
+    }
   }
 
   const openCollection = (tab: CollectionTab) => {
@@ -1871,7 +1878,7 @@ function App() {
       if(inSphere.current)return
       const ids=getInstrumentOrder(map)
 
-      setInstrumentFocusId(current=>current&&ids.includes(current)?current:null)
+      setInstrumentFocusId(current=>current&&(ids.includes(current)||mapVoicesRef.current.some(v=>v.id===current))?current:null)
     }
     refresh()
     map.on('moveend',refresh)
@@ -1942,6 +1949,7 @@ function App() {
     setInstrumentUndo(null)
   }
   function touchInstrument(map:MapLibreMap,x:number,y:number,mode:InstrumentMode){
+    if(placingPoint.current)return
     stopLook()
     const candidates=buildings.map(building=>{
       const p=map.project(building.coordinates)
@@ -2420,7 +2428,7 @@ function App() {
             closeSearch();setInstrumentFocusId(v.id)
             const map=mapRef.current
             if(map)map.easeTo({center:v.coordinates,zoom:Math.max(15,map.getZoom()),duration:motionDuration(250)})
-          }}><span>{v.title||v.text||(ja?'自分の点':'My point')}{v.title&&v.text&&<small>{v.text}</small>}</span><span aria-hidden="true">›</span></button>)}
+          }}><span>{v.title||v.text||(ja?'自分の点':'My point')}{v.title&&v.text&&<small>{v.text}</small>}{!v.title&&!v.text&&<small>{v.coordinates[1].toFixed(5)}, {v.coordinates[0].toFixed(5)}</small>}</span><span aria-hidden="true">›</span></button>)}
           {(list==='saved'||list==='visited')&&<button className="finder-link" onClick={()=>{setExperienceMode('explore');setTextSearch(false);openCollection(list)}}>
             {ja?'記録を開く':'Open collection'} ›
           </button>}
@@ -2523,7 +2531,8 @@ function App() {
           if(!userMarkerRef.current)showPosition(map,pt)
           userMarkerRef.current?.setLngLat(pt).setRotation(angle-map.getBearing()-45)
         }}
-        settings={openSettings} search={openSearch} plot={pt=>{if(pt)startVoice(pt)}}
+        settings={openSettings} search={openSearch} onPlotting={active=>{placingPoint.current=active}}
+        plot={pt=>!!startVoice(pt,undefined,true)}
         edit={id=>{const v=mapVoices.find(x=>x.id===id);if(v)startVoice(v.coordinates,v)}}
         onSphere={active=>{inSphere.current=active}}
         detail={(id,distance,close)=>{
@@ -2795,7 +2804,7 @@ function App() {
         />
       )}
 
-      {voiceDraft && !collectionOpen && <PlaceEditor draft={voiceDraft} change={setVoiceDraft}
+      {voiceDraft && !collectionOpen && <PlaceEditor night={nightPreview} draft={voiceDraft} change={setVoiceDraft}
         close={closeVoiceEditor} save={saveVoice} error={voiceError} locale={locale} t={t}/>}
       {notice && <div className="notice" role="status">{notice}</div>}
 
@@ -3169,7 +3178,8 @@ function PreviewCard({ building, locale, t, mode, onRecorded, onDetails, onClose
   )
 }
 
-function PlaceEditor({draft,change,close,save,error,locale,t}:{
+function PlaceEditor({draft,change,close,save,error,locale,t,night}:{
+  night:boolean
   draft:MapVoice;change:(v:MapVoice)=>void;close:()=>void;save:(remove?:boolean)=>void;error:boolean;locale:Locale;t:Translation
 }){
   const dialog=useRef<HTMLDialogElement>(null)
@@ -3185,18 +3195,18 @@ function PlaceEditor({draft,change,close,save,error,locale,t}:{
     viewport?.addEventListener('scroll',resize)
     return ()=>{viewport?.removeEventListener('resize',resize);viewport?.removeEventListener('scroll',resize);el.close()}
   },[])
-  return <dialog ref={dialog} className="bubble-stage plot-stage" aria-label={ja?'自分の場所':'My place'}
+  return <dialog ref={dialog} className={sightPreview?'point-editor'+(night?' night':''):'bubble-stage plot-stage'} aria-label={ja?'自分の場所':'My place'}
     onCancel={e=>{e.preventDefault();close()}}>
-    <form className="plot-editor" onSubmit={e=>{e.preventDefault();save()}}>
-      <div className="plot-row"><button type="button" aria-label={t.cancel} onClick={close}><X size={20}/></button>
+    <form className={sightPreview?'point-form':'plot-editor'} onSubmit={e=>{e.preventDefault();save()}}>
+      <div className="plot-row"><button type="button" aria-label={t.cancel} onClick={close}>{sightPreview?'×':<X size={20}/>}</button>
         <small>{draft.coordinates[1].toFixed(5)}, {draft.coordinates[0].toFixed(5)}</small>
-        <button type="submit" aria-label={t.save}><CheckCircle size={25}/></button></div>
+        <button type="submit" aria-label={t.save}>{sightPreview?t.save:<CheckCircle size={25}/>}</button></div>
       <input value={draft.title??''} aria-label={ja?'場所の名前':'Place name'} placeholder={ja?'場所の名前':'Place name'}
         maxLength={PLACE_TITLE_LIMIT} onChange={e=>change({...draft,title:e.target.value})}/>
       <textarea rows={6} value={draft.text} aria-label={ja?'メモ':'Note'} placeholder={ja?'ここで気づいたこと…':'What did you notice here?'}
         maxLength={VOICE_TEXT_LIMIT} onChange={e=>change({...draft,text:e.target.value})}/>
       <div className="plot-row"><small>{ja?'この端末のみに保存':'Only on this device'}</small>
-        <button type="button" aria-label={ja?'点を削除':'Delete place'} onClick={()=>save(true)}><TrashMark size={20}/></button></div>
+        <button type="button" aria-label={ja?'点を削除':'Delete place'} onClick={()=>{if(!sightPreview||window.confirm(ja?'この点を削除しますか？':'Delete this point?'))save(true)}}>{sightPreview?(ja?'削除':'Delete'):<TrashMark size={20}/>}</button></div>
       {error && <p role="alert">{t.collectionSaveError}</p>}
     </form>
   </dialog>

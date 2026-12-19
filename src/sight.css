@@ -34,7 +34,24 @@
 .sight:not(.in-sphere) .sight-point .bearing-glyph{width:18px;height:18px;opacity:1}
 .sight-scale i{display:block;height:2px;background:currentColor;margin:3px auto}
 .sight-status,.sight-cross{position:absolute;left:50%;transform:translate(-50%,-50%);z-index:5;text-align:center;width:90%;top:calc(100% - 113px - env(safe-area-inset-bottom))}
-.sight-cross{top:50%;font-size:32px;color:var(--pick)}
+.sight-cross{top:50%;width:40px;height:40px;color:var(--pick);pointer-events:none}
+.sight-cross svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 2px var(--paper))}
+.sight:not(.in-sphere) .sight-status{font:500 15px/1.35 system-ui;pointer-events:none}
+.sight .sight-bottom .save-point{color:var(--pick);font:600 16px system-ui}
+.sight:not(.in-sphere) .sight-bottom{font:500 16px system-ui}
+.point-editor{position:fixed;inset:0;border:none;margin:0;box-sizing:border-box;max-height:none;max-width:none;width:100%;padding:max(10px,env(safe-area-inset-top)) max(6vw,(100vw - 520px)/2) max(16px,env(safe-area-inset-bottom));background:#f5f9fb;color:#213d50;--accent:#006c85;overflow:auto;overscroll-behavior:contain;font:400 16px/1.4 system-ui}
+.point-editor.night{background:#101e29;color:#e0f0f7;--accent:#9ae4f4}
+.point-form{display:flex;flex-direction:column;min-height:100%;gap:clamp(12px,4vh,32px)}
+.point-form .plot-row{display:flex;justify-content:space-between;align-items:center}
+.point-form small{opacity:.8;font:400 13px/1.4 system-ui;font-variant-numeric:tabular-nums}
+.point-form :is(button,input,textarea){appearance:none;border:0;border-radius:0;background:none;padding:0;color:inherit;font:inherit}
+.point-form button{min-width:48px;min-height:48px;color:var(--accent);cursor:pointer}
+.point-form .plot-row:first-child button:first-child{font:300 30px system-ui;text-align:left;color:inherit}
+.point-form input,.point-form textarea{width:100%;box-sizing:border-box;user-select:text;-webkit-user-select:text}
+.point-form input{font:500 clamp(22px,6.8vw,32px)/1.3 system-ui;letter-spacing:-.023em;min-height:46px}
+.point-form textarea{flex:1;min-height:100px;resize:none;line-height:1.65}
+.point-form :is(input,textarea)::placeholder{color:inherit;opacity:.62}
+@media(max-height:500px){.point-form{gap:8px}}
 .sgm-stage:has(.in-sphere) .map-credit-entry,.sgm-stage:has(.sight) .control-row{visibility:hidden}
 .sgm-stage:has(.sight) .map-credit-trigger,.sgm-stage:has(.sight) .map-credit-names span{font:11px/1.2 system-ui;paint-order:stroke fill;-webkit-text-stroke:2px var(--paper,#f5f9fb)}
 .sgm-stage:has(.sight.night) .map-credit-names span{-webkit-text-stroke-color:#101e29}

@@ -49,7 +49,7 @@ type Props={
  select:(id:string|null)=>void; locate:()=>void; current:()=>Point|undefined
  valid:(p:Point)=>boolean; heading:(e:DeviceOrientationEvent,rotation:number)=>number
  position:(p:Point,angle:number)=>void
- settings:()=>void; search:()=>void; plot:(p?:Point)=>void; edit:(id:string)=>void
+ settings:()=>void; search:()=>void; plot:(p:Point)=>boolean; onPlotting:(active:boolean)=>void; edit:(id:string)=>void
  detail:(id:string,distance:string,close:()=>void)=>ReactNode
  onSphere:(active:boolean)=>void
 }
@@ -98,6 +98,10 @@ export default function Sight(p:Props){
  const latest=useRef(p);latest.current=p
  const live=useRef(initial)
  const request=useRef(0)
+ useLayoutEffect(()=>{
+   latest.current.onPlotting(plotting)
+   return ()=>latest.current.onPlotting(false)
+ },[plotting])
  const selected=places.find(x=>x.id===focus)
  const w=map.getContainer().clientWidth||390,h=map.getContainer().clientHeight||780
  useLayoutEffect(()=>{
@@ -262,13 +266,13 @@ export default function Sight(p:Props){
      {sphere&&row!==active&&group.length>1&&<small>{group.length}</small>}
      {!sphere&&<span style={{width:size,marginLeft:shift,...(above?{bottom:offset}:{top:offset})}}>
        <strong>{b.name}</strong>
-       {meta&&<b>{meta}</b>}
+       {b.personal?<b>{[meta,tr('Edit note','メモを編集')].filter(Boolean).join(' · ')}</b>:meta&&<b>{meta}</b>}
      </span>}
    </button>
  })
  const next=active&&active.group[(active.group.indexOf(active.b)+1)%active.group.length]
  const ticks=Array.from({length:72},(_,i)=>i*5).filter(a=>Math.abs(delta(a,view.yaw))<=span/2)
- const status=message||(sphere&&!gps?tr('From map centre','地図中心から表示'):sphere&&!points.some(Boolean)?tr('Turn to explore','向きを変えて探索'):'')
+ const status=plotting?tr('Move the map to position the point','地図を動かして位置を合わせる'):message||(sphere&&!gps?tr('From map centre','地図中心から表示'):sphere&&!points.some(Boolean)?tr('Turn to explore','向きを変えて探索'):'')
  const statusReveal=useReveal(status)
  const resumeReveal=useReveal(sphere&&manual?'manual':null)
  const scale=100/Math.cos(centre.lat*Math.PI/180)*512*2**map.getZoom()/40075017
@@ -334,17 +338,26 @@ export default function Sight(p:Props){
     {icon('settings',tr('Settings','設定'),()=>{setCamera(false);p.settings()})}
    </div>
    <ReadingFade phase={statusReveal}><div className="sight-status" role="status">{status}</div></ReadingFade>
-   {plotting&&<div className="sight-cross">＋</div>}
+   {plotting&&<div className="sight-cross" aria-hidden="true">
+     <svg viewBox="0 0 40 40"><path d="M20 2V8 M20 32V38 M2 20H8 M32 20H38"/><path fill="currentColor" d="M20 14L26 20L20 26L14 20Z"/></svg>
+   </div>}
    {sphere&&<ReadingFade phase={resumeReveal}><button className="bearing-resume" onClick={follow}>
      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons.locate}/></svg>
      {tr('Follow compass','方位追従に戻る')}
    </button></ReadingFade>}
    <div className="sight-row sight-bottom">
     {plotting?<><button onClick={()=>plot(false)}>{tr('Cancel','戻る')}</button>
-      <button onClick={()=>{plot(false);p.plot([centre.lng,centre.lat])}}>{tr('Plot here','ここに追加')}</button></>:<>
+      <button className="save-point" onClick={()=>{
+        map.stop()
+        const pt=map.unproject([w/2,h/2]).wrap()
+        if(p.plot([pt.lng,pt.lat])){
+          plot(false)
+          msg(tr('Saved to My points','自分の点に保存しました'))
+        }
+      }}>{tr('Save here','ここに保存')}</button></>:<>
     {!sphere&&icon('search',tr('Search','検索'),p.search)}
     <ViewSwitch exploring={sphere} title={sphere?tr('Map','地図'):tr('Explore around me','周囲を探索')} toggle={toggle}/>
-    {!sphere&&icon('plus',tr('Add my point','自分の点を追加'),()=>{p.select(null);plot(true)})}</>}
+    {!sphere&&icon('plus',tr('Add my point','自分の点を追加'),()=>{msg('');p.select(null);plot(true)})}</>}
    </div>
    {details&&selected&&p.detail(selected.id,distance,()=>show(false))}
  </div>
