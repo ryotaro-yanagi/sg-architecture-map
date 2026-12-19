@@ -97,6 +97,11 @@ export default function Sight(p:Props){
  const drag=useRef<{x:number;y:number;v:View;moved:boolean}|null>(null)
  const latest=useRef(p);latest.current=p
  const live=useRef(initial)
+ // GPS callbacks and the map marker must use the same yaw as the visible reading.
+ function updateYaw(yaw:number){
+   live.current={...initial,yaw:wrap(yaw)}
+   setView(live.current)
+ }
  const request=useRef(0)
  useLayoutEffect(()=>{
    latest.current.onPlotting(plotting)
@@ -116,7 +121,7 @@ export default function Sight(p:Props){
    return ()=>clearTimeout(id)
  },[message])
  useEffect(()=>{
-   const hide=()=>{if(document.hidden){setCamera(false);setManual(true)}}
+   const hide=()=>{if(document.hidden){request.current++;setCamera(false);setManual(true)}}
    document.addEventListener('visibilitychange',hide)
    return ()=>{document.removeEventListener('visibilitychange',hide);request.current++}
  },[])
@@ -145,8 +150,7 @@ export default function Sight(p:Props){
      clearTimeout(timeout)
      const k=last===-Infinity?1:.38
      last=now
-     live.current={...initial,yaw:wrap(live.current.yaw+delta(yaw,live.current.yaw)*k)}
-     setView(live.current)
+     updateYaw(live.current.yaw+delta(yaw,live.current.yaw)*k)
    }
    window.addEventListener('deviceorientation',orient)
    window.addEventListener('deviceorientationabsolute',orient as EventListener)
@@ -197,15 +201,15 @@ export default function Sight(p:Props){
      if(target&&target.distance>1000){msg(tr('Outside 1 km · Showing surroundings','1 km圏外です。周囲を表示します'));p.select(null)}
      if(target&&target.distance>range)setRange(1000)
      if(target&&target.distance<=1000){
-       setView({...initial,yaw:target.bearing})
+       updateYaw(target.bearing)
      }else follow()
    }else{
-     if(gps) p.position(ref,live.current.yaw)
      p.select(current?.id??null)
      if(current){
        const bounds=map.cameraForBounds([[Math.min(ref[0],current.coordinates[0]),Math.min(ref[1],current.coordinates[1])],[Math.max(ref[0],current.coordinates[0]),Math.max(ref[1],current.coordinates[1])]],{padding:{left:Math.min(100,w*.26),right:Math.min(100,w*.26),top:125,bottom:170},maxZoom:16})
        if(bounds)map.jumpTo(bounds)
      }
+     if(gps) p.position(ref,live.current.yaw)
    }
    setSphere(!sphere);p.onSphere(!sphere)
  }
@@ -304,7 +308,7 @@ export default function Sight(p:Props){
       begin.moved=true;request.current++
       e.currentTarget.setPointerCapture(e.pointerId)
       setManual(true);setCamera(false)
-      setView({...initial,yaw:wrap(begin.v.yaw-dx*span/w)})
+      updateYaw(begin.v.yaw-dx*span/w)
     }}
     onPointerCancel={()=>drag.current=null}
     >
