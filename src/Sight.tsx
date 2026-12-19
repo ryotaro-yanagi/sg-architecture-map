@@ -1,3 +1,4 @@
+import {greatCircle,overseasPlaces,singapore} from './overseasSight'
 import {getPerspectiveEvidence,perspectives} from './perspectives'
 import {useState,useLayoutEffect,useEffect,useMemo,useRef} from 'react'
 import type {CSSProperties,ReactNode} from 'react'
@@ -89,6 +90,8 @@ export default function Sight(p:Props){
  const [sphere,setSphere]=useState(false),[manual,setManual]=useState(true)
  const [view,setView]=useState(initial), [range,setRange]=useState(1000)
  const [origin,setOrigin]=useState<Point|undefined>(p.current)
+ const [abroad,setAbroad]=useState(false)
+ const overseas=sphere&&abroad
  const [gps,setGps]=useState(false),[camera,setCamera]=useState(false)
  const [message,msg]=useState(''),[details,show]=useState(false)
  const [plotting,plot]=useState(false)
@@ -158,14 +161,19 @@ export default function Sight(p:Props){
  },[sphere,manual,details,ja])
  useEffect(()=>{
    if(!sphere)return
-   function fallback(){setGps(false);const c=map.getCenter();setOrigin([c.lng,c.lat]);msg(tr('Location unavailable · Using map centre','現在地を取得できないため地図中心から表示'))}
+   let received=false
+   function fallback(){if(received)return;setAbroad(false);setGps(false);const c=map.getCenter();setOrigin([c.lng,c.lat]);msg(tr('Location unavailable · Using map centre','現在地を取得できないため地図中心から表示'))}
    if(!navigator.geolocation){fallback();return}
    let alive=true
    const watch=navigator.geolocation.watchPosition(({coords})=>{
      if(!alive)return
      const pt:Point=[coords.longitude,coords.latitude]
-     if(!latest.current.valid(pt)){fallback();return}
-     setOrigin(pt);setGps(true)
+     if(!pt.every(Number.isFinite)||Math.abs(pt[0])>180||Math.abs(pt[1])>90){fallback();return}
+     const outside=!latest.current.valid(pt)
+     if(!received&&outside)latest.current.select(null)
+     received=true
+     setAbroad(outside);setOrigin(pt);setGps(true)
+     if(outside)return
      latest.current.position(pt,live.current.yaw)
    },()=>{if(alive)fallback()},{enableHighAccuracy:true,maximumAge:5000,timeout:10000})
    return ()=>{alive=false;navigator.geolocation.clearWatch(watch)}
@@ -188,10 +196,13 @@ export default function Sight(p:Props){
  },[camera,sphere,details,ja])
  const centre=map.getCenter()
  const ref=(sphere?origin:p.current())??[centre.lng,centre.lat] as Point
- const candidates=useMemo(()=>places.map(place=>({...place,...relative(ref,place.coordinates)})),[places,ref[0],ref[1]])
+ const span=82
+ const sg=overseas?greatCircle(ref,singapore):null
+ const turn=sg?delta(sg.bearing,view.yaw):0
+ const candidates=useMemo(()=>overseas?overseasPlaces(places,ref,w,span):places.map(place=>({...place,...relative(ref,place.coordinates)})),[places,ref[0],ref[1],overseas,w])
  function toggle(){
    request.current++
-   setCamera(false);plot(false);setManual(true);msg('')
+   setAbroad(false);setCamera(false);plot(false);setManual(true);msg('')
    if(!sphere){
      const here=p.current()
      const from:Point=here??[centre.lng,centre.lat]
@@ -205,20 +216,20 @@ export default function Sight(p:Props){
      }else follow()
    }else{
      p.select(current?.id??null)
-     if(current){
+     if(current&&overseas)map.jumpTo({center:current.coordinates,zoom:15})
+     else if(current){
        const bounds=map.cameraForBounds([[Math.min(ref[0],current.coordinates[0]),Math.min(ref[1],current.coordinates[1])],[Math.max(ref[0],current.coordinates[0]),Math.max(ref[1],current.coordinates[1])]],{padding:{left:Math.min(100,w*.26),right:Math.min(100,w*.26),top:125,bottom:170},maxZoom:16})
        if(bounds)map.jumpTo(bounds)
      }
-     if(gps) p.position(ref,live.current.yaw)
+     if(gps&&!overseas) p.position(ref,live.current.yaw)
    }
    setSphere(!sphere);p.onSphere(!sphere)
  }
  const info=candidates.find(v=>v.id===focus)
- const meters=(n:number)=>Math.max(0,Math.round(n/10)*10)+' m'
+ const meters=(n:number)=>overseas&&n>=1000?Math.round(n/1000).toLocaleString(ja?'ja-JP':'en-SG')+' km':Math.max(0,Math.round(n/10)*10)+' m'
  const distance=info&&(sphere||p.current())?meters(info.distance):''
  // Horizontal bearings only. Reserve one touch target for neighbours sharing a direction.
- const span=82
- const visible=candidates.filter(b=>!plotting&&(sphere?!b.personal&&b.distance<=range:b.id===focus))
+ const visible=candidates.filter(b=>!plotting&&(sphere?!b.personal&&(overseas||b.distance<=range):b.id===focus))
    .map(b=>({...b,offset:delta(b.bearing,view.yaw),x:w*(.5+delta(b.bearing,view.yaw)/span)}))
    .filter(b=>!sphere||Math.abs(b.offset)<=span/2).sort((a,b)=>a.x-b.x)
  const groups:(typeof visible)[]=[]
@@ -288,7 +299,9 @@ export default function Sight(p:Props){
  })
  const next=active&&active.group[(active.group.indexOf(active.b)+1)%active.group.length]
  const ticks=Array.from({length:72},(_,i)=>i*5).filter(a=>Math.abs(delta(a,view.yaw))<=span/2)
- const status=plotting?tr('Move the map to position the point','地図を動かして位置を合わせる'):message||(sphere&&!gps?tr('From map centre','地図中心から表示'):sphere&&!points.some(Boolean)?tr('Turn to explore','向きを変えて探索'):'')
+ const status=plotting?tr('Move the map to position the point','地図を動かして位置を合わせる'):message||(sg?(Math.abs(turn)>12
+   ?tr('Singapore','シンガポール')+' '+(turn<0?'← ':'→ ')+Math.round(Math.abs(turn))+'°'
+   :tr('Singapore · 5 buildings, spread for clarity','シンガポール · 5件を広げて表示')):sphere&&!gps?tr('From map centre','地図中心から表示'):sphere&&!points.some(Boolean)?tr('Turn to explore','向きを変えて探索'):'')
  const statusReveal=useReveal(status)
  const resumeReveal=useReveal(sphere&&manual?'manual':null)
  const scale=100/Math.cos(centre.lat*Math.PI/180)*512*2**map.getZoom()/40075017
@@ -352,7 +365,9 @@ export default function Sight(p:Props){
    <div className="sight-row sight-top">
     {sphere?icon('camera',tr('Camera','カメラ'),()=>{setCamera(!camera);if(!camera&&manual)follow()},camera):icon('locate',tr('My location','現在地'),p.locate)}
     {sphere?<div>
-      <button onClick={()=>setRange(range===1000?450:1000)}>{range===1000?'1 km':'450 m'}</button> ·{' '}
+      {sg?<button onClick={()=>{
+        request.current++;setManual(true);setCamera(false);p.select(null);msg('');updateYaw(sg.bearing)
+      }} aria-label={tr('Face Singapore','シンガポールの方角を表示')}>SG {Math.round(sg.bearing)%360}°</button>:<button onClick={()=>setRange(range===1000?450:1000)}>{range===1000?'1 km':'450 m'}</button>} ·{' '}
       <span>{String(Math.round(view.yaw)%360).padStart(3,'0')}°</span>
     </div>:<div className="sight-scale">{unit>=1000?unit/1000+' km':Number(unit.toPrecision(2))+' m'}<i style={{width:scale*unit/100}}/></div>}
     {icon('settings',tr('Settings','設定'),()=>{setCamera(false);p.settings()})}
