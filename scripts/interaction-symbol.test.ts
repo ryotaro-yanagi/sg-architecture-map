@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createInteractionSketchSvg, interactionSketchPath, interactionStroke, interactionDotRadius } from '../src/interactionSymbol.ts'
+import { createInteractionSketchSvg, interactionSketchPath, interactionStroke, interactionDotRadius, graphicInk, inkTextureMarkup } from '../src/interactionSymbol.ts'
 import { createInteractionStudyTokens, interactionBaseColors, cloneColorTokens, defaultColorTokens, contrastRatio } from '../src/colorTokens.ts'
 
 test('ordinary symbol is one centered solid dot; selection adds one unfilled outline', () => {
@@ -47,4 +47,18 @@ test('soft polychromy preserves related geographic tones and shared interaction 
     assert.ok(contrastRatio(key,paper)>=4.5)
   }
   assert.deepEqual(defaultColorTokens,original)
+})
+
+test('one deterministic ink material covers outlines and filled shapes', () => {
+  const material = inkTextureMarkup('test-ink')
+  assert.equal(material, inkTextureMarkup('test-ink'))
+  assert.match(material, /filterUnits="userSpaceOnUse"/)
+  assert.match(material, /feTurbulence/)
+  assert.match(material, /feDisplacementMap/)
+  assert.ok(graphicInk.weight < graphicInk.selectionWeight)
+  assert.ok(graphicInk.texture.displacement < graphicInk.weight / 2)
+  const marker = createInteractionSketchSvg(62, 72, true, '#354C4D', '#A44136')
+  assert.ok(marker.includes(inkTextureMarkup('selection-ink')))
+  assert.match(marker, /filter="url\(#selection-ink\)"/)
+  assert.doesNotMatch(createInteractionSketchSvg(31, 36, false, '#354C4D', '#A44136'), /feTurbulence/)
 })

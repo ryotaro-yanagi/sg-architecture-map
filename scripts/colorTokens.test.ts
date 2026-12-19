@@ -127,3 +127,26 @@ test('Day geographic defaults match Glazed Green Study 09', () => {
     buildingOutline: '#E4E2DF',
   })
 })
+
+import { previewPrint, createInteractionStudyTokens as baselinePrint } from '../src/colorTokens.ts'
+
+test('preview inks are opt-in and never mutate the regular map', () => {
+  const before = baselinePrint()
+  for (const name of [null, '', 'default', 'constructor']) assert.equal(previewPrint(name), null)
+  for (const name of ['coast', 'tint', 'signal']) {
+    const proof = previewPrint(name)!
+    for (const mode of ['day', 'night'] as const) {
+      const p = proof.inks[mode], tokens = proof.tokens[mode]
+      assert.equal(tokens.architecture.genericFill, p.explore)
+      assert.equal(tokens.interaction.selectedIndicator, p.explore)
+      const inks = [p.explore, p.trace, p.voices, p.location]
+      assert.equal(new Set(inks).size, 4)
+      for (const ground of Object.values(tokens.geographic)) {
+        for (const ink of inks) assert.ok(contrastRatio(ink, ground) >= 3, [name, mode, ink, ground].join(' '))
+        assert.ok(contrastRatio(p.label, ground) >= 4.5)
+        assert.ok(contrastRatio(p.ink, ground) >= 4.5)
+      }
+    }
+  }
+  assert.deepEqual(before, baselinePrint())
+})

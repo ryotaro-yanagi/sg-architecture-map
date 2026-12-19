@@ -1,11 +1,11 @@
-import { Component, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import Sight from './Sight'
+import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties } from 'react'
 import GenerativeLoading, { BrandMark } from './GenerativeLoading'
-import { ArrowLeft, ArrowRight, ArrowSquareOut, CheckCircle, Cloud, CloudRain, CloudSun, DownloadSimple, Gear, Info, Lightning, MagnifyingGlass, Moon, NavigationArrow, Notebook, ShareNetwork, Sneaker, Sun, X, drawnCategoryPaths, drawnGenericBuildingPath } from './drawnIcons'
+import { ArrowLeft, ArrowRight, ArrowSquareOut, CheckCircle, Cloud, CloudRain, CloudSun, DownloadSimple, Gear, Info, Lightning, MagnifyingGlass, Moon, NavigationArrow, ExploreEyes, VisitTrace, Voices, SoftArrow, NorthMark, ListMark, PlusMark, graphicGlyphs, createSoftArrowSvg, InkPath, InkSvg, graphicInkWeight, ShareNetwork, Sun, X, drawnCategoryPaths, drawnGenericBuildingPath } from './drawnIcons'
 import * as maplibregl from 'maplibre-gl'
-import { mountLocationCharacter } from './locationCharacter'
-import { flushSync } from 'react-dom'
 import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl'
+import coast from './data/share-record-coastline-sla.json'
 import data from './data/buildings.json'
 import { getBuildingCopy, getLocaleFromPath, localeHref, translations } from './i18n'
 import type { ErrorInfo, ReactNode, RefObject } from 'react'
@@ -13,10 +13,10 @@ import type { Locale, Translation } from './i18n'
 import { parseWeatherPayloads } from './weather'
 import type { WeatherState } from './weather'
 import ColorLabPanel from './ColorLabPanel'
-import { cloneColorTokens, colorTokenCssVariables, createInteractionStudyTokens, softPolychromy, readColorLabDraft, saveColorLabDraft } from './colorTokens'
+import { cloneColorTokens, colorTokenCssVariables, createInteractionStudyTokens, previewPrint, softPolychromy, readColorLabDraft, saveColorLabDraft } from './colorTokens'
 import type { ArchitectureColorTokens, ColorSchemeTokens, ColorTokens } from './colorTokens'
 import { categoryColor, getMapCategory, mapCategories } from './buildingCategories'
-import { createInteractionSketchSvg, interactionStroke } from './interactionSymbol'
+import { createInteractionSketchSvg, interactionSketchPath } from './interactionSymbol'
 import { applySingaporeFocus } from './singaporeFocus'
 import { applyRailStationLabels, getCartographyStudyCamera, getCartographyReviewZoom, snapshotCartographyLayers, railStationLabelLayerId } from './cartographyRail'
 import { applyMrtPilotAppearance, installMrtPilot, isMrtPilotEnabled } from './mrtPilot'
@@ -26,6 +26,13 @@ import { perspectives, getPerspectiveIds, getPerspectiveEvidence } from './persp
 import type { PerspectiveId } from './perspectives'
 import { addInitialVisitDate, createArchitectureRecordGroups, getWantToVisitBuildings } from './architectureRecord'
 import { collectionStateStore } from './collection'
+import { canMarkDirectly, createExperienceFeatures, readMapVoices, writeMapVoices, VOICE_LIMIT, VOICE_TEXT_LIMIT, PLACE_TITLE_LIMIT } from './mapExperience'
+import type { ExperienceMode, MapVoice } from './mapExperience'
+import type { BuildingCollectionState } from './collectionState'
+import { advancePlace, visiblePlaceOrder, type InstrumentMode } from './instrumentNavigation'
+import { InstrumentTool } from './InstrumentTool'
+import { InkLayer, MarkerInk, flagPath } from './InkLayer'
+
 import type { CollectionUpdate } from './collection'
 import { canShareRecordFile, createShareRecordFile, generateShareRecordPng, SHARE_RECORD_FILENAME } from './shareRecordExport'
 
@@ -107,6 +114,29 @@ type RestoredMapState = {
 
 const buildings = data.buildings as unknown as Building[]
 // Main island, Sentosa and Pulau Ubin; peripheral southern islands are outside this overview.
+const cityHall: Coordinates = [103.8524408, 1.2932059]
+function areaZoom(width: number, span=2400) {
+  return Math.min(14.5, Math.max(12.5, Math.log2(40075017 * width / (512 * span))))
+}
+
+// Work locally with the four island outlines already licensed for the map.
+function onMappedLand([x,y]: Coordinates) {
+  const [west,south,east,north] = coast.bbox
+  if (!(x>=west && x<=east && y>=south && y<=north)) return false
+  function inside(ring:number[][]) {
+    let hit=false
+    for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+      const [a,b]=ring[i], [c,d]=ring[j]
+      if((b>y)!==(d>y) && x < a+(c-a)*(y-b)/(d-b)) hit=!hit
+    }
+    return hit
+  }
+  return coast.features.some(({geometry:g})=>{
+    const parts=(g.type==='Polygon'?[g.coordinates]:g.coordinates) as number[][][][]
+    return parts.some(([outer,...holes])=>inside(outer)&&!holes.some(inside))
+  })
+}
+
 const overviewBounds: [[number, number], [number, number]] = [[103.62, 1.205], [104.085, 1.465]]
 const overviewPadding = { top: 132, right: 18, bottom: 100, left: 18 }
 const mapStateKey = 'sgm-language-map-state'
@@ -536,10 +566,15 @@ const applyMapStructure = (map: MapLibreMap) => {
     }
     if (id === 'tunnel_path_pedestrian') setPaint(map, id, 'line-opacity', 0.45)
   })
-  // Restore named rail stations only; retain the general POI suppression.
-  applyRailStationLabels(map)
+  // Station graphics are off on the integrated architecture map.
+  if(showRail())applyRailStationLabels(map)
+  else for(const layer of layers){
+    if(/railway|_(major|transit)_rail|poi_transit/.test(layer.id))
+      map.setLayoutProperty(layer.id,'visibility','none')
+  }
 }
 
+const showRail=()=>isMrtNetworkEnabled(window.location.search)||isMrtPilotEnabled(window.location.search)
 const applyMapColors = (map: MapLibreMap, palette: MapPalette) => {
   setPaint(map, 'background', 'background-color', palette.background)
   setPaint(map, 'park', 'fill-color', palette.park)
@@ -582,6 +617,18 @@ const applyMapColors = (map: MapLibreMap, palette: MapPalette) => {
 }
 const applyMapTheme = (map: MapLibreMap, tokens: ColorSchemeTokens, nightPreview = false, interactionStudy = false) => {
   const palette = mapPaletteFromTokens(tokens)
+  const sightMap=interactionStudy
+  if(sightMap) Object.assign(palette,nightPreview ? {
+    background:'#182631',residential:'#1d2c37',building:'#31434f',buildingOutline:'#405461',
+    water:'#0b1823',waterway:'#0c1c28',park:'#203936',wood:'#213d39',grass:'#223935',
+    roadMinor:'#455969',roadMajor:'#506675',roadMotorway:'#566e7e',roadCasing:'#21323f',
+    label:'#c4d4dc',labelSecondary:'#acc0cd',labelWater:'#92b6c9',labelHalo:'#182631'
+  } : {
+    background:'#e5eaed',residential:'#dce3e7',building:'#c3cdd3',buildingOutline:'#afbec6',
+    water:'#abc9d6',waterway:'#a0c1d0',park:'#d2e2da',wood:'#c8dcd2',grass:'#d5e4dc',
+    roadMinor:'#f9fbfc',roadMajor:'#ffffff',roadMotorway:'#ffffff',roadCasing:'#d5dee3',
+    label:'#394f5e',labelSecondary:'#536875',labelWater:'#365a6d',labelHalo:'#f5f9fb'
+  })
   applyMapColors(map, palette)
   // Day: use the chosen landcover palette directly, without Liberty's inherited alpha blending.
   // Night keeps its previous softer landcover opacity until its palette is evaluated separately.
@@ -594,7 +641,7 @@ const applyMapTheme = (map: MapLibreMap, tokens: ColorSchemeTokens, nightPreview
     setPaint(map, 'park', 'fill-opacity', 1)
     setPaint(map, 'landcover_wood', 'fill-opacity', 1)
     setPaint(map, 'landcover_grass', 'fill-opacity', 1)
-    ;['landuse_hospital', 'landuse_school'].forEach(id => setPaint(map, id, 'fill-color', palette.building))
+    ;['landuse_hospital', 'landuse_school'].forEach(id => setPaint(map, id, 'fill-color', sightMap ? palette.residential : palette.building))
   }
   if (map.getLayer('building-pins')) {
     map.setLayoutProperty('building-pins', 'icon-image', ['concat', nightPreview ? 'building-pin-night-' : 'building-pin-day-', ['coalesce', ['get', 'mapCategory'], 'fallback']])
@@ -671,6 +718,22 @@ const applyMapTheme = (map: MapLibreMap, tokens: ColorSchemeTokens, nightPreview
       setPaint(map, id, 'text-halo-blur', 1)
     })
   }
+  if(sightMap){
+    // Districts orient the overview. At walking scale, let street names lead.
+    for(const id of ['label_neighbourhood','label_suburb','label_village','label_town']){
+      setPaint(map,id,'text-opacity',['interpolate',['linear'],['zoom'],13,1,15,.72,17,.44,18,0])
+    }
+    setPaint(map,'highway-name-major','text-opacity',['interpolate',['linear'],['zoom'],12.5,.45,14.5,1])
+    setPaint(map,'highway-name-minor','text-opacity',['interpolate',['linear'],['zoom'],15.5,.55,17,1])
+    for(const id of ['road_path_pedestrian','bridge_path_pedestrian']){
+      setPaint(map,id,'line-color',nightPreview?'#708696':'#a1afb7')
+      setPaint(map,id,'line-opacity',0.75)
+    }
+    for(const id of ['highway-name-major','highway-name-minor']){
+      setPaint(map,id,'text-halo-width',1.4)
+      setPaint(map,id,'text-halo-blur',0.25)
+    }
+  }
   if (!map.getLayer('building-labels')) return
   map.setPaintProperty('building-labels', 'text-color', tokens.typography.architectureLabel)
   map.setPaintProperty('building-labels', 'text-halo-color', palette.labelHalo)
@@ -693,6 +756,36 @@ const readRestoredMapState = (): RestoredMapState | null => {
     return state
   } catch {
     return null
+  }
+}
+
+// The exact toolbar geometry is painted onto the map in the same ink.
+// Tiny map marks keep the drawn path, without a raster texture filter.
+const installExperienceMarks = (map: MapLibreMap, color: string) => {
+  for (const [id, glyph] of [['sgm-saved-mark','saved'],['sgm-visited-mark','trace']] as const) {
+    const canvas = document.createElement('canvas')
+    canvas.width = 72
+    canvas.height = 72
+    const ctx = canvas.getContext('2d')
+    if (!ctx) continue
+    ctx.scale(3,3)
+    ctx.strokeStyle = color
+    ctx.lineWidth = graphicInkWeight
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    ctx.fillStyle = color
+    // The master shapes are drawn on a 32-unit canvas, scaled to 24 for map symbols.
+    ctx.scale(.75,.75)
+    for (const shape of graphicGlyphs[glyph]) {
+      ctx.save()
+      if (glyph === 'trace') { ctx.translate(16,16); ctx.rotate(-13*Math.PI/180); ctx.translate(-16,-16) }
+      if (shape.mode === 'fill') ctx.fill(new Path2D(shape.d),'evenodd')
+      else ctx.stroke(new Path2D(shape.d))
+      ctx.restore()
+    }
+    const image = ctx.getImageData(0,0,72,72)
+    if (map.hasImage(id)) map.updateImage(id,image)
+    else map.addImage(id,image,{pixelRatio:3})
   }
 }
 
@@ -737,6 +830,60 @@ class WeatherBoundary extends Component<{ children: ReactNode }, { hasError: boo
   }
 }
 
+// Geographic bearings, independent of the map's rotation. Keep a candidate a
+// little longer than it takes to acquire it, including across magnetic north.
+type LookPhase = 'off'|'waiting'|'live'|'held'
+function compassAngle(e:DeviceOrientationEvent, screenAngle:number) {
+  const {webkitCompassHeading:h,webkitCompassAccuracy:a}=e as DeviceOrientationEvent & {
+    webkitCompassHeading?:number; webkitCompassAccuracy?:number
+  }
+  const raw=typeof h==='number' && h>=0 && !(typeof a==='number' && a<0)
+    ? h : e.absolute && e.alpha!==null ? 360-e.alpha : NaN
+  return (raw+screenAngle+360)%360
+}
+// Pupil travel follows the shape of the two ink openings. Angles are
+// clockwise from the top of the screen, after subtracting map rotation.
+function aimEyes(button:HTMLButtonElement|null, degrees:number|null) {
+  if(!button)return
+  if(degrees===null || window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    button.style.removeProperty('--eye-x')
+    button.style.removeProperty('--eye-y')
+    return
+  }
+  const rad=degrees*Math.PI/180
+  button.style.setProperty('--eye-x',(1.18*Math.sin(rad)).toFixed(2)+'px')
+  button.style.setProperty('--eye-y',(-2.52*Math.cos(rad)).toFixed(2)+'px')
+}
+const nearLimit=450, farLimit=1000
+// Keep the map ink strongest between the reader and the street ahead.
+// The mask belongs to the basemap, never to buildings, labels or controls.
+function focusStreet(map:MapLibreMap,origin:Coordinates,heading:number) {
+  const {x,y}=map.project(origin)
+  const rad=(heading-map.getBearing())*Math.PI/180
+  const el=map.getContainer()
+  const offset=el.clientWidth*.195
+  el.style.setProperty('--street-x',(x+offset*Math.sin(rad)).toFixed(1)+'px')
+  el.style.setProperty('--street-y',(y-offset*Math.cos(rad)).toFixed(1)+'px')
+}
+function lookAhead(origin:Coordinates, heading:number, previous:Set<string>, visible:Set<string>, preferred:string|null) {
+  const hits=buildings.flatMap(({id,coordinates:[lng,lat]})=>{
+    if(!visible.has(id))return []
+    const x=(lng-origin[0])*111320*Math.cos(origin[1]*Math.PI/180)
+    const y=(lat-origin[1])*110575
+    const distance=Math.hypot(x,y)
+    const bearing=Math.atan2(x,y)*180/Math.PI
+    const delta=Math.abs((bearing-heading+540)%360-180)
+    if(distance<1 || distance>farLimit || delta>(previous.has(id)?32:22))return []
+    return [{id,distance,bearing,far:distance>nearLimit,score:delta+distance/60-(preferred===id?8:0)}]
+  }).sort((a,b)=>Number(a.far)-Number(b.far)||a.score-b.score)
+  return {
+    ids:new Set(hits.map(h=>h.id)),
+    distant:new Set(hits.filter(h=>h.far).map(h=>h.id)),
+    pages:hits.map(({id,distance,bearing})=>({id,bearing,meters:Math.max(10,Math.round(distance/10)*10)})),
+    best:hits[0]??null
+  }
+}
+
 function App() {
   const locale = useMemo(getLocaleFromPath, [])
   const t = translations[locale]
@@ -746,9 +893,8 @@ function App() {
   const mapContainer = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
   const userMarkerRef = useRef<maplibregl.Marker | null>(null)
-  const userMarkerZoomCleanupRef = useRef<(() => void) | null>(null)
+
   const selectedMarkerRef = useRef<maplibregl.Marker | null>(null)
-  const detailBackRef = useRef<HTMLButtonElement>(null)
   const visitTriggerRef = useRef<HTMLButtonElement>(null)
   const notebookTriggerRef = useRef<HTMLButtonElement>(null)
   const searchTriggerRef = useRef<HTMLButtonElement>(null)
@@ -767,11 +913,8 @@ function App() {
   const searchInputRef = useRef<HTMLInputElement>(null)
   const previewSurfaceRef = useRef<HTMLDivElement>(null)
   const previewContentRef = useRef<HTMLDivElement>(null)
-  const detailContentRef = useRef<HTMLDivElement>(null)
   const previewReleaseAnimationRef = useRef<Animation | null>(null)
   const previewReleaseTargetRef = useRef<string | null>(null)
-  const panelDepthAnimationsRef = useRef<Animation[]>([])
-  const panelDepthTransitionIdRef = useRef(0)
   const [selectedId, setSelectedId] = useState<string | null>(requestedSelectedId ?? restoredState?.selectedId ?? null)
   const [expanded, setExpanded] = useState(getRequestedExpandedState() ?? restoredState?.expanded ?? false)
   const selectedIdRef = useRef(selectedId)
@@ -781,7 +924,36 @@ function App() {
   const [query, setQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState<MapCategory[]>([])
   const [perspectiveFilter, setPerspectiveFilter] = useState<PerspectiveId[]>([])
-  const [categoryMode, setCategoryMode] = useState<'perspectives' | 'types'>('perspectives')
+  const [categoryMode, setCategoryMode] = useState<'perspectives' | 'types'>('types')
+  const [experienceMode, setExperienceMode] = useState<ExperienceMode>('explore')
+  const [instrumentFocusId,setInstrumentFocusId] = useState<string|null>(null)
+
+  const [instrumentGaze,setInstrumentGaze] = useState(0)
+  const [instrumentUndo,setInstrumentUndo] = useState<
+    {kind:'mark'; id:string; field:'saved'|'visited'; before:BuildingCollectionState; after:BuildingCollectionState}
+    | {kind:'voice'; before:MapVoice[]; after:MapVoice[]}
+    | null>(null)
+  const experienceModeRef = useRef(experienceMode)
+  experienceModeRef.current = experienceMode
+  const experienceSnapshot = useSyncExternalStore(collectionStateStore.subscribe, collectionStateStore.getSnapshot, collectionStateStore.getSnapshot)
+  const [mapVoices, setMapVoices] = useState<MapVoice[]>(() => {
+    try { return readMapVoices(window.localStorage) } catch { return [] }
+  })
+  const mapVoicesRef = useRef(mapVoices)
+  mapVoicesRef.current = mapVoices
+  const [voiceDraft, setVoiceDraft] = useState<MapVoice | null>(null)
+  const voiceDraftRef = useRef(voiceDraft)
+  voiceDraftRef.current = voiceDraft
+  const [voiceError, setVoiceError] = useState(false)
+  const [voiceIndexOpen, setVoiceIndexOpen] = useState(false)
+  const voiceToolRef = useRef<HTMLButtonElement>(null)
+  const voiceIndexTriggerRef = useRef<HTMLButtonElement>(null)
+  const voiceIndexPanelRef = useRef<HTMLElement>(null)
+
+  const voiceEditing = voiceDraft !== null
+  useEffect(() => {
+    if (voiceIndexOpen) voiceIndexPanelRef.current?.querySelector<HTMLButtonElement>('button')?.focus({preventScroll:true})
+  },[voiceIndexOpen])
   const [searchOpen, setSearchOpen] = useState(false)
   const [textSearch, setTextSearch] = useState(false)
   const [collectionOpen, setCollectionOpen] = useState(getRequestedCollectionState)
@@ -806,8 +978,13 @@ function App() {
     [],
   )
   const interactionStudy = !colorLabEnabled
+  const print = useMemo(() =>
+    interactionStudy && (import.meta.env.DEV || __SGM_VERCEL_PREVIEW__)
+      ? previewPrint(new URLSearchParams(window.location.search).get('inks'))
+      : null, [interactionStudy])
+  const inks = print?.inks[activeScheme]
   const [colorTokens, setColorTokens] = useState<ColorTokens>(() =>
-    interactionStudy ? createInteractionStudyTokens() : colorLabEnabled ? readColorLabDraft() : cloneColorTokens(),
+    interactionStudy ? (print?.tokens ?? createInteractionStudyTokens()) : colorLabEnabled ? readColorLabDraft() : cloneColorTokens(),
   )
   useEffect(() => {
     if (colorLabEnabled) saveColorLabDraft(colorTokens)
@@ -824,6 +1001,30 @@ function App() {
 
   const selected = buildings.find((building) => building.id === selectedId) ?? null
   const surfaceState = collectionOpen ? 'collection' : expanded ? 'detail' : selected ? 'preview' : searchOpen ? 'search' : 'explore'
+  const activeInstrument:InstrumentMode = experienceMode === 'browse' ? 'explore' : experienceMode
+  const useSight=interactionStudy && surfaceState==='explore' && activeInstrument==='explore' && !voiceEditing
+  const placingPoint=useRef(false)
+  const inSphere=useRef(false)
+  useLayoutEffect(()=>{if(!useSight)inSphere.current=false},[useSight])
+  const sightPlaces=useMemo(()=>[
+    ...buildings.map(b=>{
+      const copy=getBuildingCopy(locale,b.id,b.name)
+      return {id:b.id,name:copy.name,coordinates:b.coordinates,
+        credit:[copy.previewArchitectCredit??copy.architectCredit,b.completionYear].filter(Boolean).join(' · ')}
+    }),
+    ...mapVoices.map(v=>({id:v.id,personal:true,coordinates:v.coordinates,credit:'',name:v.title||v.text.split(/\r?\n/)[0].slice(0,60)|| (locale==='ja'?'自分の点':'My point')}))
+  ],[locale,mapVoices])
+  const detailOrigin = useRef<string|null>(null)
+  const focusRef = useRef(instrumentFocusId)
+  focusRef.current = instrumentFocusId
+  useEffect(()=>{if(selectedId!==detailOrigin.current)detailOrigin.current=null},[selectedId])
+  const cameraRequest = useRef(0)
+  const instrumentTarget = buildings.find(b=>b.id===instrumentFocusId)
+  const reading = activeInstrument === 'explore' ? instrumentTarget : undefined
+  const isSaved = !!reading && !!experienceSnapshot.buildings[reading.id]?.saved
+
+  const savedCount = buildings.filter(b=>experienceSnapshot.buildings[b.id]?.saved).length
+  const visitedCount = buildings.filter(b=>experienceSnapshot.buildings[b.id]?.visited).length
   const results = useMemo(() => {
     const normalizeSearch = (value: string) =>
       value.normalize('NFKC').replace(/[‘’]/g, "'").toLocaleLowerCase(locale)
@@ -859,16 +1060,287 @@ function App() {
     return () => { viewport.removeEventListener('resize', update); viewport.removeEventListener('scroll', update) }
   }, [searchOpen, textSearch])
 
+  const emphasis = useMemo(()=>{
+    if(hasSearchQuery)return new Set(results.map(b=>b.id))
+    if(categoryMode==='perspectives'&&perspectiveFilter.length)
+      return new Set(buildings.filter(b=>getPerspectiveIds(b.id).some(id=>perspectiveFilter.includes(id))).map(b=>b.id))
+    if(categoryMode==='types'&&categoryFilter.length)
+      return new Set(buildings.filter(b=>categoryFilter.includes(getMapCategory(b.buildingType)!)).map(b=>b.id))
+    return null
+  },[categoryFilter,perspectiveFilter,categoryMode,hasSearchQuery,results])
+  const [look,setLook]=useState<LookPhase>('off')
+  const [ahead,setAhead]=useState<Set<string>>(new Set())
+  const [distant,setDistant]=useState<Set<string>>(new Set())
+  const [range,setRange]=useState(0)
+  // The last compass sample is also the reading order once the eye closes.
+  const pagesRef=useRef<{id:string;meters:number;bearing:number}[]>([])
+  const [arrival,setArrival]=useState<Coordinates|null>(null)
+  const glanced=useRef(false)
+  const lookSession=useRef(0)
+  // MapLibre installs its click handler once. Use the same committed action
+  // as the eye button, without capturing the initial compass state.
+  const scanTap=useRef<(() => void)|null>(null)
+  const lookFilter=useRef(emphasis)
+  lookFilter.current=emphasis
+  const looking=look==='live'||look==='held'
+  const ja=locale==='ja'
+  const compassMissing=ja?'方位を取得できません。地図の点を選べます。':'Compass unavailable. Tap a point on the map.'
+  const stopLook=useCallback(()=>{
+    ++lookSession.current
+    aimEyes(visitTriggerRef.current,null)
+    setLook('off')
+  },[])
+  function pressEyes(){
+    if(look==='live'){
+      if(range<=0 || !pagesRef.current.length){stopLook();return}
+      ++lookSession.current
+      setLook('held')
+      if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+        visitTriggerRef.current?.querySelector('svg')?.animate?.(
+          [{transform:'scaleY(1)'},{transform:'scaleY(.12)',offset:.38},
+           {transform:'scaleY(.12)',offset:.46},{transform:'scaleY(1)'}],
+          {duration:170,easing:'ease-out'})
+      }
+      return
+    }
+    if(look==='waiting'){stopLook();return}
+    if(!navigator.geolocation || !window.DeviceOrientationEvent){setNotice(compassMissing);return}
+    const session=++lookSession.current
+    aimEyes(visitTriggerRef.current,null)
+    pagesRef.current=[]
+    setRange(0)
+    setAhead(new Set())
+    setLook('waiting')
+    setNotice(null)
+    setInstrumentFocusId(null)
+    // iOS requires the permission request in the tap itself.
+    const sensor=window.DeviceOrientationEvent as typeof DeviceOrientationEvent & {requestPermission?:()=>Promise<string>}
+    async function enable(){
+      try {
+        const permission=await sensor.requestPermission?.()
+        if(session!==lookSession.current)return
+        if(permission && permission!=='granted')throw Error()
+        setLook('live')
+      }catch{
+        if(session===lookSession.current){stopLook();setNotice(compassMissing)}
+      }
+    }
+    void enable()
+  }
+  const lookContext=surfaceState==='explore' && activeInstrument==='explore' && !voiceEditing
+  useEffect(()=>{
+    if(!lookContext){stopLook();return}
+    if(look==='off')return
+    const map=mapRef.current
+    if(!map)return
+    const cancel=()=>stopLook()
+    const hide=()=>{if(document.hidden && look==='live')stopLook()}
+    map.on('dragstart',cancel)
+    const pinch=(e:{originalEvent?:unknown})=>{if(e.originalEvent)cancel()}
+    map.on('zoomstart',pinch)
+    map.on('rotatestart',cancel)
+    document.addEventListener('visibilitychange',hide)
+    return ()=>{
+      map.off('dragstart',cancel)
+      map.off('zoomstart',pinch)
+      map.off('rotatestart',cancel)
+      document.removeEventListener('visibilitychange',hide)
+    }
+  },[look,lookContext,stopLook])
+  useEffect(()=>{
+    if(look==='off'){userMarkerRef.current?.setRotation(0);setRange(0);setAhead(new Set());return}
+    const map=mapRef.current
+    if(!map || look!=='live'||!lookContext)return
+    const session=lookSession.current
+    let disposed=false, position:Coordinates|undefined, heading=NaN, last=0, aligned=false
+    let ids=new Set<string>(), farIds=new Set<string>(), preferred:string|null=null
+    const valid=()=>!disposed && session===lookSession.current
+    const fail=(message:string)=>{if(valid()){stopLook();setNotice(message)}}
+    const timer=window.setTimeout(()=>fail(position?compassMissing:(ja?'現在地を確認できません。':'Location unavailable.')),12000)
+    const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)')
+    function update(){
+      if(!valid()||!position||!Number.isFinite(heading)||!map)return
+      window.clearTimeout(timer)
+      // The tip of the original ink arrow points north-east.
+      userMarkerRef.current?.setRotation(heading-map.getBearing()-45)
+      if(!reduceMotion.matches)focusStreet(map,position,heading)
+      const visible=new Set(getInstrumentOrder(map).filter(id=>!lookFilter.current||lookFilter.current.has(id)))
+      const result=lookAhead(position,heading,ids,visible,preferred)
+      if(!aligned || ids.size!==result.ids.size || [...ids].some(id=>!result.ids.has(id))){
+        ids=result.ids
+        setAhead(ids)
+      }
+      if(!aligned || farIds.size!==result.distant.size || [...farIds].some(id=>!result.distant.has(id))){
+        farIds=result.distant
+        setDistant(farIds)
+      }
+      aimEyes(visitTriggerRef.current,(result.best?.bearing??heading)-map.getBearing())
+      pagesRef.current=result.pages
+      preferred=result.best?.id??null
+      setInstrumentFocusId(preferred)
+      setRange(result.pages[0]?.meters??-1)
+      aligned=true
+    }
+    const orient=(event:DeviceOrientationEvent)=>{
+      const angle=compassAngle(event,window.screen.orientation?.angle??window.orientation??0)
+      if(!valid()||!Number.isFinite(angle)|| (Number.isFinite(heading)&&performance.now()-last<90))return
+      last=performance.now()
+      heading=angle
+      update()
+    }
+    window.addEventListener('deviceorientation',orient)
+    window.addEventListener('deviceorientationabsolute',orient as EventListener)
+    map.on('moveend',update)
+    const watch=navigator.geolocation.watchPosition(({coords})=>{
+      if(!valid())return
+      const point:Coordinates=[coords.longitude,coords.latitude]
+      if(!onMappedLand(point)){fail(ja?'シンガポールの地図上で使えます。':'Available in Singapore.');return}
+      const first=!position
+      position=point
+      if(userMarkerRef.current)userMarkerRef.current.setLngLat(point)
+      else showPosition(map,point)
+      // Fit the outer band once. Turning must never change the scale.
+      if(first)map.jumpTo({center:point,zoom:areaZoom(map.getContainer().clientWidth,farLimit*2.22)})
+      update()
+    },()=>fail(ja?'現在地を確認できません。':'Location unavailable.'),{enableHighAccuracy:true,maximumAge:10000,timeout:10000})
+    return ()=>{
+      disposed=true
+      window.clearTimeout(timer)
+      navigator.geolocation.clearWatch(watch)
+      map.getContainer().style.removeProperty('--street-x')
+      map.getContainer().style.removeProperty('--street-y')
+      window.removeEventListener('deviceorientation',orient)
+      window.removeEventListener('deviceorientationabsolute',orient as EventListener)
+      map.off('moveend',update)
+    }
+  },[look,lookContext,stopLook,compassMissing,ja])
+  const scanning=lookContext && (look==='waiting'||look==='live')
+  useLayoutEffect(()=>{
+    scanTap.current=scanning?pressEyes:null
+    return ()=>{scanTap.current=null}
+  })
+  // A single glance after first location acquisition, only when there
+  // really is a nearby building in view. Never interrupt a map gesture.
+  useEffect(()=>{
+    const map=mapRef.current,eye=visitTriggerRef.current
+    if(!map || !eye || !arrival || glanced.current || !lookContext || look!=='off'
+      || initialMapState!=='hidden' || instrumentTarget || window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+    let motion:Animation|undefined
+    function cancel(){
+      window.clearTimeout(timer)
+      motion?.cancel()
+    }
+    const timer=window.setTimeout(()=>{
+      if(!map || !eye || !arrival || map.isMoving() || document.hidden)return
+      const origin=map.project(arrival), here=maplibregl.LngLat.convert(arrival)
+      const visible=new Set(getInstrumentOrder(map))
+      const nearest=buildings.filter(b=>visible.has(b.id) && (!lookFilter.current||lookFilter.current.has(b.id)))
+        .map(b=>({p:map.project(b.coordinates),meters:here.distanceTo(maplibregl.LngLat.convert(b.coordinates))}))
+        .filter(b=>b.meters<=farLimit && b.meters>1).sort((a,b)=>a.meters-b.meters)[0]
+      const pupils=eye.querySelector('.instrument-pupils')
+      if(!nearest||!pupils)return
+      glanced.current=true
+      const angle=Math.atan2(nearest.p.y-origin.y,nearest.p.x-origin.x)
+      const toward='translate('+(1.18*Math.cos(angle))+'px,'+(2.52*Math.sin(angle))+'px)'
+      motion=pupils.animate([
+        {transform:'translate(0,0)'},{transform:toward,offset:.18},
+        {transform:toward,offset:.69},{transform:'translate(0,0)'}
+      ],{duration:1050,easing:'ease-in-out'})
+    },950)
+    map.on('dragstart',cancel)
+    map.on('zoomstart',cancel)
+    return ()=>{cancel();map.off('dragstart',cancel);map.off('zoomstart',cancel)}
+  },[arrival,initialMapState,lookContext,look,instrumentTarget])
+  const farFocus=!!reading && distant.has(reading.id)
+  const scanName=scanning && reading?getBuildingCopy(locale,reading.id,reading.name).name:''
+  const pageCount=look==='held'?pagesRef.current.length:0
+  const pageNumber=pageCount?pagesRef.current.findIndex(p=>p.id===instrumentFocusId)+1:0
+  const eyeLabel=look==='live' && range>0 ? (ja?'タップで方向を固定':'Tap to lock direction')
+    :look==='held' ? (pageCount>1
+      ? (ja?'左右になぞって建築を切替、タップで追従を再開':'Swipe to browse matches, tap to resume compass')
+      : (ja?'追従を再開':'Resume compass'))
+    :look!=='off' ? (ja?'探索を終了':'Exit compass')
+    : (ja?'向いている方向の建築を探す':'Find buildings ahead')
+  const lookStatus=look==='waiting'||(look==='live'&&!range)?(ja?'方位を確認中…':'Finding direction…'):
+    looking ? (look==='held'?(ja?'固定':'Locked'):(ja?'前方':'Ahead'))+' · '+
+      (range>0?(ja?'約 ':'~')+range+' m'+(pageCount>1?' · '+pageNumber+'/'+pageCount:''):(ja?'候補なし':'No matches')):''
+
+
   useEffect(() => {
     const map = mapRef.current
-    if (!map) return
-    const matchingIds = buildings.filter(b => getPerspectiveIds(b.id).some(id => perspectiveFilter.includes(id))).map(b => b.id)
-    const opacity = categoryMode === 'perspectives' ? (perspectiveFilter.length ? ['case', ['in', ['get', 'id'], ['literal', matchingIds]], 1, 0.18] : 1) : (categoryFilter.length ? ['case', ['in', ['get', 'mapCategory'], ['literal', categoryFilter]], 1, 0.18] : 1)
-    setPaint(map, 'building-dots', 'circle-opacity', opacity)
-    setPaint(map, 'building-dots', 'circle-stroke-opacity', opacity)
-    setPaint(map, 'building-pins', 'icon-opacity', opacity)
-    setPaint(map, 'building-labels', 'text-opacity', opacity)
-  }, [categoryFilter, perspectiveFilter, categoryMode, initialMapState])
+    const source = map?.getSource('sgm-experience') as GeoJSONSource | undefined
+    if (!map || !source) return
+    const features = createExperienceFeatures(experienceMode, buildings, experienceSnapshot, mapVoices.map(v=>({...v,text:v.title??''})))
+    if (experienceMode === 'voices' && voiceDraft) {
+      features.features.push({type:'Feature',geometry:{type:'Point',coordinates:voiceDraft.coordinates},properties:{kind:'voice-draft'}})
+    }
+    source.setData(features)
+    installExperienceMarks(map,activeColorTokens.interaction.selectedIndicator)
+    setPaint(map,'sgm-trace-line','line-color',activeColorTokens.interaction.selectedIndicator)
+    setPaint(map,'sgm-voice-dot','circle-color',activeColorTokens.interaction.selectedIndicator)
+    setPaint(map,'sgm-voice-label','text-color',activeColorTokens.interaction.identity)
+    setPaint(map,'sgm-voice-label','text-halo-color',activeColorTokens.neutral.canvas)
+    setPaint(map,'sgm-voice-draft','circle-stroke-color',activeColorTokens.interaction.selectedIndicator)
+  }, [experienceMode, experienceSnapshot, mapVoices, voiceDraft?.coordinates, initialMapState, activeColorTokens])
+
+  const toggleExperience = (mode: ExperienceMode) => {
+    const next = mode
+    setInstrumentFocusId(null)
+    setExperienceMode(next)
+    setVoiceIndexOpen(false)
+    setVoiceDraft(null)
+    setNotice(null)
+    setVoiceError(false)
+    setSearchOpen(false)
+    setTextSearch(false)
+    setQuery('')
+    setCategoryFilter([])
+    setPerspectiveFilter([])
+    searchInputRef.current?.blur()
+  }
+  const persistPlaces=(next:MapVoice[])=>{
+    try{
+      if(!writeMapVoices(window.localStorage,next))throw Error('storage')
+      setInstrumentUndo({kind:'voice',before:mapVoicesRef.current,after:next})
+      mapVoicesRef.current=next
+      setMapVoices(next)
+      return true
+    }catch{
+      if(voiceDraftRef.current)setVoiceError(true)
+      else setNotice(t.collectionSaveError)
+      return false
+    }
+  }
+  const startVoice = (coordinates: Coordinates, existing?: MapVoice, quick=false) => {
+    setVoiceError(false)
+    setNotice(null)
+    setVoiceIndexOpen(false)
+    if(existing){setVoiceDraft(existing);return}
+    if(mapVoicesRef.current.length >= VOICE_LIMIT){
+      setNotice(locale==='ja'?'自分の点は80件までです':'Maximum of 80 personal places')
+      return
+    }
+    const place={id:crypto.randomUUID?.() ?? Date.now()+'-'+Math.random(),coordinates,title:'',text:''}
+    if(!persistPlaces([...mapVoicesRef.current,place]))return
+    if(quick)setInstrumentFocusId(place.id)
+    else setVoiceDraft(place)
+    return place.id
+  }
+  const closeVoiceEditor=()=>{
+    setVoiceDraft(null)
+    setVoiceError(false)
+    window.requestAnimationFrame(()=>voiceToolRef.current?.focus({preventScroll:true}))
+  }
+  const saveVoice=(remove=false)=>{
+    if(!voiceDraft)return
+    const edited={...voiceDraft,title:voiceDraft.title?.trim()??'',text:voiceDraft.text.trim()}
+    const next=remove ? mapVoicesRef.current.filter(v=>v.id!==edited.id)
+      : mapVoicesRef.current.map(v=>v.id===edited.id?edited:v)
+    if(persistPlaces(next)){
+      if(interactionStudy)setInstrumentFocusId(remove?null:edited.id)
+      closeVoiceEditor()
+    }
+  }
 
   const openCollection = (tab: CollectionTab) => {
     collectionOriginRef.current = tab
@@ -923,20 +1395,29 @@ function App() {
     setShareOpen(false)
   }
 
+  const showOnMap=(building:Building,keyboard:boolean)=>{
+    setExpanded(false)
+    setSelectedId(null)
+    setSearchOpen(false)
+    setExperienceMode('explore')
+    setQuery('')
+    setTextSearch(false)
+    setInstrumentFocusId(building.id)
+    searchInputRef.current?.blur()
+    window.requestAnimationFrame(()=>{
+      const map=mapRef.current
+      if(map)map.easeTo({center:building.coordinates,zoom:Math.max(14,map.getZoom()),duration:motionDuration(300)})
+      if(keyboard)visitTriggerRef.current?.focus({preventScroll:true})
+    })
+  }
   const chooseCollectionBuilding = (building: Building, keyboardActivated: boolean) => {
     const url = new URL(window.location.href)
-    url.searchParams.delete('view')
-    url.searchParams.delete('collectionTab')
-    url.searchParams.delete('share')
-    url.searchParams.set('selected', building.id)
-    url.searchParams.set('sheet', 'compact')
-    window.history.replaceState({ ...window.history.state, sgmCollection: false, sgmShare: false }, '', url)
-    collectionFocusTargetRef.current = keyboardActivated ? 'preview' : null
+    for(const key of ['view','collectionTab','share','selected','sheet'])url.searchParams.delete(key)
+    window.history.replaceState({ ...window.history.state, sgmCollection:false,sgmShare:false }, '', url)
+    collectionFocusTargetRef.current=null
     setShareOpen(false)
     setCollectionOpen(false)
-    setSelectedId(building.id)
-    setExpanded(false)
-    window.requestAnimationFrame(() => revealBuilding(mapRef.current, building.coordinates))
+    showOnMap(building,keyboardActivated)
   }
 
   const releasePreview = () => {
@@ -980,108 +1461,17 @@ function App() {
     previewReleaseTargetRef.current = null
   }, [selectedId])
 
-  const transitionSurfaceDepth = (toExpanded: boolean, keyboardActivated = false) => {
-    const surface = previewSurfaceRef.current
-    const outgoing = toExpanded ? previewContentRef.current : detailContentRef.current
-    const incoming = toExpanded ? detailContentRef.current : previewContentRef.current
-    if (!surface || !outgoing || !incoming || expandedRef.current === toExpanded) return
-
-    const transitionId = ++panelDepthTransitionIdRef.current
-    panelDepthAnimationsRef.current.forEach(animation => animation.cancel())
-    panelDepthAnimationsRef.current = []
-
-    const first = surface.getBoundingClientRect()
-    const reduced = prefersReducedMotion()
-
-    outgoing.style.opacity = '1'
-    incoming.style.opacity = '0'
-
-    const activeBeforeTransition = document.activeElement
-    flushSync(() => setExpanded(toExpanded))
-    const last = surface.getBoundingClientRect()
-
-    if (keyboardActivated) {
-      window.requestAnimationFrame(() => {
-        if (toExpanded) {
-          detailBackRef.current?.focus({ preventScroll: true })
-        } else {
-          previewContentRef.current?.querySelector<HTMLButtonElement>('.preview-details')?.focus({ preventScroll: true })
-        }
-      })
-    } else if (activeBeforeTransition instanceof HTMLElement && outgoing.contains(activeBeforeTransition)) {
-      activeBeforeTransition.blur()
-    }
-
-    if (reduced) {
-      const outgoingFade = outgoing.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 60,
-        easing: 'linear',
-        fill: 'forwards',
-      })
-      panelDepthAnimationsRef.current = [outgoingFade]
-      outgoingFade.addEventListener('finish', () => {
-        if (panelDepthTransitionIdRef.current !== transitionId) return
-        outgoing.style.removeProperty('opacity')
-        const incomingFade = incoming.animate([{ opacity: 0 }, { opacity: 1 }], {
-          duration: 80,
-          easing: 'linear',
-          fill: 'forwards',
-        })
-        panelDepthAnimationsRef.current = [incomingFade]
-        incomingFade.addEventListener('finish', () => {
-          if (panelDepthTransitionIdRef.current !== transitionId) return
-          incoming.style.removeProperty('opacity')
-          incomingFade.cancel()
-          panelDepthAnimationsRef.current = []
-        }, { once: true })
-      }, { once: true })
-      return
-    }
-
-    const duration = toExpanded ? 280 : 240
-    const shell = surface.animate(
-      panelSpringHeightFrames(first.height, last.height),
-      {
-        duration,
-        easing: 'linear',
-        fill: 'both',
-      },
-    )
-    const outgoingFade = outgoing.animate(
-      [
-        { opacity: 1, offset: 0 },
-        { opacity: 1, offset: 0.12, easing: 'cubic-bezier(.2, 0, 1, .9)' },
-        { opacity: 0, offset: 0.42 },
-        { opacity: 0, offset: 1 },
-      ],
-      {
-        duration,
-        easing: 'linear',
-        fill: 'forwards',
-      },
-    )
-    const incomingFade = incoming.animate(
-      [
-        { opacity: 0, offset: 0 },
-        { opacity: 0, offset: 0.32, easing: 'cubic-bezier(0, 0, .38, .9)' },
-        { opacity: 1, offset: 0.78 },
-        { opacity: 1, offset: 1 },
-      ],
-      {
-        duration,
-        easing: 'linear',
-        fill: 'forwards',
-      },
-    )
-    panelDepthAnimationsRef.current = [shell, outgoingFade, incomingFade]
-
-    shell.addEventListener('finish', () => {
-      if (panelDepthTransitionIdRef.current !== transitionId) return
-      outgoing.style.removeProperty('opacity')
-      incoming.style.removeProperty('opacity')
-      panelDepthAnimationsRef.current.forEach(animation => animation.cancel())
-      panelDepthAnimationsRef.current = []
-    }, { once: true })
+  const closeInformation = (keyboard:boolean) => {
+    const origin=detailOrigin.current
+    if(origin && origin===selectedId){
+      detailOrigin.current=null
+      releasePreview()
+      setInstrumentFocusId(origin)
+    }else setExpanded(false)
+    if(keyboard)window.requestAnimationFrame(()=>{
+      const target=origin?visitTriggerRef.current:previewContentRef.current?.querySelector<HTMLButtonElement>('.preview-details')
+      target?.focus({preventScroll:true})
+    })
   }
 
   useEffect(() => {
@@ -1143,7 +1533,7 @@ function App() {
     if (!map || !map.getLayer('building-pins')) return
     applyMapTheme(map, activeColorTokens, nightPreview, interactionStudy)
     if (interactionStudy) applySingaporeFocus(map, activeColorTokens.geographic.background)
-    if (isMrtNetworkEnabled(window.location.search)) applyMrtNetworkAppearance(map, nightPreview ? 'night' : 'day')
+    if (isMrtNetworkEnabled(window.location.search)) applyMrtNetworkAppearance(map, nightPreview ? 'night' : 'day',colorTokensRef.current)
     else if (isMrtPilotEnabled(window.location.search)) applyMrtPilotAppearance(map, nightPreview ? 'night' : 'day')
   }, [activeColorTokens, nightPreview, interactionStudy])
 
@@ -1172,12 +1562,6 @@ function App() {
     })
     window.history.replaceState({}, '', url)
   }, [colorLabEnabled, locale])
-
-  useEffect(() => {
-    if (expanded) {
-      detailBackRef.current?.closest('.sheet-expanded')?.scrollTo({ top: 0 })
-    }
-  }, [expanded, selectedId])
 
   useEffect(() => {
     if (!mapContainer.current || mapRef.current) return
@@ -1209,7 +1593,9 @@ function App() {
           ? { center: studyCamera.center, zoom: reviewZoom ?? studyCamera.zoom }
           : restoredState
             ? { center: restoredState.center, zoom: restoredState.zoom }
-            : { bounds: overviewBounds, fitBoundsOptions: { padding: overviewPadding, maxZoom: 12 } }),
+            : interactionStudy && !requestedSelectedId
+              ? { center: cityHall, zoom: areaZoom(mapContainer.current.clientWidth) }
+              : { bounds: overviewBounds, fitBoundsOptions: { padding: overviewPadding, maxZoom: 12 } }),
         bearing: restoredState?.bearing ?? 0,
         pitch: 0,
         minPitch: 0,
@@ -1250,9 +1636,6 @@ function App() {
         updateMarkerImages(map, colorTokensRef.current.day.architecture, 'day', () => !disposed, interactionStudy),
         updateMarkerImages(map, colorTokensRef.current.night.architecture, 'night', () => !disposed, interactionStudy),
       ])
-      // Default: approved full MRT network. Use ?mrtNetwork=0 for legacy
-      // railway labels, or ?mrtPilot=1 for the former five-station study.
-      // Never mount both independent variants together.
       if (isMrtNetworkEnabled(window.location.search)) {
         try {
           disposeMrtNetwork = installMrtNetwork(map, colorTokensRef.current, initialScheme)
@@ -1302,11 +1685,22 @@ function App() {
         layout: { 'text-field': ['get', 'name'], 'text-size': 13, 'text-anchor': 'left', 'text-justify': 'auto', 'text-variable-anchor-offset': interactionStudy ? ['left', [1, 0], 'right', [-1, 0], 'bottom', [0, 1], 'top', [0, -1]] : ['left', [1.55, -1.3], 'right', [-1.55, -1.3], 'bottom', [0, -1.7], 'top', [0, 1.7]], 'text-max-width': 12 },
         paint: { 'text-color': initialTokens.typography.architectureLabel, 'text-halo-color': initialTokens.typography.geographicHalo, 'text-halo-width': 1 },
       })
+      installExperienceMarks(map,initialTokens.interaction.selectedIndicator)
+      map.addSource('sgm-experience', { type:'geojson', data: { type:'FeatureCollection', features:[] } })
+      map.addLayer({ id:'sgm-trace-line', type:'line', source:'sgm-experience', filter:['==',['get','kind'],'trace-line'], layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':initialTokens.typography.primary,'line-width':['interpolate',['linear'],['zoom'],9,1.1,13.5,1.5,18,1.8],'line-opacity':.6,'line-dasharray':[1.2,2]} }, 'building-dots')
+      map.addLayer({ id:'sgm-explore-ring', type:'symbol', source:'sgm-experience', filter:['==',['get','kind'],'explore'], layout:{'icon-image':'sgm-saved-mark','icon-size':['interpolate',['linear'],['zoom'],9,.52,13.5,.78,18,1],'icon-overlap':'always','icon-ignore-placement':true,'icon-rotation-alignment':'viewport'} })
+      map.addLayer({ id:'sgm-trace-point', type:'symbol', source:'sgm-experience', filter:['==',['get','kind'],'trace'], layout:{'icon-image':'sgm-visited-mark','icon-size':['interpolate',['linear'],['zoom'],9,.55,13.5,.8,18,1],'icon-overlap':'always','icon-ignore-placement':true,'icon-rotation-alignment':'viewport'} })
+      map.addLayer({ id:'sgm-voice-dot', type:'circle', source:'sgm-experience', filter:['==',['get','kind'],'voice'], paint:{'circle-radius':3,'circle-color':initialTokens.interaction.selectedIndicator} })
+      map.addLayer({ id:'sgm-voice-label', type:'symbol', source:'sgm-experience', minzoom:12.5, filter:['==',['get','kind'],'voice'], layout:{'text-field':['get','text'],'text-size':['interpolate',['linear'],['zoom'],12.5,13,16,15,19,16],'text-variable-anchor':['left','right','top','bottom'],'text-radial-offset':.75,'text-justify':'auto','text-max-width':12,'text-allow-overlap':false,'text-rotation-alignment':'viewport'}, paint:{'text-color':initialTokens.typography.primary,'text-halo-color':initialTokens.neutral.canvas,'text-halo-width':1.2} })
+      map.addLayer({ id:'sgm-voice-draft', type:'circle', source:'sgm-experience', filter:['==',['get','kind'],'voice-draft'], paint:{'circle-radius':12,'circle-opacity':0,'circle-stroke-color':initialTokens.interaction.selectedIndicator,'circle-stroke-width':2} })
       applyMapTheme(map, initialTokens, nightPreviewRef.current, interactionStudy)
+      // Retain hit testing and the original color lab. On the map a single layer owns all architectural marks.
+      if(interactionStudy)for(const id of ['building-dots','building-pins','building-pin-selected','building-labels','sgm-explore-ring','sgm-trace-point','sgm-voice-dot','sgm-voice-draft','sgm-trace-line']){
+        map.setLayoutProperty(id,'visibility','none')
+      }
       applyProductionTypeScaleToMap(map)
-      // Preview: use the same Web font as the interface for map text.
-      // Keep the provider glyphs unchanged when the Web font cannot load.
-      try {
+      // Keep the provider's road and district typography on the integrated map.
+      if (!interactionStudy) try {
         const faces = await document.fonts.load('400 24px "Shantell Sans"', 'Singapore')
         if (!disposed && faces.length > 0 && faces.every(face => face.status === 'loaded')) {
           map.setGlyphs('')
@@ -1340,6 +1734,15 @@ function App() {
       }
 
       map.on('click', (event) => {
+        if (voiceDraftRef.current) return
+        // A map tap during a scan holds the current sighting, even over a
+        // different building. Let MapLibre distinguish taps from drags.
+        if(scanTap.current){scanTap.current();return}
+        if (!selectedIdRef.current&&!collectionOpenRef.current&&experienceModeRef.current!=='browse'){
+          touchInstrument(map,event.point.x,event.point.y,experienceModeRef.current)
+          return
+        }
+
         const currentBuilding = buildings.find((building) => building.id === selectedIdRef.current)
         const currentPoint = currentBuilding ? map.project(currentBuilding.coordinates) : null
         const currentPin = currentBuilding && currentPoint &&
@@ -1349,13 +1752,15 @@ function App() {
             event.point.y <= currentPoint.y)
           ? currentBuilding
           : null
-        const nearest = currentPin ?? buildings
+        const candidates = buildings
           .map((building) => {
             const point = map.project(building.coordinates)
             return { building, distance: Math.hypot(point.x - event.point.x, point.y - event.point.y) }
           })
           .filter(({ distance }) => distance <= 26)
-          .sort((a, b) => a.distance - b.distance)[0]?.building
+          .sort((a, b) => a.distance - b.distance)
+        const nearest = currentPin ?? candidates[0]?.building
+
         if (nearest) {
           // Detail remains nonmodal: map gestures and the current pin keep the
           // record open. In Preview the current pin toggles closed; choosing a
@@ -1408,20 +1813,195 @@ function App() {
     map.on('rotate', syncBearing)
     syncBearing()
     mapRef.current = map
+    // MapLibre consumes the second touch before click on a double-tap.
+    // Keep its normal zoom gesture on open ground, never on a building.
+    const guardZoom = (e:maplibregl.MapTouchEvent|maplibregl.MapMouseEvent)=>{
+      const near=experienceModeRef.current==='voices'||mapVoicesRef.current.some(v=>map.project(v.coordinates).dist(e.point)<=24)||buildings.some(b=>map.project(b.coordinates).dist(e.point)<=24)
+      if(scanTap.current || near) map.doubleClickZoom.disable()
+      else if(!map.doubleClickZoom.isEnabled()) map.doubleClickZoom.enable()
+    }
+    if(interactionStudy){
+      map.on('mousedown',guardZoom)
+      map.on('touchstart',guardZoom)
+    }
+    // Never pull the reader back after they have started using the map.
+    const cancelCamera=()=>{cameraRequest.current++;setLocating(false)}
+    const stage=map.getContainer().parentElement
+    stage?.addEventListener('pointerdown',cancelCamera,true)
+    stage?.addEventListener('wheel',cancelCamera,true)
+    stage?.addEventListener('keydown',cancelCamera,true)
+    let startup:number|undefined
+    if(interactionStudy && !restoredState && !requestedSelectedId && !getRequestedCollectionState()
+      && !new URLSearchParams(window.location.search).has('cartographyPreview')){
+      const before=cameraRequest.current
+      startup=window.setTimeout(()=>{if(!disposed && before===cameraRequest.current) locate(true)},0)
+    }
     return () => {
+      window.clearTimeout(startup)
+      cameraRequest.current++
+      stage?.removeEventListener('pointerdown',cancelCamera,true)
+      stage?.removeEventListener('wheel',cancelCamera,true)
+      stage?.removeEventListener('keydown',cancelCamera,true)
       disposed = true
       disposeCharacterLab?.()
       disposeMrtNetwork?.()
       if (readyTimeout !== undefined) window.clearTimeout(readyTimeout)
       map.off('rotate', syncBearing)
-      userMarkerZoomCleanupRef.current?.()
-      userMarkerZoomCleanupRef.current = null
+
       userMarkerRef.current?.remove()
       selectedMarkerRef.current?.remove()
       map.remove()
       mapRef.current = null
     }
   }, [locale, restoredState, interactionStudy])
+
+  // The instrument reads real on-screen building coordinates, not a separate sample map.
+  // Rebuild the reading order only when the camera settles, never during a swipe.
+  const getInstrumentBounds = (map:MapLibreMap) => {
+    const el=map.getContainer()
+    const w=el.clientWidth,h=el.clientHeight
+    const rect=el.getBoundingClientRect(), stage=el.parentElement
+    const head=stage?.querySelector('.instrument-head')?.getBoundingClientRect()
+    const dock=stage?.querySelector('.instrument-dock')?.getBoundingClientRect()
+    return {left:14,right:w-14,top:head?head.bottom-rect.top+5:12,
+      bottom:dock?dock.top-rect.top-5:h-12}
+
+  }
+  const getInstrumentOrder = (map:MapLibreMap) => visiblePlaceOrder(
+    buildings.map(b=>({id:b.id,...map.project(b.coordinates)})),getInstrumentBounds(map))
+  useEffect(()=>{
+    const map=mapRef.current
+    if(!map||initialMapState==='loading'||initialMapState==='error')return
+    const refresh=()=>{
+      if(inSphere.current)return
+      const ids=getInstrumentOrder(map)
+
+      setInstrumentFocusId(current=>current&&(ids.includes(current)||mapVoicesRef.current.some(v=>v.id===current))?current:null)
+    }
+    refresh()
+    map.on('moveend',refresh)
+    map.on('resize',refresh)
+    return ()=>{map.off('moveend',refresh);map.off('resize',refresh)}
+  },[initialMapState])
+
+  useEffect(()=>{
+    const map=mapRef.current
+    if(!map||initialMapState!=='hidden'||activeInstrument!=='explore'||look!=='off')return
+    let last=map.getCenter().lng
+    const gaze=()=>{
+      if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+      const lng=map.getCenter().lng
+      const dx=instrumentTarget?map.project(instrumentTarget.coordinates).x/map.getContainer().clientWidth-.5:(last-lng)*2**map.getZoom()/220
+      last=lng
+      setInstrumentGaze(Math.max(-1.15,Math.min(1.15,dx*3)))
+    }
+    const settle=()=>{if(instrumentTarget)gaze();else setInstrumentGaze(0)}
+    settle();map.on('move',gaze);map.on('moveend',settle)
+    return ()=>{map.off('move',gaze);map.off('moveend',settle)}
+  },[instrumentTarget,activeInstrument,initialMapState,look])
+
+  const stepInstrument=(direction:1|-1)=>{
+    if(look==='held'){
+      const pages=pagesRef.current
+      if(pages.length<2)return
+      const index=pages.findIndex(page=>page.id===instrumentFocusId)
+      const next=pages[(index+direction+pages.length)%pages.length]
+      aimEyes(visitTriggerRef.current,next.bearing-(mapRef.current?.getBearing()??0))
+      setInstrumentFocusId(next.id)
+      setRange(next.meters)
+      return
+    }
+    if(look!=='off')return
+    stopLook()
+    if(activeInstrument!=='explore'||experienceMode==='browse')toggleExperience('explore')
+    const map=mapRef.current
+    if(!map||map.isMoving())return
+    setInstrumentFocusId(current=>advancePlace(getInstrumentOrder(map),current,direction))
+  }
+  const recordInstrument=(building:Building,mode:'explore'|'trace',desired:boolean)=>{
+    const before=collectionStateStore.getBuildingState(building.id)
+    const field=mode==='trace'?'visited':'saved'
+    if(before[field]===desired)return
+    if(before.visited&&before.visitDate===null)undatedVisitedIdsThisSession.add(building.id)
+    const update=addInitialVisitDate(before,{[field]:desired},new Date(),undatedVisitedIdsThisSession.has(building.id))
+    const result=collectionStateStore.updateBuildingState(building.id,update)
+    if(!result.ok){setNotice(t.collectionSaveError);return}
+    setInstrumentUndo(field==='saved'?null:{kind:'mark',id:building.id,field,before,after:result.state})
+  }
+  const undoInstrument=()=>{
+    if(!instrumentUndo)return
+    if(instrumentUndo.kind==='mark'){
+      const {id,field,before,after}=instrumentUndo
+      const current=collectionStateStore.getBuildingState(id)
+      // Do not overwrite a more recent edit in the existing Collection/detail UI.
+      if(current[field]!==after[field]||(field==='visited'&&current.visitDate!==after.visitDate)){setInstrumentUndo(null);return}
+      const update:CollectionUpdate=field==='visited'?{visited:before.visited,visitDate:before.visitDate}:{saved:before.saved}
+      if(!collectionStateStore.updateBuildingState(id,update).ok){setNotice(t.collectionSaveError);return}
+    }else{
+      if(JSON.stringify(mapVoicesRef.current)!==JSON.stringify(instrumentUndo.after)){setInstrumentUndo(null);return}
+      try{
+        if(!writeMapVoices(window.localStorage,instrumentUndo.before))throw Error('storage')
+        mapVoicesRef.current=instrumentUndo.before;setMapVoices(instrumentUndo.before)
+      }catch{setNotice(t.collectionSaveError);return}
+    }
+    setInstrumentUndo(null)
+  }
+  function touchInstrument(map:MapLibreMap,x:number,y:number,mode:InstrumentMode){
+    if(placingPoint.current)return
+    stopLook()
+    const candidates=buildings.map(building=>{
+      const p=map.project(building.coordinates)
+      return {building,distance:Math.hypot(p.x-x,p.y-y)}
+    }).filter(p=>p.distance<=24).sort((a,b)=>a.distance-b.distance)
+    const nearest=candidates[0]?.building
+    if(mode==='voices'||mode==='explore'){
+      if(voiceIndexPanelRef.current){setVoiceIndexOpen(false);return}
+      const hit=mapVoicesRef.current.map(v=>{
+        const q=map.project(v.coordinates)
+        const linked=buildings.some(b=>b.coordinates[0]===v.coordinates[0]&&b.coordinates[1]===v.coordinates[1])
+        return {v,d:Math.hypot(q.x+(linked?10:0)-x,q.y-(linked?10:0)-y)}
+      }).sort((a,b)=>a.d-b.d)[0]
+      if(hit && hit.d<=16 && (mode==='voices'||!nearest||hit.d<candidates[0].distance)){
+        startVoice(hit.v.coordinates,hit.v)
+        return
+      }
+      if(mode==='voices'){
+        const position=map.unproject([x,y]).wrap()
+        startVoice([position.lng,position.lat])
+        return
+      }
+    }
+    if(mode==='explore'){
+      if(nearest && nearest.id===focusRef.current){
+        detailOrigin.current=nearest.id
+        chooseBuilding(nearest)
+        setExpanded(true)
+        return
+      }
+      if(nearest&&candidates[1]&&candidates[1].distance-candidates[0].distance<7&&map.getZoom()<map.getMaxZoom()-1){
+        setInstrumentFocusId(null)
+        map.easeTo({center:nearest.coordinates,zoom:Math.max(markerSwitchZoom+.5,map.getZoom()+1.6)})
+      }else setInstrumentFocusId(nearest?.id??null)
+      return
+    }
+    setInstrumentFocusId(null)
+    if(nearest&&!canMarkDirectly(map.getZoom(),candidates.map(c=>c.distance),markerSwitchZoom)){
+      if(map.getZoom()<map.getMaxZoom()-.01){
+        map.easeTo({center:nearest.coordinates,zoom:Math.max(markerSwitchZoom+.5,map.getZoom()+1.6)})
+      }else setNotice(locale==='ja'?'建築の点をタップしてください':'Tap the building dot')
+      return
+    }
+    if(mode==='trace'){
+      if(nearest)recordInstrument(nearest,'trace',!collectionStateStore.getBuildingState(nearest.id).visited)
+      return
+    }
+  }
+  const dropInstrument=(x:number,y:number,mode:InstrumentMode)=>{
+    const map=mapRef.current,hit=document.elementFromPoint(x,y)
+    if(!map||map.isMoving()||!hit||!map.getContainer().contains(hit))return
+    const rect=map.getContainer().getBoundingClientRect()
+    touchInstrument(map,x-rect.left,y-rect.top,mode)
+  }
 
   useEffect(() => {
     const map = mapRef.current
@@ -1431,6 +2011,7 @@ function App() {
     selectedMarkerRef.current?.remove()
     selectedMarkerRef.current = null
     const building = buildings.find(item => item.id === selectedId)
+    if(interactionStudy)return
     if (!map || !building) return
 
     // Animate the two visual priorities independently. The normal map symbol
@@ -1548,20 +2129,28 @@ function App() {
 
   useEffect(() => {
     const closeLayer = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
+      if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return
       if (shareOpen) {
         closeShareRecord()
       } else if (collectionOpen) {
         closeCollection()
+      } else if (voiceDraft) {
+        closeVoiceEditor()
+      } else if (voiceIndexOpen) {
+        setVoiceIndexOpen(false)
+        window.requestAnimationFrame(()=>voiceIndexTriggerRef.current?.focus({preventScroll:true}))
       } else if (searchOpen) {
         closeSearch()
       } else if (expanded) {
-        transitionSurfaceDepth(false, true)
+        // The modal dialog owns Escape via its native cancel event.
+        return
+      } else if (experienceMode !== 'browse') {
+        setExperienceMode('browse')
       }
     }
     window.addEventListener('keydown', closeLayer)
     return () => window.removeEventListener('keydown', closeLayer)
-  }, [collectionOpen, expanded, searchOpen, shareOpen])
+  }, [collectionOpen, expanded, searchOpen, shareOpen, voiceDraft, voiceIndexOpen, experienceMode])
 
   useEffect(() => {
     if (!notice) return
@@ -1569,7 +2158,34 @@ function App() {
     return () => window.clearTimeout(timer)
   }, [notice])
 
+  const sightSearch=interactionStudy
+  const finder=useRef<HTMLDialogElement>(null)
+  const [list,setList]=useState<'saved'|'visited'|'points'|null>(null)
+  useLayoutEffect(()=>{
+    if(!searchOpen||!sightSearch)return
+    const el=finder.current
+    el?.showModal()
+    return ()=>el?.close()
+  },[searchOpen,sightSearch])
+  const lists=[
+    ['saved',ja?'行きたい':'Saved',savedCount],
+    ['visited',ja?'行った':'Visited',visitedCount],
+    ['points',ja?'自分の点':'My points',mapVoices.length]
+  ] as const
+  const foundBuildings=searchOpen&&sightSearch&&list!=='points'?(list
+    ?results.filter(b=>experienceSnapshot.buildings[b.id]?.[list])
+    :hasSearchQuery?results:emphasis?results.filter(b=>emphasis.has(b.id)):[]):[]
+  const foundPoints=searchOpen&&sightSearch&&list==='points'?mapVoices.filter(v=>
+    [v.title,v.text].join(' ').normalize('NFKC').toLowerCase().includes(query.trim().normalize('NFKC').toLowerCase())
+  ).reverse():[]
+  const resetFilters=()=>{setCategoryFilter([]);setPerspectiveFilter([])}
   const openSearch = () => {
+    setList(null)
+    if(!sightSearch)setInstrumentFocusId(null)
+    setExperienceMode('browse')
+    setVoiceIndexOpen(false)
+    setVoiceDraft(null)
+    setNotice(null)
     if (searchOpen) { closeSearch(); return }
     setTextSearch(false)
     setSelectedId(null)
@@ -1582,10 +2198,15 @@ function App() {
     searchInputRef.current?.blur()
     setSearchOpen(false)
     setQuery('')
-    window.requestAnimationFrame(() => searchTriggerRef.current?.focus({ preventScroll: true }))
+    setExperienceMode('explore')
+    window.requestAnimationFrame(() => {
+      const trigger=sightSearch?document.querySelector<HTMLButtonElement>('.sight-bottom button:first-child'):searchTriggerRef.current
+      trigger?.focus({preventScroll:true})
+    })
   }
 
   const openSettings = () => {
+    stopLook()
     settingsDialogRef.current?.showModal()
     window.requestAnimationFrame(() => settingsTitleRef.current?.focus({ preventScroll: true }))
   }
@@ -1597,6 +2218,7 @@ function App() {
   }
 
   const chooseBuilding = (building: Building, focusMap = false, keyboardActivated = false) => {
+    setInstrumentFocusId(null)
     if (keyboardActivated) collectionFocusTargetRef.current = 'preview'
     setSelectedId(building.id)
     setExpanded(false)
@@ -1607,6 +2229,12 @@ function App() {
   }
 
   const goHome = () => {
+    setExperienceMode('explore')
+    setInstrumentFocusId(null)
+    setVoiceIndexOpen(false)
+    setVoiceDraft(null)
+    setVoiceError(false)
+    setNotice(null)
     setCategoryFilter([])
     setPerspectiveFilter([])
     setSelectedId(null)
@@ -1631,78 +2259,181 @@ function App() {
     mapRef.current?.easeTo({ bearing: 0, duration: motionDuration(350) })
   }
 
-  const locate = () => {
-    if (!navigator.geolocation) {
-      setNotice(t.locationUnsupported)
-      return
-    }
-    setLocating(true)
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        const location: Coordinates = [coords.longitude, coords.latitude]
-        const map = mapRef.current
-        if (!map) {
-          setLocating(false)
-          setNotice(t.locationFailure)
-          return
-        }
-
-        userMarkerZoomCleanupRef.current?.()
-        userMarkerZoomCleanupRef.current = null
-        userMarkerRef.current?.remove()
-
-        // Same map coordinate and center anchor as the previous marker.
-        // Only the appearance of the marker is replaced.
-        const element = document.createElement('div')
-        element.className = 'user-location-marker'
-        element.setAttribute('aria-label', locale === 'ja'
-          ? '現在地のキャラクター。タップすると反応します'
-          : 'Your current-location character. Tap to interact')
+  function showPosition(map:MapLibreMap,point:Coordinates){
+        const element=document.createElement('div')
+        element.className='user-location-marker user-location-marker--soft-arrow'
+        element.setAttribute('aria-label', locale === 'ja' ? '現在地' : 'Your current location')
         element.setAttribute('role', 'img')
-        const body = document.createElement('div')
-        body.className = 'user-location-blob user-location-blob--character'
-        element.append(body)
-        userMarkerRef.current = new maplibregl.Marker({ element, anchor: 'center' })
-          .setLngLat(location).addTo(map)
+        element.innerHTML = createSoftArrowSvg()
+        userMarkerRef.current=new maplibregl.Marker({ element, anchor: 'center' }).setLngLat(point).addTo(map)
+  }
 
-        try {
-          userMarkerZoomCleanupRef.current = mountLocationCharacter({ map, body })
-        } catch (error) {
-          // If an SVG API is unavailable, keep current location visible rather
-          // than losing the marker; the next location tap can retry.
-          console.error('Location character unavailable; using static location marker', error)
-          body.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46.5" fill="#FF4534" stroke="#FFFFFF" stroke-width="5"/><ellipse cx="39.5" cy="40" rx="4.5" ry="11.5" fill="#FFFFFF"/><ellipse cx="60.5" cy="40" rx="4.5" ry="11.5" fill="#FFFFFF"/></svg>'
-          body.classList.remove('user-location-blob--character')
-          body.style.setProperty('--location-scale', String(Math.min(1, 0.73 + Math.max(0, map.getZoom() - 14) * .07)))
-        }
-
-        const wide = window.matchMedia('(min-width: 720px)').matches
-        map.flyTo({
-          center: location, zoom: Math.max(map.getZoom(), 14),
-          offset: wide ? [210, 0] : [0, -76], duration: motionDuration(700),
-        })
-        setLocating(false)
-        setNotice(t.locationSuccess)
-      },
-      (error) => {
-        setLocating(false)
-        setNotice(error.code === 1 ? t.locationDenied : error.code === 3 ? t.locationTimeout : t.locationFailure)
-      },
-      { enableHighAccuracy: false, timeout: 15000, maximumAge: 30000 },
-    )
+  function locate(automatic=false) {
+    stopLook()
+    const map=mapRef.current
+    if(!map)return
+    const request=++cameraRequest.current
+    const current=()=>request===cameraRequest.current && mapRef.current===map
+    function finish(point?:Coordinates, error?:string) {
+      if(!current() || !map)return
+      setLocating(false)
+      setArrival(point??null)
+      userMarkerRef.current?.remove()
+      userMarkerRef.current=null
+      if(point){
+        showPosition(map,point)
+      }
+      if(point || !automatic){
+        setInstrumentFocusId(null)
+        map.easeTo({center:point??cityHall,zoom:areaZoom(map.getContainer().clientWidth),
+          duration:motionDuration(650),padding:{top:0,left:0,right:0,bottom:0}})
+      }
+      if(!automatic)setNotice(error??null)
+    }
+    if(!navigator.geolocation){finish(undefined,t.locationUnsupported);return}
+    setLocating(true)
+    navigator.geolocation.getCurrentPosition(({coords})=>{
+      const point:Coordinates=[coords.longitude,coords.latitude]
+      if(onMappedLand(point))finish(point)
+      else finish(undefined,locale==='ja'?'現在地を地図の対象範囲で確認できないため、City Hallを表示します。':'Location outside mapped area. Showing City Hall.')
+    },error=>finish(undefined,error.code===1?t.locationDenied:error.code===3?t.locationTimeout:t.locationFailure),
+    {enableHighAccuracy:true,timeout:9000,maximumAge:30000})
   }
 
   return (
     <main
-      className={`app locale-${locale} state-${surfaceState} ${expanded ? 'details-expanded' : ''} ${nightPreview ? 'night-preview' : ''} ${colorLabEnabled ? 'color-lab-active' : ''} ${interactionStudy ? 'interaction-study' : ''}`}
-      style={{ ...colorTokenCssVariables(activeColorTokens), ...(interactionStudy ? { '--interaction-study-ink': activeArchitecture.genericFill, '--interaction-study-stroke': interactionStroke, '--experience-sun': softPolychromy[activeScheme].sun } : {}) } as CSSProperties}
+      data-inks={print?.key}
+      className={`app locale-${locale} state-${surfaceState} ${voiceEditing ? 'is-voice-editing' : ''} ${voiceIndexOpen ? 'is-voice-index' : ''} ${experienceMode !== 'browse' ? 'is-ink-mode' : ''} ${expanded ? 'details-expanded' : ''} ${nightPreview ? 'night-preview' : ''} ${colorLabEnabled ? 'color-lab-active' : ''} ${interactionStudy ? 'interaction-study' : ''}`}
+      style={{ ...colorTokenCssVariables(activeColorTokens), ...(inks ? {
+        '--ink-explore': inks.explore, '--ink-trace': inks.trace,
+        '--ink-voices': inks.voices, '--ink-location': inks.location,
+        '--ink-base': inks.ink,
+      } : {}), ...(interactionStudy ? { '--interaction-study-ink': activeArchitecture.genericFill, '--interaction-study-stroke': graphicInkWeight, '--experience-sun': softPolychromy[activeScheme].sun } : {}) } as CSSProperties}
       aria-busy={initialMapState !== 'hidden'}
     >
-      <div className="sgm-stage">
+      <div className={scanning?'sgm-stage scanning':'sgm-stage'}>
+      {scanning && <style>{`
+        .scanning .map .maplibregl-canvas {
+          --sight-ink:radial-gradient(circle calc(42vw + 8px) at var(--street-x,50%) var(--street-y,50%),
+            #000 0%,rgba(0,0,0,.95) 38%,rgba(0,0,0,.72) 63%,rgba(0,0,0,.33) 100%);
+          -webkit-mask-image:var(--sight-ink);
+          mask-image:var(--sight-ink);
+        }
+        @media (prefers-reduced-motion:reduce) {
+          .scanning .map .maplibregl-canvas {mask-image:none;-webkit-mask-image:none;opacity:.68}
+        }
+        /* Keep the thumb target in its original grid cell while sighting. */
+        .scanning .top-ui, .scanning .instrument-secondary,
+        .scanning .instrument-main-row > :not(.tool-explore) {
+          visibility:hidden; pointer-events:none;
+        }
+        .scanning .instrument-main-row .map-tools {display:none}
+        .scanning .instrument-head {
+          top:max(20px,env(safe-area-inset-top)); display:flex;
+          justify-content:center; align-items:center; height:clamp(88px,14dvh,124px);
+        }
+        .scanning .scan-name {
+          margin:0;max-width:24ch; font:600 clamp(23px,6.8vw,30px)/1.11 var(--font-ui);
+          text-wrap:balance; overflow-wrap:anywhere; text-align:center;
+          color:var(--ink); text-shadow:0 0 2px var(--paper),0 0 4px var(--paper),0 0 7px var(--paper);
+        }
+        .scanning .scan-name[data-long=true] {font-size:clamp(17px,5vw,21px)}
+        .scanning .scan-name span {display:block}
+        .scanning .scan-name[data-far=true] span {opacity:.74}
+        .scanning .scan-name small {display:block;font:450 16px/1.25 var(--font-ui);font-variant-numeric:tabular-nums;margin-top:6px}
+        .scanning .scan-name:lang(ja) {line-break:strict}
+        .scanning .scan-name[data-empty=true] {font-size:17px;font-weight:450}
+        .scanning .user-location-marker--soft-arrow svg {scale:1.2}
+        .scanning .instrument-dock {height:48px;grid-template-rows:0 48px}
+        .scanning .instrument-secondary {min-height:0;overflow:hidden}
+        .scanning .tool-explore > svg {
+          width:46px; height:46px; transform-origin:center; transition:none;
+        }
+        .scanning .scan-hint {
+          position:absolute; bottom:calc(100% + 6px); left:0; right:0;
+          color:var(--ink); text-align:center; pointer-events:none;
+          font:500 16px/1.3 var(--font-ui);
+          text-shadow:0 0 2px var(--paper),0 0 4px var(--paper),0 0 6px var(--paper);
+        }
+        @media (prefers-reduced-motion:no-preference) {
+          @keyframes open-eyes {
+            from {scale:.74}
+            62% {scale:1.075}
+            to {scale:1}
+          }
+          .scanning .tool-explore > svg {animation:open-eyes 230ms cubic-bezier(.2,.72,.32,1) both}
+        }
+        @media (max-height:500px) {
+          .scanning .instrument-head {top:env(safe-area-inset-top);height:52px}
+          .scanning .scan-name {font-size:18px}
+        }
+      `}</style>}
       <div ref={mapContainer} className="map" role="region" aria-label={t.mapLabel} inert={collectionOpen ? true : undefined} />
+      {interactionStudy&&mapRef.current&&(initialMapState==='hidden'||initialMapState==='fading')&&
+        <InkLayer simple={useSight} map={mapRef.current} places={buildings} records={experienceSnapshot} notes={mapVoices} inks={inks}
+          distant={looking && range>0 ? distant : undefined}
+          emphasis={looking && range ? ahead : emphasis} night={nightPreview} editing={voiceEditing}
+          focus={selectedId??(surfaceState==='explore'&&activeInstrument==='explore'?instrumentFocusId:null)}/>}
 
+      {sightSearch&&searchOpen&&<dialog ref={finder} className={'map-finder'+(nightPreview?' night':'')}
+        style={{'--inset':keyboardInset+'px'} as CSSProperties} aria-label={t.searchLabel}
+        onCancel={e=>{e.preventDefault();closeSearch()}}>
+        <header>
+          <button className="finder-close" aria-label={t.cancelSearch} onClick={closeSearch}>×</button>
+          <label>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10.5A7.5 7.5 0 1 1 3 10.5A7.5 7.5 0 1 1 18 10.5 M16 16L21.5 21.5"/></svg>
+            <input ref={searchInputRef} type="search" autoComplete="off" value={query} aria-label={t.searchLabel}
+              placeholder={list==='points'?(ja?'自分の点を検索':'Search my points'):(ja?'建築名・設計者':'Building or architect')}
+              onFocus={()=>setTextSearch(true)} onChange={e=>setQuery(e.target.value)}/>
+          </label>
+        </header>
+        <div className="finder-lists">
+          {lists.map(([id,label,count])=><button key={id} aria-pressed={list===id}
+            onClick={()=>{setList(list===id?null:id);setQuery('');resetFilters()}}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              {id==='saved'?<path d="M5 3H19V21L12 16L5 21Z"/>:id==='visited'?<><circle cx="12" cy="12" r="9"/><path d="M7.5 12L11 15.5L17 9"/></>:<path d="M12 3L21 12L12 21L3 12Z"/>}
+            </svg>
+            {label}<small>{count}</small>
+          </button>)}
+        </div>
+        <div className="finder-body" key={(list??'all')+query}>
+          {!list&&!hasSearchQuery&&<>
+            <div className="finder-modes">
+              <button aria-pressed={categoryMode==='types'} onClick={()=>setCategoryMode('types')}>{ja?'用途':'Building types'}</button>
+              <button aria-pressed={categoryMode==='perspectives'} onClick={()=>setCategoryMode('perspectives')}>{ja?'視点':'Perspectives'}</button>
+            </div>
+            <div className="finder-filters">
+              {categoryMode==='types'?mapCategories.map((id,i)=><button key={id} aria-pressed={categoryFilter.includes(id)}
+                onClick={()=>setCategoryFilter(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id])}>
+                {(ja?['文化・公共','複合用途','商業','教育','宿泊','住宅']:['Civic & culture','Mixed use','Commercial','Education','Hospitality','Residential'])[i]}
+              </button>):perspectives.map(p=><button key={p.id} aria-pressed={perspectiveFilter.includes(p.id)}
+                onClick={()=>setPerspectiveFilter(old=>old.includes(p.id)?old.filter(x=>x!==p.id):[...old,p.id])}>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d={p.path}/></svg>{p[locale]}
+              </button>)}
+            </div>
+            {emphasis&&<button className="finder-link" onClick={resetFilters}>{ja?'絞り込みを解除':'Clear filters'}</button>}
+          </>}
+          {(list||hasSearchQuery||emphasis)?<p role="status">{foundBuildings.length+foundPoints.length
+            ?t.resultCount(foundBuildings.length+foundPoints.length):!hasSearchQuery&&list==='points'?(ja?'地図の＋から点を追加できます。':'Use + on the map to add a point.'):!hasSearchQuery&&list==='saved'?t.emptyWantToVisit:!hasSearchQuery&&list==='visited'?t.emptyVisited:t.noResults}</p>:null}
+          {foundBuildings.map(b=>{
+            const copy=getBuildingCopy(locale,b.id,b.name)
+            return <button className="finder-result" key={b.id} onClick={e=>{resetFilters();showOnMap(b,e.detail===0)}}>
+              <span>{copy.name}<small>{[copy.previewArchitectCredit??copy.architectCredit,b.completionYear].filter(Boolean).join(' · ')}</small></span>
+              <span aria-hidden="true">›</span>
+            </button>
+          })}
+          {foundPoints.map(v=><button className="finder-result" key={v.id} onClick={()=>{
+            closeSearch();setInstrumentFocusId(v.id)
+            const map=mapRef.current
+            if(map)map.easeTo({center:v.coordinates,zoom:Math.max(15,map.getZoom()),duration:motionDuration(250)})
+          }}><span>{v.title||v.text||(ja?'自分の点':'My point')}{v.title&&v.text&&<small>{v.text}</small>}{!v.title&&!v.text&&<small>{v.coordinates[1].toFixed(5)}, {v.coordinates[0].toFixed(5)}</small>}</span><span aria-hidden="true">›</span></button>)}
+          {(list==='saved'||list==='visited')&&<button className="finder-link" onClick={()=>{setExperienceMode('explore');setTextSearch(false);openCollection(list)}}>
+            {ja?'記録を開く':'Open collection'} ›
+          </button>}
+        </div>
+      </dialog>}
       <div className="top-ui" aria-hidden={collectionOpen} inert={collectionOpen ? true : undefined}>
-        {searchOpen && <search className={`search-shell open ${textSearch ? 'is-text-search' : ''}`} style={{ '--search-keyboard-inset': `${keyboardInset}px` } as CSSProperties}>
+        {!sightSearch && searchOpen && <search className={`search-shell open ${textSearch ? 'is-text-search' : ''}`} style={{ '--search-keyboard-inset': `${keyboardInset}px` } as CSSProperties}>
           <div className="search-bar">
             <div className="search-input-wrap">
               <MagnifyingGlass aria-hidden="true" size={20} weight="regular" />
@@ -1720,24 +2451,24 @@ function App() {
               />
               {hasSearchQuery && <button className="icon-button small" onClick={() => { setQuery(''); searchInputRef.current?.focus() }} aria-label={t.clearSearch}><X aria-hidden="true" size={16} weight="regular" /></button>}
             </div>
-            <button type="button" className="icon-button" onClick={() => { if (textSearch) { searchInputRef.current?.blur(); setQuery(''); setTextSearch(false) } else closeSearch() }} aria-label={textSearch ? (locale === 'ja' ? 'カテゴリーに戻る' : 'Back to categories') : t.cancelSearch}><X aria-hidden="true" size={20} weight="regular" /></button>
+            <button type="button" className="icon-button" onClick={closeSearch} aria-label={t.cancelSearch}><X aria-hidden="true" size={20}/></button>
           </div>
           {searchOpen && (
             <div className="search-results" id="search-results" aria-label={t.searchResults}>
-              {!textSearch && <><div className="perspective-mode" role="group" aria-label={locale === 'ja' ? '分類方法' : 'Classification'}><button type="button" aria-pressed={categoryMode === 'perspectives'} onClick={() => setCategoryMode('perspectives')}>{locale === 'ja' ? '視点' : 'Perspectives'}</button><button type="button" aria-pressed={categoryMode === 'types'} onClick={() => setCategoryMode('types')}>{locale === 'ja' ? '用途' : 'Building types'}</button></div>{categoryMode === 'perspectives' ? <><div className="explore-symbols" role="group" aria-label="Perspectives">{perspectives.map(p => <button type="button" key={p.id} aria-pressed={perspectiveFilter.includes(p.id)} onClick={() => setPerspectiveFilter(current => current.includes(p.id) ? current.filter(id => id !== p.id) : [...current,p.id])}><span className="explore-symbol"><PerspectiveGlyph id={p.id}/></span><span>{p[locale]}</span></button>)}</div><p className="perspective-pilot-note">{locale === 'ja' ? '試験分類：16件。未分類の建築も掲載しています。' : 'Pilot: 16 classified places. Other places remain on the map.'}</p></> : <div className="explore-symbols" role="group" aria-label={locale === 'ja' ? '建築の分類' : 'Architecture categories'}>
+              {!hasSearchQuery && <><div className="perspective-mode" role="group" aria-label={locale === 'ja' ? '分類方法' : 'Classification'}><button type="button" aria-pressed={categoryMode === 'perspectives'} onClick={() => setCategoryMode('perspectives')}>{locale === 'ja' ? '視点' : 'Perspectives'}</button><button type="button" aria-pressed={categoryMode === 'types'} onClick={() => setCategoryMode('types')}>{locale === 'ja' ? '用途' : 'Building types'}</button></div>{categoryMode === 'perspectives' ? <><div className="explore-symbols" role="group" aria-label="Perspectives">{perspectives.map(p => <button type="button" key={p.id} aria-pressed={perspectiveFilter.includes(p.id)} onClick={() => setPerspectiveFilter(current => current.includes(p.id) ? current.filter(id => id !== p.id) : [...current,p.id])}><span className="explore-symbol"><PerspectiveGlyph id={p.id}/></span><span>{p[locale]}</span></button>)}</div><p className="perspective-pilot-note">{locale === 'ja' ? '試験分類：16件。未分類の建築も掲載しています。' : 'Pilot: 16 classified places. Other places remain on the map.'}</p></> : <div className="explore-symbols" role="group" aria-label={locale === 'ja' ? '建築の分類' : 'Architecture categories'}>
                 {mapCategories.map((category) => {
                   const labels = locale === 'ja' ? ['文化・公共','複合用途','商業','教育','宿泊','住宅'] : ['Civic & culture','Mixed use','Commercial','Education','Hospitality','Residential']
                   return <button type="button" key={category} aria-pressed={categoryFilter.includes(category)} onClick={() => setCategoryFilter(current => current.includes(category) ? current.filter(item => item !== category) : [...current, category])}>
-                    <span className="explore-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={drawnCategoryPaths[category]} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
+                    <span className="explore-symbol"><InkPath aria-hidden="true" d={drawnCategoryPaths[category]}/></span>
                     <span>{labels[mapCategories.indexOf(category)]}</span>
                   </button>
                 })}
               </div>}</>}
-              {textSearch && <p className="result-count" role="status" aria-atomic="true">{results.length ? t.resultCount(results.length) : t.noResults}</p>}
-              {(textSearch ? results : []).map((building) => {
+              {hasSearchQuery && <p className="result-count" role="status" aria-atomic="true">{results.length ? t.resultCount(results.length) : t.noResults}</p>}
+              {(hasSearchQuery ? results : []).map((building) => {
                 const copy = getBuildingCopy(locale, building.id, building.name)
                 return (
-                  <button key={building.id} onClick={(event) => chooseBuilding(building, true, event.detail === 0)}>
+                  <button key={building.id} onClick={(event) => showOnMap(building,event.detail===0)}>
                     <span><strong>{copy.name}</strong><small>{copy.previewArchitectCredit ?? copy.architectCredit}</small></span>
                     <ArrowRight aria-hidden="true" size={20} weight="regular" />
                   </button>
@@ -1782,23 +2513,169 @@ function App() {
         </button>
       </div>
 
-      {(surfaceState === 'explore' || surfaceState === 'search') && (
-        <>
-          <div className="experience-actions experience-action-bar" role="group" aria-label={locale === 'ja' ? '建築を巡る' : 'Architecture experiences'}>
-            <button ref={searchTriggerRef} className="experience-action ui-ring-control" type="button" onClick={openSearch} aria-pressed={searchOpen} aria-label={t.searchLabel} title={locale === 'ja' ? '検索' : 'Discover'}>
-              <MagnifyingGlass aria-hidden="true" size={26} weight="regular" />
+      {useSight && initialMapState==='hidden' && mapRef.current && <Sight
+        map={mapRef.current} ja={ja} night={nightPreview} places={sightPlaces}
+        flags={id=>experienceSnapshot.buildings[id]}
+        mark={(id,field)=>{
+          const b=buildings.find(item=>item.id===id)
+          if(b)recordInstrument(b,field==='saved'?'explore':'trace',!collectionStateStore.getBuildingState(id)[field])
+        }}
+        focus={instrumentFocusId} select={setInstrumentFocusId}
+        valid={onMappedLand} heading={compassAngle} locate={()=>locate()}
+        current={()=>{const point=userMarkerRef.current?.getLngLat();return point?[point.lng,point.lat]:undefined}}
+        position={(pt,angle)=>{
+          const map=mapRef.current
+          if(!map)return
+          if(!userMarkerRef.current)showPosition(map,pt)
+          userMarkerRef.current?.setLngLat(pt).setRotation(angle-map.getBearing()-45)
+        }}
+        settings={openSettings} search={openSearch} onPlotting={active=>{placingPoint.current=active}}
+        plot={pt=>!!startVoice(pt,undefined,true)}
+        edit={id=>{const v=mapVoices.find(x=>x.id===id);if(v)startVoice(v.coordinates,v)}}
+        onSphere={active=>{inSphere.current=active}}
+        detail={(id,distance,close)=>{
+          const building=buildings.find(b=>b.id===id)
+          return building?<SightDetail key={id} building={building} distance={distance} close={close} locale={locale} t={t}/>:null
+        }}/>}
+
+      {!useSight && surfaceState === 'explore' && !voiceEditing && <>
+        {!scanning && reading && mapRef.current && <PlaceCaption key={reading.id} map={mapRef.current}
+          building={reading} locale={locale} t={t} onInfo={()=>{detailOrigin.current=reading.id;chooseBuilding(reading);setExpanded(true)}}/>}
+        <div className="instrument-head">
+          {scanning?<div className="scan-name" data-far={farFocus} data-long={scanName.length>40} data-empty={!scanName} role="status">
+            {scanName ? <><span>{scanName}</span><small>{ja?'約 ':'~'}{range} m</small></> :
+              range<0?(ja?'この方向に候補なし':'No matches ahead'):lookStatus}
+          </div>:<>
+          <button ref={settingsTriggerRef} type="button" className="instrument-utility" aria-label={locale==='ja'?'設定':'Settings'} aria-haspopup="dialog" onClick={openSettings}><Gear size={25} aria-hidden="true"/></button>
+          <div className="plot-caption" aria-live="polite">{lookStatus}{activeInstrument==='voices' && !voiceIndexOpen && (locale==='ja'?'自分の点':'My places')}</div>
+          <button ref={searchTriggerRef} type="button" className="instrument-utility" onClick={openSearch} aria-label={t.searchLabel}><MagnifyingGlass size={25} aria-hidden="true"/></button>
+          </>}
+        </div>
+        <div className="instrument-dock" role="group" aria-label={locale==='ja'?'地図の道具':'Map tools'}>
+          {experienceMode === 'voices' && voiceIndexOpen && <section ref={voiceIndexPanelRef} className="voice-index" aria-label={locale === 'ja' ? '自分の点' : 'My places'}>
+            <div className="voice-index-actions">
+              <button type="button" aria-label={locale === 'ja' ? '中央にメモを追加' : 'Add note at center'} onClick={()=>{const p=mapRef.current?.getCenter().wrap();if(p)startVoice([p.lng,p.lat])}}><PlusMark size={21} aria-hidden="true"/></button>
+              <button type="button" aria-label={t.cancel} onClick={()=>{setVoiceIndexOpen(false);window.requestAnimationFrame(()=>voiceIndexTriggerRef.current?.focus({preventScroll:true}))}}><X size={20} aria-hidden="true"/></button>
+            </div>
+            {!mapVoices.length && <p>{locale==='ja'?'ペンで地図を押すと、ここに場所が残ります。':'Tap the map with the pen to keep a place here.'}</p>}
+            {mapVoices.slice().reverse().map(v=><button type="button" key={v.id} onClick={()=>{setVoiceIndexOpen(false);mapRef.current?.easeTo({center:v.coordinates,zoom:Math.max(15,mapRef.current.getZoom()),duration:motionDuration(250)})}}><span>{v.title||v.text.split('\n')[0]||v.coordinates.slice().reverse().map(n=>n.toFixed(5)).join(', ')}</span></button>)}
+          </section>}
+
+          {scanning && range!==0 && <span className="scan-hint" aria-hidden="true">
+            {range>0?(ja?'タップで固定':'Tap to lock'):(ja?'向きを変えてみる':'Look around')}
+          </span>}
+          <div className="instrument-secondary">
+            <button ref={voiceIndexTriggerRef} className="instrument-utility instrument-list" type="button" aria-label={activeInstrument==='voices'?(locale==='ja'?'自分の点':'My places'):(activeInstrument==='trace'?(locale==='ja'?'訪問一覧':'Visited list'):(locale==='ja'?'保存一覧':'Saved list'))} onClick={()=>activeInstrument==='voices'?setVoiceIndexOpen(v=>!v):openCollection(activeInstrument==='trace'?'visited':'saved')}><ListMark size={21} aria-hidden="true"/></button>
+            {reading && <>
+              <a className="instrument-utility place-images" href={lookup(reading.name, true)}
+                aria-label={t.imageSearch} title={t.imageSearch} target="_blank" rel="noreferrer">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <MarkerInk d="M3 5Q11 4 21 5L21 19Q12 20 3 19ZM3 16L9 10L15 17M13 15L17 11L21 16" width={1.9}/>
+                  <circle cx="15" cy="8.5" r="1.45" fill="currentColor"/>
+                </svg>
+              </a>
+              <button className="instrument-utility place-save" type="button" aria-pressed={isSaved}
+                aria-label={t.wantToVisit} title={t.wantToVisit}
+                onClick={()=>recordInstrument(reading,'explore',!collectionStateStore.getBuildingState(reading.id).saved)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><MarkerInk d={flagPath} width={isSaved?0:2}/></svg>
+              </button>
+            </>}
+            <button className="instrument-utility" disabled={!instrumentUndo} style={{visibility:instrumentUndo?'visible':'hidden'}} type="button" aria-label={locale==='ja'?'直前の記録を取り消す':'Undo last record edit'} onClick={undoInstrument}><InkSvg width={25} height={25} aria-hidden="true"><path d="M19 21V8C19 2 9 2 9 8V10M4 7L9 12L14 7" stroke="currentColor" strokeWidth="1.8" fill="none"/></InkSvg></button>
+          </div>
+          <div className="instrument-main-row">
+          <div className="map-tools">
+        <button
+          className={`locate-button compass-button ${Math.abs(((mapBearing + 180) % 360 + 360) % 360 - 180) > 3 ? 'is-visible' : ''}`}
+          type="button"
+          onClick={resetNorth}
+          aria-hidden={Math.abs(((mapBearing + 180) % 360 + 360) % 360 - 180) <= 3}
+          tabIndex={Math.abs(((mapBearing + 180) % 360 + 360) % 360 - 180) > 3 ? 0 : -1}
+          aria-label={locale === 'ja' ? '北を上に戻す' : 'Reset map to north'}
+          title={locale === 'ja' ? '北を上に戻す' : 'Reset map to north'}
+        >
+          <NorthMark aria-hidden="true" className="compass-north" style={{transform:`rotate(${-mapBearing}deg)`}}/>
+        </button>
+        <button className={`locate-button ${locating ? 'loading' : ''}`} onClick={()=>locate()} disabled={locating} aria-label={locating ? t.locating : t.locate}>
+          <SoftArrow aria-hidden="true" size={20} />
+        </button>
+      </div>
+
+            <button type="button" className="zoom-out" aria-label={locale==='ja'?'縮小':'Zoom out'} onClick={()=>{stopLook();mapRef.current?.zoomOut()}}>
+              <svg viewBox="0 0 24 24" width="23" height="23"><MarkerInk d="M4 12Q11 11.5 20 12" width={2.42}/></svg>
             </button>
-            <button ref={visitTriggerRef} className="experience-action ui-ring-control" type="button" onClick={() => openCollection('saved')} aria-label={t.wantToVisit} aria-haspopup="dialog" title={t.wantToVisit}>
-              <Sneaker aria-hidden="true" size={26} weight="regular" />
-            </button>
-            <button ref={notebookTriggerRef} className="experience-action ui-ring-control" type="button" onClick={() => openCollection('visited')} aria-label={t.myRecord} aria-haspopup="dialog" title={t.myRecord}>
-              <Notebook aria-hidden="true" size={26} weight="regular" />
+            {(['trace','explore','voices'] as const).map(mode=>
+              <InstrumentTool key={mode} mode={mode} active={mode===activeInstrument}
+                buttonRef={mode==='explore'?visitTriggerRef:mode==='trace'?notebookTriggerRef:voiceToolRef}
+                paging={mode==='explore' && look==='held'} showSwipe={mode==='explore' && pageCount>1}
+                label={mode==='explore'?eyeLabel:
+                  mode==='trace'?(reading && experienceSnapshot.buildings[reading.id]?.visited?t.removeVisitedBuilding:t.markVisited):
+                  (locale==='ja'?'自分の点を置く':'Plot a place')}
+                gaze={look==='off'?instrumentGaze:0} onTap={()=>{
+                  if(mode==='explore' && mode===activeInstrument){pressEyes();return}
+                  stopLook()
+                  if(!reading || mode==='explore'){
+                    toggleExperience(mode===activeInstrument?'explore':mode)
+                    if(mode==='voices'&&mode!==activeInstrument && !mapVoicesRef.current.length)
+                      setNotice(locale==='ja'?'地図を押して点を置く。点を押して編集。':'Tap to place a point. Tap it again to edit.')
+                    return
+                  }
+                  if(mode==='trace'){
+                    recordInstrument(reading,'trace',!collectionStateStore.getBuildingState(reading.id).visited)
+                    return
+                  }
+                  const [x,y]=reading.coordinates
+                  startVoice(reading.coordinates,mapVoicesRef.current.find(v=>v.coordinates[0]===x&&v.coordinates[1]===y))
+                }}
+                onStep={stepInstrument} onDrop={(x,y)=>dropInstrument(x,y,mode)}/>)}
+            <button type="button" className="zoom-in" aria-label={locale==='ja'?'拡大':'Zoom in'} onClick={()=>{stopLook();mapRef.current?.zoomIn()}}>
+              <svg viewBox="0 0 24 24" width="23" height="23"><MarkerInk d="M4 12Q11 11.5 20 12 M12 4Q11.5 13 12 20" width={2.42}/></svg>
             </button>
           </div>
+
+        </div>
+      </>}
+
+      {!sightSearch && (surfaceState === 'search') && (
+        <div className={`instrument-rail ${voiceEditing || (searchOpen && textSearch && keyboardInset > 0) ? 'is-rail-hidden' : ''}`}>
           <button ref={settingsTriggerRef} type="button" className="locate-button experience-settings-trigger" aria-label={locale === 'ja' ? '設定' : 'Settings'} aria-haspopup="dialog" onClick={openSettings}>
-            <Gear aria-hidden="true" size={22} weight="regular" />
+            <Gear aria-hidden="true" size={24} />
           </button>
-        </>
+          <div className="experience-actions experience-action-bar" role="group" aria-label={locale === 'ja' ? '地図の道具' : 'Map tools'}>
+            <div className="tool-slot">
+              <button ref={searchTriggerRef} className="experience-action ui-ring-control" type="button" onClick={openSearch} aria-pressed={searchOpen} aria-label={t.searchLabel}><InkPath d={interactionSketchPath} className="tool-state-outline" aria-hidden="true" size={44}/><MagnifyingGlass aria-hidden="true" size={25}/></button>
+            </div>
+            <div className="tool-slot">
+              <button ref={visitTriggerRef} className="experience-action ui-ring-control" type="button" onClick={() => toggleExperience('explore')} aria-label={locale === 'ja' ? '保存の道具' : 'Save tool'} aria-pressed={experienceMode === 'explore'}><InkPath d={interactionSketchPath} className="tool-state-outline" aria-hidden="true" size={44}/><ExploreEyes aria-hidden="true" size={25}/></button>
+              {experienceMode === 'explore' && <button type="button" className="tool-context" aria-label={locale === 'ja' ? `保存一覧 ${savedCount}件` : `Saved list, ${savedCount} places`} onClick={()=>openCollection('saved')}><ListMark size={18} aria-hidden="true"/>{savedCount>0 && <span aria-hidden="true">{savedCount}</span>}</button>}
+            </div>
+            <div className="tool-slot">
+              <button ref={notebookTriggerRef} className="experience-action ui-ring-control" type="button" onClick={() => toggleExperience('trace')} aria-label={locale === 'ja' ? '訪問の道具' : 'Visited tool'} aria-pressed={experienceMode === 'trace'}><InkPath d={interactionSketchPath} className="tool-state-outline" aria-hidden="true" size={44}/><VisitTrace aria-hidden="true" size={25}/></button>
+              {experienceMode === 'trace' && <button type="button" className="tool-context" aria-label={locale === 'ja' ? `訪問一覧 ${visitedCount}件` : `Visited list, ${visitedCount} places`} onClick={()=>openCollection('visited')}><ListMark size={18} aria-hidden="true"/>{visitedCount>0 && <span aria-hidden="true">{visitedCount}</span>}</button>}
+            </div>
+            <div className="tool-slot">
+              <button ref={voiceToolRef} type="button" className="experience-action ui-ring-control" aria-pressed={experienceMode === 'voices'} aria-label={locale === 'ja' ? 'メモの道具' : 'Note tool'} onClick={()=>toggleExperience('voices')}><InkPath d={interactionSketchPath} className="tool-state-outline" aria-hidden="true" size={44}/><Voices size={25} aria-hidden="true"/></button>
+              {experienceMode === 'voices' && (mapVoices.length===0 ?
+                <button ref={voiceIndexTriggerRef} type="button" className="tool-context" aria-label={locale === 'ja' ? '中央にメモを追加' : 'Add note at center'} onClick={()=>{const p=mapRef.current?.getCenter().wrap();if(p)startVoice([p.lng,p.lat])}}><PlusMark size={20} aria-hidden="true"/></button> :
+                <button ref={voiceIndexTriggerRef} type="button" className="tool-context" aria-expanded={voiceIndexOpen} aria-label={locale === 'ja' ? `メモ一覧 ${mapVoices.length}件` : `Note list, ${mapVoices.length} notes`} onClick={()=>setVoiceIndexOpen(v=>!v)}><ListMark size={18} aria-hidden="true"/><span aria-hidden="true">{mapVoices.length}</span></button>)}
+            </div>
+          </div>
+          <div className="map-tools">
+        <button
+          className={`locate-button compass-button ${Math.abs(((mapBearing + 180) % 360 + 360) % 360 - 180) > 3 ? 'is-visible' : ''}`}
+          type="button"
+          onClick={resetNorth}
+          aria-hidden={Math.abs(((mapBearing + 180) % 360 + 360) % 360 - 180) <= 3}
+          tabIndex={Math.abs(((mapBearing + 180) % 360 + 360) % 360 - 180) > 3 ? 0 : -1}
+          aria-label={locale === 'ja' ? '北を上に戻す' : 'Reset map to north'}
+          title={locale === 'ja' ? '北を上に戻す' : 'Reset map to north'}
+        >
+          <NorthMark aria-hidden="true" className="compass-north" style={{transform:`rotate(${-mapBearing}deg)`}}/>
+        </button>
+        <button className={`locate-button ${locating ? 'loading' : ''}`} onClick={()=>locate()} disabled={locating} aria-label={locating ? t.locating : t.locate}>
+          <SoftArrow aria-hidden="true" size={20} />
+        </button>
+      </div>
+        </div>
       )}
 
       <dialog ref={settingsDialogRef} className="experience-settings" aria-labelledby="experience-settings-title" onClose={() => settingsTriggerRef.current?.focus({ preventScroll: true })}>
@@ -1806,6 +2683,11 @@ function App() {
           <h2 ref={settingsTitleRef} id="experience-settings-title" tabIndex={-1}>{locale === 'ja' ? '設定' : 'Settings'}</h2>
           <button type="button" className="icon-button" aria-label={locale === 'ja' ? '閉じる' : 'Close settings'} onClick={() => settingsDialogRef.current?.close()}><X aria-hidden="true" size={20} /></button>
         </header>
+        {!sightSearch&&<div className="experience-setting-row">
+          <button className="experience-setting-link" onClick={()=>{settingsDialogRef.current?.close();openCollection('saved')}}>{t.wantToVisit}</button>
+          <button className="experience-setting-link" onClick={()=>{settingsDialogRef.current?.close();openCollection('visited')}}>{t.visited}</button>
+          <button className="experience-setting-link" onClick={()=>{settingsDialogRef.current?.close();toggleExperience('voices');setVoiceIndexOpen(true)}}>{ja?'自分の点':'My points'}</button>
+        </div>}
         <div className="experience-setting-row">
           <span>{locale === 'ja' ? '言語' : 'Language'}</span>
             <a
@@ -1814,6 +2696,7 @@ function App() {
                 selected: selectedId ?? '',
                 sheet: expanded ? 'expanded' : 'compact',
                 ...(colorLabEnabled ? { lab: 'color' } : {}),
+                ...(print ? { inks: print.key } : {}),
               })}
               hrefLang={nextLocale}
               onClick={switchLanguage}
@@ -1865,6 +2748,7 @@ function App() {
           <section>
             <h3>{locale === 'ja' ? 'ベースマップ' : 'Basemap'}</h3>
             <p><a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a></p>
+            <p><a href={coast.metadata.datasetUrl} target="_blank" rel="noreferrer">SLA National Map Polygon</a> · <a href={coast.metadata.licenceUrl} target="_blank" rel="noreferrer">Singapore Open Data Licence</a></p>
             <p>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></p>
           </section>
           <section>
@@ -1875,20 +2759,28 @@ function App() {
         </div>
       </dialog>
 
-      {selected && !collectionOpen && (
+      {selected && !collectionOpen && expanded &&
+        <BuildingBubble key={selected.id} building={selected} locale={locale} t={t}
+          map={mapRef.current} onClose={closeInformation}/>}
+      {selected && !collectionOpen && !expanded && (
         <div ref={previewSurfaceRef} className={`bottom-surface ${surfaceState}`}>
           <aside className="place-surface" aria-label={expanded ? t.detailLabel(getBuildingCopy(locale, selected.id, selected.name).name) : t.previewLabel(getBuildingCopy(locale, selected.id, selected.name).name)}>
-            <div ref={previewContentRef} className="sheet-compact" aria-hidden={expanded}>
+            <div ref={previewContentRef} inert={expanded} className="sheet-compact" aria-hidden={expanded}>
               <PreviewCard
                 building={selected}
                 locale={locale}
                 t={t}
-                onDetails={(keyboardActivated) => transitionSurfaceDepth(true, keyboardActivated)}
+                mode={experienceMode}
+                onRecorded={(keyboardActivated) => {
+                  if (keyboardActivated) {
+                    collectionOriginRef.current = experienceMode === 'trace' ? 'visited' : 'saved'
+                    collectionFocusTargetRef.current = 'trigger'
+                  }
+                  releasePreview()
+                }}
+                onDetails={()=>setExpanded(true)}
                 onClose={releasePreview}
               />
-            </div>
-            <div ref={detailContentRef} className="sheet-expanded" aria-hidden={!expanded}>
-              <DetailContent building={selected} locale={locale} t={t} onClose={(keyboardActivated) => transitionSurfaceDepth(false, keyboardActivated)} backRef={detailBackRef} />
             </div>
           </aside>
         </div>
@@ -1910,23 +2802,8 @@ function App() {
         />
       )}
 
-      <div className="map-tools" aria-hidden={collectionOpen} inert={collectionOpen ? true : undefined}>
-        <button
-          className={`locate-button compass-button ${Math.abs(((mapBearing + 180) % 360 + 360) % 360 - 180) > 3 ? 'is-visible' : ''}`}
-          type="button"
-          onClick={resetNorth}
-          aria-hidden={Math.abs(((mapBearing + 180) % 360 + 360) % 360 - 180) <= 3}
-          tabIndex={Math.abs(((mapBearing + 180) % 360 + 360) % 360 - 180) > 3 ? 0 : -1}
-          aria-label={locale === 'ja' ? '北を上に戻す' : 'Reset map to north'}
-          title={locale === 'ja' ? '北を上に戻す' : 'Reset map to north'}
-        >
-          <span aria-hidden="true" className="compass-north" style={{ transform: `rotate(${-mapBearing}deg)` }}>N</span>
-        </button>
-        <button className={`locate-button ${locating ? 'loading' : ''}`} onClick={locate} disabled={locating} aria-label={locating ? t.locating : t.locate}>
-          <NavigationArrow aria-hidden="true" size={20} weight={interactionStudy ? "regular" : "fill"} />
-        </button>
-      </div>
-
+      {voiceDraft && !collectionOpen && <PlaceEditor night={nightPreview} draft={voiceDraft} change={setVoiceDraft}
+        close={closeVoiceEditor} save={saveVoice} error={voiceError} locale={locale} t={t}/>}
       {notice && <div className="notice" role="status">{notice}</div>}
 
       {initialMapState !== 'hidden' && (
@@ -1972,14 +2849,12 @@ function CollectionView({ locale, t, closeRef, shareTriggerRef, shareCloseRef, s
   const visitedBuildings = useMemo(() => buildings.filter((building) => snapshot.buildings[building.id]?.visited), [snapshot])
   const savedBuildings = useMemo(() => getWantToVisitBuildings(buildings, snapshot), [snapshot])
   const recordGroups = useMemo(() => createArchitectureRecordGroups(buildings, snapshot), [snapshot])
-  const [pickupView, setPickupView] = useState<'collection' | 'index'>('collection')
   const futureBuildings = savedBuildings.filter(building => !snapshot.buildings[building.id]?.visited).slice(0, 3)
   const visitDates = [...new Set(visitedBuildings.flatMap(building => { const date = snapshot.buildings[building.id]?.visitDate; return date ? [date] : [] }))].sort()
   const formatDate = (date: string) => new Intl.DateTimeFormat(locale === 'ja' ? 'ja-JP' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
 
   const renderPanel = (tab: CollectionTab, items: Building[], emptyMessage: string) => (
     <div className="collection-panel" role="region" aria-label={tab === 'saved' ? t.wantToVisit : t.myRecord}>
-      {tab === 'saved' && <div className="pickup-intro"><span>{items.length} {locale === 'ja' ? '件の建築' : 'places collected'}</span><div className="pickup-view-switch" role="group" aria-label={locale === 'ja' ? '表示形式' : 'Collection layout'}><button type="button" aria-pressed={pickupView === 'collection'} onClick={() => setPickupView('collection')} aria-label={locale === 'ja' ? '収集面' : 'Collection'}><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button><button type="button" aria-pressed={pickupView === 'index'} onClick={() => setPickupView('index')} aria-label={locale === 'ja' ? '一覧' : 'Index'}><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M5 6H19M5 12H19M5 18H19"/></svg></button></div></div>}
       {tab === 'visited' && <div className="log-overview">
         <div className="log-overview-top"><div className="log-total"><span>{t.placesVisited}</span><strong>{items.length}</strong></div>
           <button ref={shareTriggerRef} className="log-share icon-button" type="button" onClick={onOpenShare} aria-label={t.openRecordSummary(items.length)}><ShareNetwork aria-hidden="true" size={23}/></button>
@@ -2010,12 +2885,11 @@ function CollectionView({ locale, t, closeRef, shareTriggerRef, shareCloseRef, s
           </section>}
         </div>
       ) : (
-        <ul className={`collection-list pickup-sheet ${pickupView === 'index' ? 'pickup-index' : ''}`}>
+        <ul className="collection-list pickup-sheet pickup-index">
           {items.map((building) => {
             const copy = getBuildingCopy(locale, building.id, building.name)
             return <li key={building.id}><button type="button" onClick={(event) => onChoose(building, event.detail === 0)}>
-              <svg className="pickup-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d={(getMapCategory(building.buildingType) ? drawnCategoryPaths[getMapCategory(building.buildingType)!] : drawnGenericBuildingPath)} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
-              <span><strong>{copy.name}</strong><PerspectiveMarks buildingId={building.id} locale={locale}/>{pickupView === 'index' && <small>{copy.previewArchitectCredit ?? copy.architectCredit}</small>}</span>
+              <span><strong>{copy.name}</strong><small>{copy.previewArchitectCredit ?? copy.architectCredit}</small></span>
               {snapshot.buildings[building.id]?.visited && <CheckCircle className="pickup-visited" aria-label={t.visited} size={15} />}
             </button></li>
           })}
@@ -2025,9 +2899,9 @@ function CollectionView({ locale, t, closeRef, shareTriggerRef, shareCloseRef, s
   )
 
   return (
-    <aside className="collection-surface" role="dialog" aria-modal="true" aria-labelledby="collection-title">
+    <aside className={'collection-surface'+(shareOpen?'':' compact-list')} role="dialog" aria-modal="true" aria-labelledby="collection-title">
       <div aria-hidden={shareOpen} inert={shareOpen ? true : undefined} className="collection-base">
-        <header className="collection-header"><h1 id="collection-title">{activeTab === 'saved' ? 'Pick up' : 'Log'}</h1>
+        <header className="collection-header"><h1 id="collection-title">{activeTab === 'saved' ? t.wantToVisit : t.visited}</h1>
           <button ref={closeRef} className="icon-button" type="button" onClick={onClose} aria-label={t.closeCollection}><X aria-hidden="true" size={20} /></button>
         </header>
         <div className="collection-panels">{activeTab === 'saved'
@@ -2179,9 +3053,63 @@ function WeatherGlyph({ condition }: { condition: string | null }) {
 
 type LocalizedProps = { building: Building; locale: Locale; t: Translation }
 
+function lookup(name: string, images = false) {
+  return 'https://www.google.com/search?' + (images ? 'tbm=isch&' : '') +
+    'q=' + encodeURIComponent(name + ' Singapore architecture')
+}
+
+// A name belongs to its dot. Prefer above, then below, then either side.
+function captionPosition(x:number,y:number,w:number,h:number,width:number,top:number,bottom:number,
+  others: Array<{x:number;y:number}>) {
+  const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(v,b))
+  const left=clamp(x-w/2,10,width-w-10)
+  const mid=clamp(y-h/2,top,bottom-h)
+  const options=[[left,y-h-18],[left,y+18],[x+18,mid],[x-w-18,mid]]
+  let best=[left,clamp(y>top+h+18?y-h-18:y+18,top,bottom-h)], cost=Infinity
+  for(const [i,[u,v]] of options.entries()){
+    if(u<9 || u+w>width-9 || v<top || v+h>bottom)continue
+    const hits=others.filter(p=>p.x>=u-9&&p.x<=u+w+9&&p.y>=v-9&&p.y<=v+h+9).length
+    const score=hits*10+i
+    if(score<cost){cost=score;best=[u,v]}
+  }
+  return best
+}
+
+function PlaceCaption({map,building,locale,t,onInfo}:LocalizedProps & {map:MapLibreMap;onInfo:()=>void}) {
+  const ref=useRef<HTMLDivElement>(null)
+  const name=getBuildingCopy(locale,building.id,building.name).name
+  useLayoutEffect(()=>{
+    const el=ref.current
+    if(!el)return
+    const stage=map.getContainer().parentElement!
+    const head=stage.querySelector('.instrument-head'), dock=stage.querySelector('.instrument-dock')
+    function position(){
+      if(!el)return
+      const box=stage.getBoundingClientRect()
+      const {x,y}=map.project(building.coordinates)
+      const top=(head?.getBoundingClientRect().bottom??box.top)-box.top+4
+      const bottom=(dock?.getBoundingClientRect().top??box.bottom)-box.top-4
+      const others=buildings.filter(b=>b.id!==building.id).map(b=>map.project(b.coordinates))
+      const [u,v]=captionPosition(x,y,el.offsetWidth,el.offsetHeight,box.width,top,bottom,others)
+      el.style.transform='translate3d('+Math.round(u)+'px,'+Math.round(v)+'px,0)'
+      el.style.visibility=x<0||x>box.width||y<0||y>box.height?'hidden':'visible'
+    }
+    const observer=new ResizeObserver(position)
+    observer.observe(el)
+    position()
+    map.on('move',position)
+    map.on('resize',position)
+    return ()=>{observer.disconnect();map.off('move',position);map.off('resize',position)}
+  },[map,building])
+  return <div ref={ref} className="place-caption" aria-live="polite">
+    <span>{name}</span>
+    <button className="caption-info-access" type="button" aria-haspopup="dialog" onClick={onInfo}>{t.detailLabel(name)}</button>
+  </div>
+}
+
 function PerspectiveGlyph({ id }: { id: PerspectiveId }) {
   const p = perspectives.find(item => item.id === id)
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d={p?.path} stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
+  return <InkPath aria-hidden="true" d={p?.path}/>
 }
 function PerspectiveMarks({ buildingId, locale }: { buildingId: string; locale: Locale }) {
   const ids = getPerspectiveIds(buildingId)
@@ -2211,11 +3139,12 @@ function useBuildingCollection(building: Building, t: Translation) {
     )
     const result = collectionStateStore.updateBuildingState(building.id, updateWithInitialDate)
     setCollectionError(result.ok ? null : t.collectionSaveError)
+    return result.ok
   }
   return { collectionState, collectionError, updateCollectionState }
 }
 
-function PreviewCard({ building, locale, t, onDetails, onClose }: LocalizedProps & { onDetails: (keyboardActivated: boolean) => void; onClose: () => void }) {
+function PreviewCard({ building, locale, t, mode, onRecorded, onDetails, onClose }: LocalizedProps & { mode: ExperienceMode; onRecorded: (keyboardActivated: boolean) => void; onDetails: (keyboardActivated: boolean) => void; onClose: () => void }) {
   const copy = getBuildingCopy(locale, building.id, building.name)
   const { collectionState, collectionError, updateCollectionState } = useBuildingCollection(building, t)
   return (
@@ -2224,15 +3153,19 @@ function PreviewCard({ building, locale, t, onDetails, onClose }: LocalizedProps
       <h1>{copy.name}</h1>
       <div className="encounter-tags"><span>{t.types[building.buildingType]}</span></div>
       <PerspectiveMarks buildingId={building.id} locale={locale}/>
-      <div className="encounter-actions" role="group" aria-label={t.collectionActions}>
-        <button type="button" className="encounter-action" aria-pressed={collectionState.saved} onClick={() => updateCollectionState({ saved: !collectionState.saved })}>
-          <span className="encounter-glyph"><Sneaker aria-hidden="true" size={23} weight={collectionState.saved ? 'fill' : 'regular'}/></span>
-          <span>{locale === 'ja' ? '保存' : 'Pick up'}</span>
-        </button>
-        <button type="button" className="encounter-action" aria-pressed={collectionState.visited} onClick={() => updateCollectionState({ visited: !collectionState.visited })}>
-          <span className="encounter-glyph"><CheckCircle aria-hidden="true" size={23} weight={collectionState.visited ? 'fill' : 'regular'}/></span>
-          <span>{t.visited}</span>
-        </button>
+      <div className={`encounter-actions ${mode === 'explore' || mode === 'trace' ? 'is-focused-tool' : ''}`} role="group" aria-label={t.collectionActions}>
+        {mode !== 'trace' && <button type="button" className="encounter-action" aria-pressed={collectionState.saved} aria-label={collectionState.saved ? (locale === 'ja' ? '保存を解除' : 'Remove saved place') : (locale === 'ja' ? '保存する' : 'Pick up')} onClick={event => {
+          if (updateCollectionState({ saved: !collectionState.saved }) && mode === 'explore') onRecorded(event.detail === 0)
+        }}>
+          <span className="encounter-glyph"><svg width="23" height="23" viewBox="0 0 24 24"><MarkerInk d={flagPath} width={collectionState.saved?0:2}/></svg></span>
+          <span>{t.wantToVisit}</span>
+        </button>}
+        {mode !== 'explore' && <button type="button" className="encounter-action" aria-pressed={collectionState.visited} aria-label={collectionState.visited ? t.removeVisitedBuilding : t.markVisited} onClick={event => {
+          if (updateCollectionState({ visited: !collectionState.visited }) && mode === 'trace') onRecorded(event.detail === 0)
+        }}>
+          <span className="encounter-glyph"><VisitTrace aria-hidden="true" size={23}/></span>
+          <span>{collectionState.visited ? t.visited : t.markVisited}</span>
+        </button>}
         <button type="button" className="encounter-action preview-details" onClick={event => onDetails(event.detail === 0)}>
           <span className="encounter-glyph"><ArrowRight aria-hidden="true" size={23}/></span>
           <span>{locale === 'ja' ? '詳細' : 'Details'}</span>
@@ -2243,42 +3176,217 @@ function PreviewCard({ building, locale, t, onDetails, onClose }: LocalizedProps
   )
 }
 
-function DetailContent({ building, locale, t, onClose, backRef }: LocalizedProps & { onClose: (keyboardActivated: boolean) => void; backRef: RefObject<HTMLButtonElement | null> }) {
+function PlaceEditor({draft,change,close,save,error,locale,t,night}:{
+  night:boolean
+  draft:MapVoice;change:(v:MapVoice)=>void;close:()=>void;save:(remove?:boolean)=>void;error:boolean;locale:Locale;t:Translation
+}){
+  const dialog=useRef<HTMLDialogElement>(null)
+  const ja=locale==='ja'
+  useLayoutEffect(()=>{
+    const el=dialog.current!,viewport=window.visualViewport
+    const resize=()=>{
+      el.style.top=(viewport?.offsetTop??0)+'px'
+      el.style.height=(viewport?.height??window.innerHeight)+'px'
+    }
+    resize();el.showModal()
+    viewport?.addEventListener('resize',resize)
+    viewport?.addEventListener('scroll',resize)
+    return ()=>{viewport?.removeEventListener('resize',resize);viewport?.removeEventListener('scroll',resize);el.close()}
+  },[])
+  return <dialog ref={dialog} className={'point-editor'+(night?' night':'')} aria-label={ja?'自分の場所':'My place'}
+    onCancel={e=>{e.preventDefault();close()}}>
+    <form className="point-form" onSubmit={e=>{e.preventDefault();save()}}>
+      <div className="plot-row"><button type="button" aria-label={t.cancel} onClick={close}>×</button>
+        <small>{draft.coordinates[1].toFixed(5)}, {draft.coordinates[0].toFixed(5)}</small>
+        <button type="submit" aria-label={t.save}>{t.save}</button></div>
+      <input value={draft.title??''} aria-label={ja?'場所の名前':'Place name'} placeholder={ja?'場所の名前':'Place name'}
+        maxLength={PLACE_TITLE_LIMIT} onChange={e=>change({...draft,title:e.target.value})}/>
+      <textarea rows={6} value={draft.text} aria-label={ja?'メモ':'Note'} placeholder={ja?'ここで気づいたこと…':'What did you notice here?'}
+        maxLength={VOICE_TEXT_LIMIT} onChange={e=>change({...draft,text:e.target.value})}/>
+      <div className="plot-row"><small>{ja?'この端末のみに保存':'Only on this device'}</small>
+        <button type="button" aria-label={ja?'点を削除':'Delete place'} onClick={()=>{if(window.confirm(ja?'この点を削除しますか？':'Delete this point?'))save(true)}}>{ja?'削除':'Delete'}</button></div>
+      {error && <p role="alert">{t.collectionSaveError}</p>}
+    </form>
+  </dialog>
+}
+
+function bubbleFrame(width:number,height:number,x:number,y:number){
+  const w=Math.min(390,width-32)
+  const above=y>height/2
+  const h=Math.min(560,Math.max(150,(above?y:height-y)-43),height-32)
+  const left=Math.max(16,Math.min(width-w-16,x-w/2))
+  const top=Math.max(16,Math.min(height-h-16,above?y-h-25:y+25))
+  const tail=Math.max(32,Math.min(w-32,x-left))
+  return {w,h,left,top,tail,above,lean:Math.max(-30,Math.min(30,x-left-tail))}
+}
+
+function BuildingBubble({building,locale,t,map,onClose}:LocalizedProps & {map:MapLibreMap|null;onClose:(keyboard:boolean)=>void}){
+  const dialog=useRef<HTMLDialogElement>(null)
+  useLayoutEffect(()=>{
+    const node=dialog.current!
+    const position=()=>{
+      const rect=node.getBoundingClientRect()
+      const bounds=map?.getContainer().getBoundingClientRect()
+      const point=map?.project(building.coordinates)
+      const x=point&&bounds?point.x+bounds.left-rect.left:rect.width/2
+      const y=point&&bounds?point.y+bounds.top-rect.top:rect.height/2
+      const f=bubbleFrame(rect.width,rect.height,x,y)
+      const box=node.querySelector<HTMLElement>('.building-bubble')!
+      Object.assign(box.style,{width:f.w+'px',height:f.h+'px',left:f.left+'px',top:f.top+'px'})
+      box.dataset.side=f.above?'above':'below'
+      box.style.setProperty('--tip',f.tail+'px')
+      box.style.setProperty('--lean',f.lean+'px')
+    }
+    node.showModal()
+    position()
+    const observer=new ResizeObserver(position)
+    observer.observe(node)
+    map?.on('move',position)
+    return ()=>{observer.disconnect();map?.off('move',position);node.close()}
+  },[map,building])
+  const name=getBuildingCopy(locale,building.id,building.name).name
+  return <dialog className="bubble-stage" ref={dialog} aria-label={name}
+    onCancel={e=>{e.preventDefault();onClose(true)}}
+    onClick={e=>{if(e.target===e.currentTarget)onClose(false)}}>
+    <article className="building-bubble">
+      <button type="button" className="bubble-close" aria-label={locale==='ja'?'閉じる':'Close'}
+        onClick={e=>onClose(e.detail===0)}><X size={21} aria-hidden="true"/></button>
+      <div className="bubble-scroll" tabIndex={0}><DetailContent building={building} locale={locale} t={t}/></div>
+    </article>
+  </dialog>
+}
+
+function SightDetail({building,locale,t,distance,close}:LocalizedProps & {distance:string;close:()=>void}){
+  const dialog=useRef<HTMLDialogElement>(null)
+  const {collectionState:state,collectionError,updateCollectionState:update}=useBuildingCollection(building,t)
+  const [editing,edit]=useState(false)
+  const [note,setNote]=useState(state.note)
+  const ja=locale==='ja'
+  const copy=getBuildingCopy(locale,building.id,building.name)
+  const info=useRef<HTMLElement>(null)
+  const mapsQuery=encodeURIComponent([building.name,building.address||'Singapore'].join(', '))
+  const facts=[
+    [ja?'建築名':'building name',copy.name],
+    [ja?'設計者':'architect',copy.architectCredit],
+    [ja?'住所':'address',building.address],
+    [ja?'竣工・受賞情報':'dates and awards',getBuildingYearDetails(building,locale,t).details.join(' · ')]
+  ] as const
+  const [copied,setCopied]=useState<{label:string;ok:boolean}|null>(null)
+  useEffect(()=>{
+    if(!copied)return
+    const timer=window.setTimeout(()=>setCopied(null),copied.ok?1600:4500)
+    return ()=>window.clearTimeout(timer)
+  },[copied])
+  const evidence=getPerspectiveEvidence(building.id)
+  const buildingType=t.types[building.buildingType]
+  const move=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'
+  async function copyFact(label:string,value:string,element:Element|null){
+    try {
+      await navigator.clipboard.writeText(value)
+      setCopied({label,ok:true})
+    } catch {
+      if(element) window.getSelection()?.selectAllChildren(element)
+      setCopied({label,ok:false})
+    }
+  }
+  useLayoutEffect(()=>{
+    const el=dialog.current!
+    el.showModal()
+    return ()=>el.close()
+  },[])
+  return <dialog className="sight-detail" aria-labelledby="sight-title" ref={dialog}
+    onCancel={e=>{e.preventDefault();if(editing)edit(false);else close()}}>
+    <header>
+      <button aria-label={ja?'閉じる':'Close'} onClick={close}>×</button>
+    </header>
+    <div className="place-actions">
+    <div>
+    <h1 id="sight-title">{copy.name}</h1>
+    <h2>{[copy.architectCredit,building.completionYear].filter(Boolean).join(' · ')}</h2>
+    </div>
+    <nav>
+      <a href={'https://www.google.com/maps/search/?api=1&query='+mapsQuery} target="_blank" rel="noreferrer">Google Maps <span>↗︎</span></a>
+      <a href={lookup(building.name,true)} target="_blank" rel="noreferrer">{ja?'画像検索':'Images'} <span>↗︎</span></a>
+    </nav>
+    {(distance||buildingType)&&<div className="place-bearing">
+      {distance&&<strong>{distance}</strong>}
+      {distance&&buildingType&&<span aria-hidden="true"> · </span>}
+      {buildingType&&<span>{buildingType}</span>}
+    </div>}
+    {editing&&<form onSubmit={e=>{e.preventDefault();if(update({note:note.trim()}))edit(false)}}>
+      <textarea autoFocus maxLength={2000} aria-label={t.personalNote} value={note} onChange={e=>setNote(e.target.value)}/>
+      <button type="button" onClick={()=>edit(false)}>{t.cancel}</button>
+      <button>{ja?'保存':'Save note'}</button>
+    </form>}
+    {collectionError&&<p role="alert">{collectionError}</p>}
+    <footer>
+      <button aria-pressed={state.saved} onClick={()=>update({saved:!state.saved})}>
+        <svg viewBox="0 0 24 24"><path d="M5 3H19V21L12 16L5 21Z" fill={state.saved?'currentColor':'none'}/></svg>
+        {state.saved?(ja?'保存済み':'Saved'):(ja?'行きたい':'Save')}</button>
+      <button aria-pressed={state.visited} onClick={()=>update({visited:!state.visited})}>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill={state.visited?'currentColor':'none'}/><path d="M7.5 12L11 15.5L17 9" stroke={state.visited?'var(--paper)':'currentColor'}/></svg>{t.visited}</button>
+      <button aria-expanded={editing} onClick={()=>{setNote(state.note);edit(!editing)}}>
+        <svg viewBox="0 0 24 24"><path d="M3 21L5 14L17 2L22 7L10 19Z M14 5L19 10"/></svg>
+        {state.note?(ja?'メモ編集':'Edit note'):(ja?'メモ':'Note')}</button>
+    </footer>
+    <button className="place-more" onClick={()=>{
+      info.current?.focus({preventScroll:true})
+      info.current?.scrollIntoView({behavior:move()})
+    }}>{ja?'詳細':'Details'}
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 9L12 16L19 9"/></svg>
+    </button>
+    </div>
+    <section className="place-info" ref={info} tabIndex={-1} aria-labelledby="place-info-title">
+      <h3 id="place-info-title">{ja?'出典':'Sources'}</h3>
+      <a href={building.officialSource} target="_blank" rel="noreferrer">{ja?'公式サイト':'Official site'} ↗</a>
+      {evidence.map(e=><a key={e.id} href={e.source} target="_blank" rel="noreferrer">{e[locale]} ↗</a>)}
+      {building.pdaAwardSource&&<a href={building.pdaAwardSource} target="_blank" rel="noreferrer">{t.pdaSourceLabel} ↗</a>}
+      <a href={building.coordinateSource} target="_blank" rel="noreferrer">{t.coordinateSource} ↗</a>
+      <div className="place-facts">
+        {facts.map(([label,value])=>value&&<p key={label}>
+          <span>{value}</span><button aria-label={ja?label+'をコピー':'Copy '+label}
+            onClick={e=>copyFact(label,value,e.currentTarget.previousElementSibling)}>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              {copied?.label===label&&copied.ok?<path d="M4 12L10 18L20 6"/>:<>
+                <rect x="8" y="8" width="12" height="13" rx="2"/>
+                <path d="M15 5V3H4V16H5"/>
+              </>}
+            </svg>
+          </button>
+        </p>)}
+        <small role="status">{copied&&(copied.ok?(ja?'コピーしました':'Copied'):(ja?'長押ししてコピー':'Press and hold to copy'))}</small>
+      </div>
+      <button className="place-back" onClick={()=>{
+        dialog.current?.querySelector('button')?.focus({preventScroll:true})
+        dialog.current?.scrollTo({top:0,behavior:move()})
+      }}>{ja?'上に戻る':'Back to top'} ↑</button>
+    </section>
+  </dialog>
+}
+
+function DetailContent({building,locale,t}:LocalizedProps) {
   const copy = getBuildingCopy(locale, building.id, building.name)
   const mapsQuery = encodeURIComponent(`${building.name}, ${building.address}`)
   const searchQuery = encodeURIComponent(`${copy.name} Singapore architecture`)
   const { details: yearDetails } = getBuildingYearDetails(building, locale, t)
+  const evidence=getPerspectiveEvidence(building.id)
   const { collectionState, collectionError, updateCollectionState } = useBuildingCollection(building, t)
   return (
     <div className="detail-content">
-      <div className="detail-heading">
-        <button ref={backRef} className="back-button" onClick={(event) => onClose(event.detail === 0)} aria-label={t.backToOverviewLabel(copy.name)}>
-          <ArrowLeft aria-hidden="true" size={16} weight="regular" />
-          {t.back}
-        </button>
-        <span className="record-index">SGM / {String(buildings.indexOf(building) + 1).padStart(2, '0')}</span>
-      </div>
-
       <header className="detail-intro">
-        <p className="eyebrow">{t.types[building.buildingType]}</p>
         <h1>{copy.name}</h1>
-        <p className="detail-architects">{copy.architectCredit}</p>
-        {yearDetails.length > 0 && <p className="detail-year">{yearDetails.join(' · ')}</p>}
+        <p className="detail-architects"><a href={lookup(building.architects.join(' '))} target="_blank" rel="noreferrer">
+          {copy.architectCredit} <ArrowSquareOut size={14} aria-hidden="true"/></a></p>
+        <p className="detail-type">{t.types[building.buildingType]}</p>
+        {yearDetails.length>0 && <p className="detail-year">{yearDetails.join(' · ')}</p>}
       </header>
+      {evidence.length>0 && <section className="detail-traits" aria-label={locale==='ja'?'建築を見る視点':'Perspectives'}>
+        {evidence.map(e=><details key={e.id}>
+          <summary><PerspectiveGlyph id={e.id}/>{perspectives.find(p=>p.id===e.id)?.[locale]}</summary>
+          <p>{e[locale]} <a href={e.source} target="_blank" rel="noreferrer">{locale==='ja'?'出典':'Source'} ↗</a></p>
+        </details>)}
+      </section>}
 
-      <section className="collection-actions" aria-label={t.collectionActions}>
-        <div className="collection-toggle-row">
-          <button type="button" className={`collection-toggle ${collectionState.saved ? 'is-active' : ''}`} aria-pressed={collectionState.saved} onClick={() => updateCollectionState({ saved: !collectionState.saved })}>
-            <span className="collection-toggle-glyph ui-ring-glyph" aria-hidden="true"><Sneaker size={20} weight={collectionState.saved ? 'fill' : 'regular'} /></span><span>{t.wantToVisit}</span>
-          </button>
-          <button type="button" className={`collection-toggle ${collectionState.visited ? 'is-active' : ''}`} aria-pressed={collectionState.visited} onClick={() => updateCollectionState({ visited: !collectionState.visited })}>
-            <span className="collection-toggle-glyph ui-ring-glyph" aria-hidden="true"><CheckCircle size={20} weight={collectionState.visited ? 'fill' : 'regular'} /></span><span>{t.visited}</span>
-          </button>
-        </div>
-        {collectionError && <p className="collection-error" role="alert">{collectionError}</p>}
-      </section>
-
-      {getPerspectiveEvidence(building.id).length > 0 && <section className="perspective-evidence"><h2>{locale === 'ja' ? '建築を見る視点' : 'Perspectives'}</h2>{getPerspectiveEvidence(building.id).map(e => <div key={e.id}><h3><PerspectiveGlyph id={e.id}/>{perspectives.find(p => p.id === e.id)?.[locale]}</h3><p>{e[locale]}</p><a href={e.source} target="_blank" rel="noreferrer">{locale === 'ja' ? '出典' : 'Source'} <ArrowSquareOut size={13}/></a></div>)}</section>}
       <section className="detail-location" aria-label={t.address}>
         <p>{building.address}</p>
         <small>{t.verificationNote}</small>
@@ -2299,8 +3407,20 @@ function DetailContent({ building, locale, t, onClose, backRef }: LocalizedProps
         </a>
       </nav>
 
+      <section className="collection-actions" aria-label={t.collectionActions}>
+        <div className="collection-toggle-row">
+          <button type="button" className={`collection-toggle ${collectionState.saved ? 'is-active' : ''}`} aria-pressed={collectionState.saved} onClick={() => updateCollectionState({ saved: !collectionState.saved })}>
+            <span className="collection-toggle-glyph ui-ring-glyph" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><MarkerInk d={flagPath} width={collectionState.saved?0:2}/></svg></span><span>{t.wantToVisit}</span>
+          </button>
+          <button type="button" className={`collection-toggle ${collectionState.visited ? 'is-active' : ''}`} aria-pressed={collectionState.visited} onClick={() => updateCollectionState({ visited: !collectionState.visited })}>
+            <span className="collection-toggle-glyph ui-ring-glyph" aria-hidden="true"><VisitTrace size={20} weight={collectionState.visited ? 'fill' : 'regular'} /></span><span>{t.visited}</span>
+          </button>
+        </div>
+        {collectionError && <p className="collection-error" role="alert">{collectionError}</p>}
+      </section>
+
       <div className="sources">
-        <p>{t.sources}</p>
+
         <a href={building.officialSource} target="_blank" rel="noreferrer">{t.officialProject} <ArrowSquareOut aria-hidden="true" size={16} weight="regular" /></a>
         {building.pdaAwardSource && <a href={building.pdaAwardSource} target="_blank" rel="noreferrer">{t.pdaSourceLabel} <ArrowSquareOut aria-hidden="true" size={16} weight="regular" /></a>}
         <a href={building.coordinateSource} target="_blank" rel="noreferrer">{t.coordinateSource} <ArrowSquareOut aria-hidden="true" size={16} weight="regular" /></a>

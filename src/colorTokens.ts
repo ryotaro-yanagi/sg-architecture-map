@@ -277,15 +277,15 @@ export const defaultColorTokens: ColorTokens = {
 export const cloneColorTokens = (tokens: ColorTokens = defaultColorTokens): ColorTokens =>
   structuredClone(tokens)
 
-// Soft Polychromy: the user's preferred seven-color reference, adapted by
-// appearance and surface area. A darker red shade is used for thin controls.
+// Paper and ink set the contrast. Water and vegetation are quiet washes.
+// The pen colour identifies personal points across the map, tool and editor.
 export const softPolychromy = {
-  day: { paper: '#F2F0E8', ink: '#354C4D', nature: '#B5D49B', forest: '#86BBA5', water: '#A4CAD9', red: '#E65B4D', sun: '#EACB65' },
-  night: { paper: '#202D2E', ink: '#DCE7DD', nature: '#3E5540', forest: '#35594F', water: '#30494F', red: '#FF9385', sun: '#EACB65' },
+  day: { paper: '#FCFCFA', ink: '#191A1C', nature: '#E3EAE3', forest: '#CCD9D0', water: '#9ABEC8', pen: '#264BC2', sun: '#191A1C' },
+  night: { paper: '#161719', ink: '#F7F7F4', nature: '#26322C', forest: '#32443B', water: '#233440', pen: '#9BB6FF', sun: '#F7F7F4' },
 } as const
 export const interactionBaseColors = {
-  day: { ...softPolychromy.day, key: blendHex('#000000', softPolychromy.day.red, 0.34) },
-  night: { ...softPolychromy.night, key: softPolychromy.night.red },
+  day: { ...softPolychromy.day, key: softPolychromy.day.pen },
+  night: { ...softPolychromy.night, key: softPolychromy.night.pen },
 } as const
 
 export const createInteractionStudyTokens = (): ColorTokens => {
@@ -294,10 +294,10 @@ export const createInteractionStudyTokens = (): ColorTokens => {
     const day = scheme === 'day'
     const { paper, ink, nature, forest, water: blue, key } = interactionBaseColors[scheme]
     const neutral = (amount: number) => blendHex(ink, paper, amount)
-    const land = neutral(day ? 0.04 : 0.05)
+    const land = neutral(day ? 0.034 : 0.05)
     const water = day ? blendHex(blue, paper, 0.5) : blue
     const building = neutral(day ? 0.13 : 0.20)
-    const label = neutral(day ? 0.82 : 0.92)
+    const label = neutral(day ? 0.66 : 0.77)
     result[scheme] = createColorScheme(
       { background: paper, foreground: ink, accent: key },
       {
@@ -315,7 +315,7 @@ export const createInteractionStudyTokens = (): ColorTokens => {
         water, waterway: water, building, buildingOutline: building,
         roadMinor: neutral(day ? 0.015 : 0.12),
         roadMajor: neutral(day ? 0 : 0.20),
-        roadMotorway: neutral(day ? 0.24 : 0.25), roadCasing: land,
+        roadMotorway: neutral(day ? 0.165 : 0.21), roadCasing: land,
       },
     )
   }
@@ -416,4 +416,75 @@ export const colorTokenCssVariables = (tokens: ColorSchemeTokens): Record<`--${s
     '--interaction-selected-indicator': derived.interaction.selectedIndicator,
     '--focus-ring': accent,
   }
+}
+
+// Opt-in colour proofs on the integrated map. A tool and the mark it leaves
+// share one ink. Land cover and user records never share a colour key.
+export type MapInks = {
+  explore: string; trace: string; voices: string; location: string
+}
+type Proof = MapInks & {
+  paper: string; water: string; park: string; wood: string
+  ink: string; label: string; road: string
+}
+const printPairs = {
+  coast: {
+    day: {
+      paper:'#F8F5EB', water:'#C2DEE6', park:'#DCE9BF', wood:'#BBDAC8',
+      ink:'#252D39', label:'#505961', road:'#DBDCD4',
+      explore:'#244CC7', trace:'#CE3B22', voices:'#007467', location:'#98520B',
+    },
+    night: {
+      paper:'#1E2430', water:'#253C4C', park:'#353F36', wood:'#2C493F',
+      ink:'#FBF3D9', label:'#C6CECA', road:'#3F4652',
+      explore:'#9CBFFF', trace:'#FF9474', voices:'#6FE2BE', location:'#FFD064',
+    },
+  },
+  tint: {
+    day: {
+      paper:'#FFF6D9', water:'#F0D3D9', park:'#E4EBAD', wood:'#C2DAA7',
+      ink:'#2F302C', label:'#55534C', road:'#E3DABF',
+      explore:'#006046', trace:'#C51B59', voices:'#5842BC', location:'#995109',
+    },
+    night: {
+      paper:'#292429', water:'#49313F', park:'#404228', wood:'#324638',
+      ink:'#FFF5DC', label:'#D8CABC', road:'#4A4341',
+      explore:'#77E3B9', trace:'#FF90AD', voices:'#C4ACFF', location:'#FFD363',
+    },
+  },
+  signal: {
+    day: {
+      paper:'#F6F5F4', water:'#D4D4F1', park:'#E6E6EE', wood:'#D8DAE6',
+      ink:'#25233B', label:'#595769', road:'#DDDBE0',
+      explore:'#C53813', trace:'#4033CA', voices:'#922373', location:'#006F76',
+    },
+    night: {
+      paper:'#211F30', water:'#353356', park:'#383845', wood:'#404257',
+      ink:'#FAF5EA', label:'#CDC9E5', road:'#474455',
+      explore:'#FF9366', trace:'#B2ABFF', voices:'#FFA2D8', location:'#63DFC6',
+    },
+  },
+} satisfies Record<string, Record<keyof ColorTokens, Proof>>
+
+export const previewPrint = (key: string | null) => {
+  if (key !== 'coast' && key !== 'tint' && key !== 'signal') return null
+  const inks = printPairs[key]
+  const tokens = createInteractionStudyTokens()
+  for (const scheme of ['day', 'night'] as const) {
+    const {paper, ink, label, road, park, wood, water, explore} = inks[scheme]
+    const building = blendHex(ink, paper, scheme === 'day' ? .085 : .105)
+    const minor = blendHex(ink, paper, scheme === 'day' ? .032 : .055)
+    tokens[scheme] = createColorScheme(
+      {background:paper, foreground:ink, accent:explore},
+      {geographicPrimary:label, geographicSecondary:label, geographicWater:label,
+       geographicHalo:paper, architectureLabel:ink},
+      {...tokens[scheme].architecture, cultureCivic:explore, mixedUse:explore,
+       commercial:explore, education:explore, hospitality:explore, residential:explore,
+       genericFill:explore, categoryGlyph:paper, genericGlyph:paper, markerOutline:paper},
+      {background:paper, residential:paper, park, grass:park, wood, water, waterway:water,
+       roadMinor:minor, roadMajor:scheme === 'day' ? '#FFFEFA' : road, roadMotorway:road,
+       roadCasing:paper, building, buildingOutline:building},
+    )
+  }
+  return { key, inks, tokens }
 }

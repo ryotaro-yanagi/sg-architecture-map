@@ -87,8 +87,8 @@ export const makeMrtCapletSvg = (
       parts.push(`<text x="${x + width / 2}" y="15.7" font-family="Arial,sans-serif" font-size="10.1" font-weight="700" text-anchor="middle" fill="${readableMrtCodeColor(colour)}">${escapeXml(item.code)}</text>`)
       x += width + 3
     } else {
-      parts.push(`<rect x="${x}" y="5" width="4.6" height="14" rx="1.8" fill="${colour}"/>`)
-      x += 6.5
+      parts.push(`<rect x="${x}" y="9" width="2.4" height="7" rx="1.2" fill="${colour}"/>`)
+      x += 3.8
     }
   }
   x += 3

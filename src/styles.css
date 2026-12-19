@@ -1197,3 +1197,452 @@ html[data-appearance='night'] .brand-mark img { filter: invert(1); }
 .interaction-study .collection-toggle.is-active .collection-toggle-glyph {
   color: var(--accent);
 }
+
+
+/* Unified graphic family — one ink, no resting surface or white outline. */
+.user-location-marker--soft-arrow {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--ink);
+}
+.user-location-marker--soft-arrow svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: soft-arrow-appear 240ms cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes soft-arrow-appear {
+  0% { opacity: 0; transform: scale(.82); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.interaction-study .map-tools .locate-button {
+  color: var(--ink);
+}
+.interaction-study .map-tools .locate-button:active,
+.interaction-study .experience-settings-trigger:active {
+  background: transparent;
+}
+.interaction-study .map-tools .locate-button:active svg,
+.interaction-study .experience-settings-trigger:active svg,
+.interaction-study .experience-action:active svg.graphic-glyph {
+  transform: scale(.9);
+}
+.interaction-study .graphic-glyph { transition: transform 120ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .user-location-marker--soft-arrow svg { animation: none; }
+  .interaction-study .graphic-glyph { transition: none; }
+  .interaction-study .map-tools .locate-button:active svg,
+  .interaction-study .experience-settings-trigger:active svg,
+  .interaction-study .experience-action:active svg.graphic-glyph { transform: none; }
+}
+
+/* Selection is a contour and ink change, not a filled control surface. */
+.interaction-study .encounter-action[aria-pressed="true"] .encounter-glyph { background: transparent; border-color: currentColor; }
+.interaction-study .collection-toggle.is-active .ui-ring-glyph::before { animation: none; opacity: 1; transform: scale(1); }
+.interaction-study .experience-action svg.graphic-glyph, .interaction-study .encounter-glyph svg.graphic-glyph { overflow: visible; }
+
+
+
+/* v06 — Map as paper, tools as drawn marks.
+   One horizontal baseline, two aligned edge columns, no resting backings.
+   The next action appears only above the chosen tool. */
+.app {
+  --instrument-edge: 12px;
+  --instrument-unit: clamp(44px, 14.7vw, 60px);
+}
+@media (min-width:720px) { .app { --instrument-edge:22px; } }
+.top-ui {
+  left: max(var(--instrument-edge), env(safe-area-inset-left));
+  right: max(var(--instrument-edge), env(safe-area-inset-right));
+}
+.top-ui .brand { width:var(--instrument-unit); height:var(--instrument-unit); flex-basis:var(--instrument-unit); }
+.top-ui .brand-mark, .top-ui .brand-mark img { width:calc(var(--instrument-unit) - 4px); height:calc(var(--instrument-unit) - 4px); }
+.top-ui .weather-chip {
+  display:grid;
+  grid-template-columns:auto var(--instrument-unit);
+  min-height:var(--instrument-unit);
+  min-width:var(--instrument-unit);
+  padding:0;
+  gap:0;
+  background:transparent;
+  border-radius:0;
+  font-size:15px;
+}
+.top-ui .weather-chip svg { grid-column:2; grid-row:1; justify-self:center; width:25px;height:25px; }
+.top-ui .weather-chip span { grid-column:1;grid-row:1;align-self:center; }
+.instrument-rail {
+  position:absolute;
+  z-index:12;
+  left:max(var(--instrument-edge),env(safe-area-inset-left));
+  right:max(var(--instrument-edge),env(safe-area-inset-right));
+  bottom:calc(max(4px,env(safe-area-inset-bottom)) + 34px);
+  display:grid;
+  grid-template-columns:var(--instrument-unit) minmax(0,1fr) var(--instrument-unit);
+  align-items:center;
+  pointer-events:none;
+}
+.instrument-rail.is-rail-hidden { display:none; }
+.instrument-rail .experience-actions {
+  grid-column:2;
+  position:static;
+  transform:none;
+  justify-self:center;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(44px,1fr));
+  gap:0;
+  width:min(100%,calc(4 * var(--instrument-unit)));
+  height:auto;
+  overflow:visible;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.tool-slot { position:relative; display:grid; place-items:center; min-width:44px; }
+.instrument-rail .experience-action, .instrument-rail .experience-settings-trigger,
+.state-explore .instrument-rail .map-tools .locate-button {
+  display:grid;
+  place-items:center;
+  width:100%;
+  min-width:44px;
+  height:var(--instrument-unit);
+  min-height:44px;
+  padding:0;
+  color:var(--ink);
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  pointer-events:auto;
+}
+.instrument-rail .experience-action { position:relative; }
+.instrument-rail .experience-action svg,
+.instrument-rail .experience-settings-trigger svg,
+.state-explore .instrument-rail .map-tools .locate-button svg {
+  width:25px;
+  height:25px;
+  flex:none;
+  overflow:visible;
+}
+.instrument-rail .experience-action::before { display:none; }
+.instrument-rail .experience-action .tool-state-outline {
+  position:absolute;
+  z-index:0;
+  width:48px;
+  height:48px;
+  opacity:0;
+  color:var(--accent);
+  pointer-events:none;
+}
+.instrument-rail .experience-action[aria-pressed="true"] { color:var(--accent); }
+.instrument-rail .experience-action[aria-pressed="true"] .tool-state-outline,
+.instrument-rail .experience-action:active .tool-state-outline { opacity:1; }
+.instrument-rail button:focus-visible { outline:2px solid var(--ink);outline-offset:-2px;box-shadow:none; }
+.instrument-rail button:active > svg:not(.tool-state-outline) { transform:scale(.92); }
+.instrument-rail .experience-settings-trigger { position:relative; inset:auto;grid-column:1;grid-row:1; }
+.state-explore .instrument-rail .map-tools {
+  position:relative;
+  inset:auto;
+  grid-column:3;
+  grid-row:1;
+  width:100%;
+  gap:0;
+}
+.instrument-rail .map-tools .compass-button { bottom:calc(100% + 2px); }
+.instrument-rail .map-tools .compass-north { width:24px;height:24px; }
+.tool-context {
+  position:absolute;
+  bottom:calc(100% + 1px);
+  left:50%;
+  transform:translateX(-50%);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  min-width:44px;
+  min-height:44px;
+  padding:0 4px;
+  color:var(--ink);
+  border:0;
+  background:transparent;
+  font:400 12px/1 var(--font-ui);
+  cursor:pointer;
+  pointer-events:auto;
+  white-space:nowrap;
+}
+.tool-context[aria-expanded="true"] { color:var(--accent); }
+.tool-context span { font-variant-numeric:tabular-nums; }
+.tool-context svg { flex-shrink:0; }
+.voice-index {
+  position:absolute;
+  bottom:calc(var(--instrument-unit) + 48px);
+  left:50%;
+  transform:translateX(-50%);
+  width:min(280px,100%);
+  max-height:min(260px,38dvh);
+  overflow:auto;
+  overscroll-behavior:contain;
+  color:var(--ink);
+  background:transparent;
+  border:0;
+  font:400 15px/1.4 var(--font-ui);
+  pointer-events:auto;
+  text-shadow:0 0 2px var(--paper),0 0 3px var(--paper);
+}
+.voice-index-actions { display:flex;justify-content:space-between; }
+.voice-index button {
+  display:flex;
+  align-items:center;
+  min-width:44px;
+  min-height:44px;
+  padding:5px 7px;
+  border:0;
+  background:transparent;
+  color:inherit;
+  font:inherit;
+  cursor:pointer;
+  pointer-events:auto;
+}
+.voice-index > button { width:100%;text-align:left;overflow-wrap:anywhere;border-bottom:1px solid var(--line); }
+.voice-index button:active { color:var(--accent); }
+.is-voice-index .map { opacity:.38; }
+.state-explore .notice { bottom:calc(max(4px,env(safe-area-inset-bottom)) + 154px); }
+.encounter-actions.is-focused-tool { grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media (prefers-reduced-motion:reduce) {
+  .instrument-rail button:active > svg:not(.tool-state-outline) { transform:none; }
+}
+@media (forced-colors:active) {
+  .instrument-rail .experience-actions,.instrument-rail .experience-settings-trigger,.instrument-rail .map-tools .locate-button { background:Canvas;color:ButtonText; }
+  .instrument-rail .experience-action[aria-pressed="true"] { color:Highlight; }
+}
+
+.is-ink-mode .maplibregl-canvas { cursor:crosshair; }
+
+/* Instrument Study 04 → v07. The dock is an instrument, not a bottom panel.
+   Five hit areas on a common baseline; only the active tool grows. */
+.instrument-head {
+  position:absolute; z-index:15;
+  top:calc(max(16px,env(safe-area-inset-top)) + var(--instrument-unit) + 5px);
+  left:max(var(--instrument-edge),env(safe-area-inset-left));
+  right:max(var(--instrument-edge),env(safe-area-inset-right));
+  display:grid; grid-template-columns:var(--instrument-unit) minmax(0,1fr) var(--instrument-unit);
+  align-items:start; gap:0; pointer-events:none; color:var(--ink);
+}
+.instrument-heading {
+  min-width:0; text-align:center; display:grid; place-items:center;
+  padding:0 2px; font:500 17px/1.2 var(--font-ui); color:var(--ink);
+  text-shadow:0 0 3px var(--paper),0 0 6px var(--paper);
+}
+.instrument-place {
+  display:grid; place-items:center; gap:3px; width:100%; min-height:44px;
+  padding:0 3px 5px; background:transparent; border:0; color:inherit;
+  font:inherit; cursor:pointer; pointer-events:auto; text-align:center;
+  text-shadow:inherit; overflow:hidden;
+}
+.instrument-place strong { font-size:clamp(17px,4.8vw,24px); font-weight:650; line-height:1.12; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.instrument-place small { font:400 12px/1.25 var(--font-ui); color:var(--muted); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.instrument-heading > span { min-height:44px; display:grid; place-items:center; }
+.instrument-dock {
+  --main-tool: 48px;
+  position:absolute; z-index:15; left:max(var(--instrument-edge),env(safe-area-inset-left)); right:max(var(--instrument-edge),env(safe-area-inset-right));
+  bottom:calc(max(4px,env(safe-area-inset-bottom)) + 33px);
+  color:var(--ink); pointer-events:none;
+  display:grid; grid-template-rows:44px 48px; align-items:center;
+}
+.instrument-secondary { display:flex; justify-content:space-between; align-items:center; width:min(100%,480px); justify-self:center; }
+.instrument-utility,.instrument-main-row button {
+  border:0; border-radius:0; background:transparent; color:inherit;
+  box-shadow:none; padding:0; cursor:pointer; min-width:44px; min-height:44px;
+  display:grid; place-items:center; pointer-events:auto; touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+.instrument-utility { width:var(--instrument-unit); height:44px; }
+.instrument-utility:disabled,.instrument-main-row button:disabled { opacity:.30; cursor:default; }
+.instrument-list { display:flex; align-items:center; justify-content:center; gap:3px; font:400 12px/1 var(--font-ui); font-variant-numeric:tabular-nums; }
+.instrument-main-row {
+  display:grid; grid-template-columns:repeat(5,1fr);position:relative;
+  align-items:center; justify-items:center; width:min(100%,480px); justify-self:center;
+  height:var(--main-tool);
+}
+.instrument-main-row .map-tools {
+  position:absolute;inset:auto auto 100% 50%;transform:translateX(-50%);width:44px;
+  display:grid; place-items:center; gap:0; pointer-events:none;
+}
+.state-explore .instrument-main-row .map-tools .locate-button {
+  width:100%; height:44px; background:transparent; box-shadow:none; border:0;
+}
+.state-explore .instrument-main-row .map-tools .locate-button svg { width:23px;height:23px; }
+.instrument-main-row .map-tools .compass-button { bottom:100%;right:0; }
+.instrument-main-row .map-tools .compass-button svg { width:24px!important;height:24px!important; }
+.instrument-main-row .instrument-main-button {grid-row:1;width:100%;height:48px;touch-action:none;user-select:none;-webkit-user-select:none}
+.instrument-main-row .tool-trace {grid-column:2}
+.instrument-main-row .tool-explore {grid-column:3}
+.instrument-main-row .tool-voices {grid-column:4}
+.instrument-main-row .zoom-out {grid-area:1 / 1}
+.instrument-main-row .zoom-in {grid-area:1 / 5}
+.instrument-main-button > svg {width:25px;height:25px;pointer-events:none;overflow:visible}
+.instrument-main-button[aria-pressed=true] > svg {width:34px;height:34px;transition:width .16s,height .16s}
+.instrument-pupils {transition:transform .14s ease-out}
+.instrument-dock button:focus-visible,.instrument-head button:focus-visible { outline:2px solid var(--ink);outline-offset:-2px; }
+.instrument-main-row .instrument-side:active svg,.instrument-mark-button:active svg,.instrument-utility:active svg { transform:scale(.91); }
+.instrument-drag-ghost { position:fixed; z-index:50; width:34px;height:34px; transform:translate(-50%,-50%); color:var(--ink); pointer-events:none;opacity:.86; }
+.instrument-dock .voice-index { bottom:calc(var(--main-tool) + 88px); }
+.state-explore:not(.is-voice-editing) .notice { bottom:calc(max(4px,env(safe-area-inset-bottom)) + 224px); }
+.is-ink-mode .maplibregl-canvas { cursor:grab; }
+.is-ink-mode .maplibregl-canvas:active { cursor:grabbing; }
+@media (max-height:500px) {
+  .instrument-dock { --main-tool:48px; grid-template-rows:44px 48px; }
+  
+  .instrument-head { top:calc(max(8px,env(safe-area-inset-top)) + var(--instrument-unit)); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .instrument-dock svg,.instrument-pupils { transition:none!important; }
+  .instrument-dock button:active > svg,.instrument-head button:active > svg { transform:none; }
+}
+
+.architecture-ink {position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.app.state-explore {--instrument-unit:44px}
+.state-explore .instrument-main-row .map-tools {right:auto;bottom:100%;left:50%;height:44px}
+.instrument-place strong {font-size:clamp(15px,4vw,19px)}
+.instrument-secondary {display:grid;grid-template-columns:repeat(5,1fr);justify-items:center}
+.instrument-secondary button:last-child {grid-column:5}
+.instrument-secondary svg {width:20px;height:20px}
+.is-voice-editing .map-credit-entry {visibility:hidden}
+.instrument-drag-ghost.ghost-voices{transform:translate(-8%,-92%)}
+
+/* Paired tool and map inks, only on opt-in preview links. */
+@media (forced-colors: none) {
+  .app[data-inks] :is(.tool-explore,.ghost-explore) { color:var(--ink-explore) }
+  .app[data-inks] :is(.tool-trace,.ghost-trace) { color:var(--ink-trace) }
+  .app[data-inks] :is(.tool-voices,.ghost-voices) { color:var(--ink-voices) }
+  .app[data-inks] .user-location-marker--soft-arrow,
+  .app[data-inks] .map-tools .locate-button:not(.compass-button) { color:var(--ink-location) }
+  .app[data-inks] .top-ui .weather-chip,
+  .app[data-inks] .map-tools .compass-button { color:var(--ink-base) }
+}
+
+/* The only annotation on the map is the selected name. */
+.place-caption {
+  position:absolute; top:0; left:0; z-index:3; pointer-events:none;
+  width:max-content; max-width:min(66%,248px); text-align:center;
+  color:var(--ink); font:540 clamp(14px,3.7vw,16px)/1.18 var(--font-ui);
+  text-wrap:balance; overflow-wrap:anywhere;
+  text-shadow:0 0 2px var(--paper),0 0 3px var(--paper),0 0 4px var(--paper),0 0 6px var(--paper);
+}
+.place-caption span { display:block; padding:4px 6px; }
+@media(prefers-reduced-motion:no-preference) {
+  .place-caption span {animation:write-place 175ms cubic-bezier(.25,.72,.32,1) both}
+  @keyframes write-place {
+    from {clip-path:inset(-8px 100% -8px -8px);transform:translateY(2px) rotate(-1deg)}
+    65% {transform:translateY(-1px) rotate(.35deg)}
+    to {clip-path:inset(-8px);transform:none}
+  }
+}
+.caption-info-access:not(:focus) {
+  position:absolute; width:1px; height:1px; min-height:0;
+  padding:0; overflow:hidden; clip-path:inset(50%); pointer-events:none;
+}
+.instrument-secondary .place-images {grid-column:2}
+.instrument-secondary .place-save {grid-column:4}
+.instrument-secondary :is(.place-images,.place-save) svg {width:24px;height:24px}
+
+
+/* The dialog surface is clear. Only the anchored sheet carries paper. */
+.bubble-stage {
+  position:fixed; inset:0; width:100%; height:100dvh; max-width:none; max-height:none;
+  margin:0; border:0; padding:0; background:transparent; color:var(--ink);
+  overflow:hidden; overscroll-behavior:contain; font-family:var(--font-ui);
+}
+.bubble-stage::backdrop { background:color-mix(in srgb,var(--ink) 9%,transparent) }
+.building-bubble {
+  position:absolute; background:var(--paper); border-radius:22px 24px 21px 26px;
+  filter:drop-shadow(0 3px 10px rgb(24 36 38 / .14));
+  transform-origin:var(--tip) -18px;
+}
+.building-bubble[data-side=above] {transform-origin:var(--tip) calc(100% + 18px)}
+.building-bubble::before {
+  content:""; position:absolute; background:inherit;
+  width:72px; height:21px; left:calc(var(--tip) - 36px); bottom:calc(100% - 2px);
+  clip-path:polygon(31% 100%,calc(50% + var(--lean)) 4%,68% 100%);
+}
+.building-bubble[data-side=above]::before {top:calc(100% - 2px);bottom:auto;transform:scaleY(-1)}
+@media(prefers-reduced-motion:no-preference) {
+  .building-bubble { animation:open-bubble 240ms cubic-bezier(.18,.83,.32,1.18) both }
+  @keyframes open-bubble {
+    0% {transform:scale(.35);opacity:0}
+    48% {opacity:1}
+    100% {transform:scale(1);opacity:1}
+  }
+}
+.bubble-close {
+  display:grid; place-items:center; width:44px; height:44px; border:0;
+  position:absolute; right:5px; top:5px; z-index:1; background:var(--paper);
+  border-radius:50%; color:inherit; cursor:pointer;
+}
+.bubble-scroll {height:100%;overflow-y:auto;overscroll-behavior:contain;border-radius:inherit;scrollbar-width:thin}
+.bubble-scroll:focus-visible {outline:2px solid var(--ink);outline-offset:-3px}
+.building-bubble .detail-content {padding:23px 23px 22px;min-height:0;overflow-wrap:anywhere}
+.building-bubble .detail-intro {padding:0 0 12px;border:0}
+.building-bubble h1 {padding-right:32px;font:560 21px/1.18 var(--font-ui);text-wrap:balance}
+.building-bubble .detail-architects {margin:6px 0 8px;font:440 16px/1.28 var(--font-ui)}
+.building-bubble a {color:inherit;text-decoration:none}
+.building-bubble .detail-type,.building-bubble .detail-year {font:400 14px/1.48 var(--font-ui);margin:0}
+.detail-traits summary {display:flex;align-items:center;gap:8px;cursor:pointer;min-height:38px;font-size:15px;list-style:none}
+.detail-traits summary::-webkit-details-marker {display:none}
+.detail-traits summary svg {width:19px;height:19px}
+.detail-traits p {font:400 14px/1.45 var(--font-ui);margin:2px 0 10px}
+.detail-traits a {text-decoration:underline;text-underline-offset:3px}
+.building-bubble .detail-location {padding:12px 0 8px}
+.building-bubble .detail-location p {font:400 15px/1.35 var(--font-ui)}
+.building-bubble .detail-location small {margin-top:4px}
+.building-bubble :is(.sources,.actions,.collection-toggle-row) {display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.building-bubble :is(.actions,.sources) a {justify-content:flex-start;min-height:42px;font:450 14px/1.25 var(--font-ui);gap:6px}
+.building-bubble :is(.actions,.sources) svg {height:15px;width:15px;flex-basis:15px}
+.building-bubble .collection-actions {padding:10px 0;margin:8px 0;border-block:1px solid var(--line)}
+.building-bubble .collection-toggle {border:0;background:none;padding:0;min-height:44px;color:var(--muted)}
+.building-bubble .collection-toggle.is-active {color:var(--ink);text-decoration:underline;text-underline-offset:5px}
+.building-bubble .sources {margin-top:6px;color:var(--muted)}
+
+
+/* Drawn marks carry state; colour separates the reader's own geography. */
+.app:not([data-inks]) :is(.tool-voices,.ghost-voices) {color:var(--accent)}
+.instrument-main-row :is(.zoom-in,.zoom-out) svg {width:18px;height:18px;opacity:.73}
+.plot-caption {font:450 14px/44px var(--font-ui);text-align:center;color:var(--accent);text-shadow:0 0 4px var(--paper)}
+.plot-stage[open] {display:grid;place-items:center;bottom:auto;overscroll-behavior:none}
+.plot-editor {
+  width:min(390px,calc(100% - 32px));max-height:calc(100% - 24px);min-height:0;
+  display:grid;grid-template-rows:auto auto minmax(60px,170px) auto auto;
+  padding:8px 18px;background:var(--paper);border-radius:19px;
+  color:var(--ink);box-shadow:0 4px 22px #0002;overflow:auto;overscroll-behavior:contain;
+}
+.plot-editor :is(input,textarea) {
+  min-width:0;width:100%;background:transparent;color:inherit;caret-color:var(--accent);
+  font:400 17px/1.5 var(--font-ui);padding:8px 2px;border:0;border-radius:0;resize:none
+}
+.plot-editor input {font-weight:560;font-size:19px;border-bottom:1px solid var(--line)}
+.plot-editor textarea {min-height:0;height:100%;max-height:220px}
+.plot-editor :is(input,textarea):focus {outline:none;box-shadow:0 1px var(--accent)}
+.plot-row {display:flex;align-items:center;justify-content:space-between;gap:5px}
+.plot-row small {font-size:12px;color:var(--muted)}
+.plot-row button {border:0;display:grid;place-items:center;min-width:44px;min-height:44px;color:inherit;background:transparent;cursor:pointer}
+.plot-row button[type=submit] {color:var(--accent)}
+.voice-index {background:var(--paper);padding:6px 16px;border-radius:15px;text-shadow:none}
+.voice-index > button span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.voice-index > button::before {content:'';flex:none;width:8px;height:8px;transform:rotate(45deg);background:var(--accent);margin-right:12px}
+.collection-surface.compact-list {top:auto;bottom:max(16px,env(safe-area-inset-bottom));height:min(55dvh,540px);border:0;box-shadow:0 3px 14px #0001}
+.compact-list .collection-header h1 {font:500 18px/1.2 var(--font-ui)}
+.compact-list .log-total strong {font-size:21px}
+.compact-list .pickup-index small {display:block;font-size:13px;color:var(--muted)}
+.compact-list .pickup-index button {min-height:60px}
+.state-search .instrument-rail {display:none}
+.state-search .top-ui {bottom:calc(max(4px,env(safe-area-inset-bottom)) + 44px)}
+.state-search .search-shell.is-text-search {bottom:max(0px,calc(var(--search-keyboard-inset,0px) - 40px))}
+.state-search .search-results .explore-symbols {grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6px}
+.state-search .search-results .explore-symbols button {min-height:44px;flex-direction:row;justify-content:flex-start;align-items:center;gap:8px}
+.state-search .search-results .explore-symbols button .explore-symbol {display:none}
+.state-search .search-results .explore-symbols button[aria-pressed=true] {text-decoration:underline;text-underline-offset:4px}
+.state-search .search-results > button strong {font-size:15px;font-weight:500}
+
