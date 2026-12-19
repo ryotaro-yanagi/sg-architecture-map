@@ -1,2 +1,1 @@
-.island-mark { color: #214f82; }
-html[data-appearance='night'] .island-mark { color: #aacdf2; }
+.island-mark { color: var(--ink, #191a1c); }
