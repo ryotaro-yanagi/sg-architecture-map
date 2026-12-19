@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>現在地の三角形 — Singapore Archimap 12</title>
+<style>
+*{box-sizing:border-box}body{background:#f8f6ef;color:#242521;margin:0;font:14px Arial,"Hiragino Sans","Noto Sans CJK JP",sans-serif}
+main{width:min(94%,900px);margin:0 auto;padding:18px 0 12px}
+header,.row,.tools,.bar{display:flex;align-items:center;justify-content:space-between}
+header{font-size:18px;border-bottom:1px solid;padding-bottom:12px;letter-spacing:-.5px}
+small,em,b,output{font:13px ui-monospace,monospace}h1{font-size:clamp(19px,3vw,30px);font-weight:500;margin:12px 0}
+button{border:none;background:none;cursor:pointer;min-height:44px;font:inherit;color:inherit;padding:0}
+button:focus-visible{outline:2px solid #b94221}
+button[aria-pressed=true],em,b{color:#b33e20}
+main{max-width:620px;width:92%}header small{font-size:11px}
+.row3 button{min-width:0}.row3{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;text-align:center}
+h1{font-size:clamp(22px,5vw,30px);margin:19px 0}
+.group{border-top:1px solid #c8c7bd;padding:9px 0}
+h2{font-size:14px;margin:0;font-weight:500}b{margin-right:10px}canvas{width:100%;display:block}
+button,label,select{font-size:14px}
+button[aria-pressed=true]{box-shadow:inset 0 -2px currentColor}
+#controls{border-top:1px solid;padding-top:4px}
+input{accent-color:#bf431f;width:100%;height:30px;margin:0}select{font:inherit;color:inherit;background:none;border:0;min-height:44px}
+.row3 small{color:#797972;font-size:12px;padding-bottom:8px}
+p{font-size:13px;color:#64645b;line-height:1.7;margin:8px 0}
+.row3 button[aria-pressed=true]{box-shadow:none}.row3 button[aria-pressed=true] small{color:#bf431f;border-bottom:2px solid;padding-bottom:2px}.row3 button{padding-bottom:6px} .tools{gap:8px}input{flex:1;min-width:0}output{min-width:50px;text-align:right}#controls{padding-top:6px}h1{margin:14px 0} </style>
+<main>
+<header>Singapore Archimap<small>Identity study　12</small></header>
+<h1>その場で、ちょっと横を覗く。</h1>
+<div id="grid"></div>
+<div id="controls">
+<div class="tools"><button id="run">動かす</button><button id="all">一覧に戻す</button>
+<select aria-label="円の表現" id="style"><option value="0">反転</option><option value="1">輪郭</option></select><select id="scale" aria-label="ドットの直径"><option value="0">拡大</option><option value="48">48px</option><option value="32">32px</option><option value="24">24px</option><option value="16">16px</option></select></div>
+<div class="tools"><label for="height">三角形の高さ</label><input id="height" type="range" min="30" max="70" value="54"><output id="pct"></output></div>
+<div class="tools"><label for="depth">先端の出幅</label><input id="depth" type="range" min="2" max="16" value="8"><output id="out"></output></div>
+<div class="tools"><label for="angle">向き</label><input id="angle" type="range" min="-180" max="180" value="8"><output id="deg"></output></div>
+<p>円の直径を100%としています。三角形の高さは中央の列で調整できます。マークをタップして選ぶと、その列だけを調整できます。</p>
+</div></main>
+<script>
+const ink='#242521',paper='#f8f6ef',red='#bf431f'
+const rad=Math.PI/180
+// Study 05 path, reoriented to north, with the same 32-unit origin.
+const pt=(x,y)=>[(x+y-32)/Math.SQRT2,(y-x)/Math.SQRT2]
+const pts=[]
+function line(x,y,n=24){
+ const [a,b]=pts.at(-1),[c,d]=pt(x,y)
+ for(let j=1;j<=n;j++)pts.push([a+(c-a)*j/n,b+(d-b)*j/n])
+}
+function curve(...p){
+ const a=pts.at(-1),b=pt(p[0],p[1]),c=pt(p[2],p[3]),d=pt(p[4],p[5])
+ for(let i=1;i<=16;i++){
+  const t=i/16,u=1-t
+  pts.push([0,1].map(k=>a[k]*u**3+3*b[k]*t*u*u+3*c[k]*t*t*u+d[k]*t**3))
+ }
+}
+pts.push(pt(4.4,12.5));curve(1.4,11.2,2.3,10.5,5.3,9.6);line(27.1,2.8);curve(29.7,2,30.6,3.2,29.8,5.8);line(22.8,27.2);curve(22,29.8,20.8,30.1,19.7,27.8);line(14.35,18.95);line(4.4,12.5)
+const tip=pts.reduce((p,q)=>p[1]<q[1]?p:q),root=pt(14.35,18.95)
+function shape(shift){
+ const p=new Path2D()
+ pts.forEach(([x,y],j)=>{const v=shift?shift(x,y,j):[x,y];if(j)p.lineTo(...v);else p.moveTo(...v)})
+ p.closePath();return p
+}
+const base=shape()
+const labels=['まっすぐ向く','横を覗く','角を丸めて、横を覗く'],ratios=[38,54,70]
+const h=Math.max(...pts.map(p=>p[1]))-tip[1]
+const straight=pts.map(([x,y])=>[(x-tip[0])/h,(y-tip[1])/h-1])
+const soft=[]
+function cubic(a,b,c,d){
+ for(let j=0;j<32;j++){const t=j/32,s=1-t;soft.push([0,1].map(i=>a[i]*s**3+3*b[i]*t*s*s+3*c[i]*s*t*t+d[i]*t**3))}
+}
+for(let sign of [1,-1]){
+ 
+ const start=soft.length
+ cubic([0,-1],[.08,-1],[.11,-.94],[.16,-.83])
+ cubic([.16,-.83],[.29,-.55],[.41,-.27],[.452,-.15])
+ cubic([.452,-.15],[.49,-.04],[.434,.025],[.331,-.014])
+ cubic([.331,-.014],[.20,-.055],[.08,-.109],[0,-.109])
+ if(sign<0)soft.push(...soft.splice(start).reverse().map(([x,y])=>[-x,y]))
+}
+function mark(g,r,i,d=8,a=8,u=1,outline=false,diam=0){
+ const n=g.canvas.width,s=n/100
+ g.setTransform(s,0,0,s,0,0);g.clearRect(0,0,100,100)
+ const dia=diam||65,k=ratios[i]/100
+ g.translate(50,50);g.rotate(a*rad);g.scale(dia,dia)
+ const disk=new Path2D();disk.arc(0,0,.5,0,2*Math.PI)
+ const form=r===2?soft:straight
+ const dx=r ? .42*k : 0
+ const by=k-Math.sqrt((.5+d/100)**2-dx*dx)
+ const arrow=new Path2D()
+ form.forEach(([x,y],j)=>{
+ const z=Math.min(1,Math.max(0,(-y-.18)/.82))
+ const X=x*k+dx*u*z**1.65,Y=by+y*k
+ if(j)arrow.lineTo(X,Y);else arrow.moveTo(X,Y)
+ })
+ arrow.closePath()
+ if(outline){
+ g.strokeStyle=ink;g.lineWidth=.031;g.stroke(disk)
+ g.strokeStyle=paper;g.lineWidth=.043;g.lineJoin='round';g.stroke(arrow);g.fillStyle=ink;g.fill(arrow)
+ }else{
+ g.fillStyle=ink;g.fill(disk);g.fill(arrow);g.save();g.clip(disk);g.fillStyle=paper;g.fill(arrow);g.restore()
+ }
+}
+function phase(t){
+ const f=(a,b)=>{const x=Math.max(0,Math.min(1,(t-a)/(b-a)));return x*x*(3-2*x)}
+ const u=f(.45,1.14)-1.9*f(2,2.85)+1.9*f(3.26,3.75)-f(4.88,5.65)
+ return u
+}
+const el=id=>document.getElementById(id)
+let playing=false,selected=-1,depth=8,angle=8,t=0,last=null,still=true,raf
+const cells=labels.map((title,r)=>{
+ const row=document.createElement('section');row.className='group'
+ row.innerHTML='<h2><b>'+'ABC'[r]+'</b>'+title+'</h2><div class="row3"></div>'
+ el('grid').append(row)
+ return ratios.map((d,i)=>{
+ const btn=document.createElement('button')
+ btn.innerHTML='<canvas width="480" height="480"></canvas><small>'+'ABC'[r]+(i+1)+'</small>'
+ btn.onclick=()=>{selected=selected===i?-1:i;paint()}
+ row.lastChild.append(btn);return btn
+ })
+})
+function paint(){
+ el('height').value=ratios[selected<0?1:selected];el('pct').textContent=el('height').value+'%'
+ const d=depth,a=angle,u=still?1:phase(t)
+ el('run').textContent=playing?'一時停止':still?'動かす':'続きから'
+ el('out').textContent=Math.round(d)+'%';el('deg').textContent=Math.round(a)+'°'
+ el('angle').value=Math.round(a);el('depth').value=Math.max(-6,Math.round(d))
+ for(let r=0;r<3;r++)for(let i=0;i<3;i++){
+ const btn=cells[r][i],c=btn.firstChild
+ btn.lastChild.textContent='ABC'[r]+(i+1)+'　'+ratios[i]+'%'
+ btn.parentNode.style.gridTemplateColumns=selected<0?'repeat(3,1fr)':'1fr'
+ btn.style.display=selected<0||selected===i?'block':'none'
+ btn.style.width=selected<0?'100%':'min(55%,160px)';btn.style.margin='auto'
+ btn.setAttribute('aria-pressed',selected===i)
+ if(btn.style.display==='none')continue
+ mark(c.getContext('2d'),r,i,d,a,u,+el('style').value,+el('scale').value*100/c.getBoundingClientRect().width)
+ }
+}
+function frame(now){if(!playing)return;if(last!==null)t=(t+Math.min(100,now-last)/1000)%6;last=now;paint();raf=requestAnimationFrame(frame)}
+function stop(){cancelAnimationFrame(raf);playing=false;last=null}
+el('run').onclick=()=>{if(playing)stop();else{playing=true;still=false;raf=requestAnimationFrame(frame)}paint()}
+el('height').oninput=e=>{ratios[selected<0?1:selected]=Number(e.target.value);paint()}
+el('all').onclick=()=>{stop();ratios.splice(0,3,38,54,70);selected=-1;still=true;t=0;angle=8;depth=8;el('scale').value=0;el('style').value=0;paint()}
+el('depth').oninput=el('angle').oninput=()=>{stop();still=true;t=0;angle=+el('angle').value;depth=+el('depth').value;paint()}
+el('style').onchange=el('scale').onchange=paint;window.addEventListener('resize',paint);paint()
+</script></html>
