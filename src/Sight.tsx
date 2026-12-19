@@ -231,7 +231,9 @@ export default function Sight(p:Props){
    const {b,group,chosen}=row
    const {x,y}=sphere?{x:b.x,y:h*.48}:map.project(b.coordinates)
    if(x<0||x>w||y<0||y>h)return null
-   const size=Math.min(236,w-24),shift=clamp(x,size/2+5,w-size/2-5)-x
+   const size=Math.min(248,w-32),shift=clamp(x,size/2+16,w-size/2-16)-x
+   const above=y>Math.min(240,h*.46)
+   const offset=above?Math.max(39,y-h+132):Math.max(39,100-y)
    return <button key={b.id} type="button" className={'sight-point'+(chosen?' chosen':'')+(b.personal?' mine':'')+(row===active?' front':'')+(row===active&&reveal.visible?' readable':'')}
      style={{left:x,top:y,zIndex:row===active?4:1,transform:'translate(-50%,-50%)'}}
      aria-label={b.name+' '+(row===active&&label?label+' ':'')+(sphere||p.current()?meters(b.distance):'')} aria-pressed={!!chosen}
@@ -241,9 +243,10 @@ export default function Sight(p:Props){
      }}>
      {sphere?<BearingDot id={b.id}/>:<i/>}
      {sphere&&row!==active&&group.length>1&&<small>{group.length}</small>}
-     {!sphere&&<span style={{width:size,marginLeft:shift}}><strong>{b.name}</strong>
-       {p.current()&&<span>{meters(b.distance)}</span>}
-       <b>{b.credit} ›</b></span>}
+     {!sphere&&<span style={{width:size,marginLeft:shift,...(above?{bottom:offset}:{top:offset})}}>
+       <strong>{b.name}</strong>
+       <b>{[b.credit,p.current()?meters(b.distance):''].filter(Boolean).join(' · ')} ›</b>
+     </span>}
    </button>
  })
  const next=active&&active.group[(active.group.indexOf(active.b)+1)%active.group.length]
@@ -252,7 +255,9 @@ export default function Sight(p:Props){
  const statusReveal=useReveal(status)
  const resumeReveal=useReveal(sphere&&manual?'manual':null)
  const scale=100/Math.cos(centre.lat*Math.PI/180)*512*2**map.getZoom()/40075017
- const unit=scale<12?1000:scale>130?10:100
+ const maxMetres=Math.min(120,w*.26)*100/scale
+ const step=10**Math.floor(Math.log10(maxMetres))
+ const unit=step*(maxMetres>=5*step?5:maxMetres>=2*step?2:1)
  return <div style={motionStyle} className={'sight'+(sphere?' in-sphere':'')+(camera?' camera':'')+(p.night?' night':'')} data-view={rev?'ready':'initial'}>
    <div className="sight-sky" aria-hidden="true">
      <video ref={video} playsInline muted autoPlay/>
@@ -308,7 +313,7 @@ export default function Sight(p:Props){
     {sphere?<div>
       <button onClick={()=>setRange(range===1000?450:1000)}>{range===1000?'1 km':'450 m'}</button> ·{' '}
       <span>{String(Math.round(view.yaw)%360).padStart(3,'0')}°</span>
-    </div>:<div className="sight-scale">{unit===1000?'1 km':unit+' m'}<i style={{width:scale*unit/100}}/></div>}
+    </div>:<div className="sight-scale">{unit>=1000?unit/1000+' km':Number(unit.toPrecision(2))+' m'}<i style={{width:scale*unit/100}}/></div>}
     {icon('settings',tr('Settings','設定'),()=>{setCamera(false);p.settings()})}
    </div>
    <ReadingFade phase={statusReveal}><div className="sight-status" role="status">{status}</div></ReadingFade>

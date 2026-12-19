@@ -720,6 +720,12 @@ const applyMapTheme = (map: MapLibreMap, tokens: ColorSchemeTokens, nightPreview
     })
   }
   if(sightMap){
+    // Districts orient the overview. At walking scale, let street names lead.
+    for(const id of ['label_neighbourhood','label_suburb','label_village','label_town']){
+      setPaint(map,id,'text-opacity',['interpolate',['linear'],['zoom'],13,1,15,.72,17,.44,18,0])
+    }
+    setPaint(map,'highway-name-major','text-opacity',['interpolate',['linear'],['zoom'],12.5,.45,14.5,1])
+    setPaint(map,'highway-name-minor','text-opacity',['interpolate',['linear'],['zoom'],15.5,.55,17,1])
     for(const id of ['road_path_pedestrian','bridge_path_pedestrian']){
       setPaint(map,id,'line-color',nightPreview?'#708696':'#a1afb7')
       setPaint(map,id,'line-opacity',0.75)

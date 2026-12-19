@@ -100,7 +100,7 @@ export function InkLayer(props:InkProps){
     if(latest.current.simple){
       g.fillStyle=id===focus?(night?'#9ae4f4':'#006c85'):(night?'#e0f0f7':'#213d50')
       g.beginPath()
-      g.arc(0,0,id===focus?9:clamp(zoom-8,3,6.5),0,2*Math.PI)
+      g.arc(0,0,id===focus?9:clamp(3.5+(zoom-13)*.75,2.5,6.5),0,2*Math.PI)
       g.fill();g.restore();continue
     }
     const age=reduced.matches?1:clamp((time-p.pressed)/195,0,1)
@@ -127,6 +127,10 @@ export function InkLayer(props:InkProps){
     const {x,y}=map.project(note.coordinates)
     const onBuilding=places.some(p=>p.coordinates[0]===note.coordinates[0]&&p.coordinates[1]===note.coordinates[1])
     g.save();g.translate(x+(onBuilding?10:0),y-(onBuilding?10:0))
+    if(latest.current.simple){
+      const factor=clamp(.56+(zoom-13)*.1,.45,1)
+      g.scale(factor,factor)
+    }
     if(onBuilding)g.scale(.73,.73)
     paint(g,placeMark,noteInk);g.restore()
    }
