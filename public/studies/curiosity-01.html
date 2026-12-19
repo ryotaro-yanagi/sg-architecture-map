@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>好奇心の向きを、どう描くか。 — Singapore Archimap</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f6ef;color:#242421;font-family:Arial,"Hiragino Sans","Noto Sans CJK JP",sans-serif}
+main{width:min(91%,1320px);margin:0 auto;padding:5vh 0}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between}
+header{border-bottom:1px solid;padding-bottom:14px;font-size:18px;letter-spacing:-.6px}
+small,b,button,output{font:12px ui-monospace,monospace;letter-spacing:.03em}
+h1{font-size:clamp(22px,2.65vw,42px);font-weight:500;margin:3.5vh 0 0;letter-spacing:.01em}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:3%}
+canvas{width:100%;display:block;touch-action:pan-y;cursor:ew-resize}
+article{min-width:0}
+h2{font-size:19px;font-weight:500;display:flex;align-items:center;gap:15px;margin:0;border-top:1px solid #c8c6bd;padding-top:14px}
+b{font-size:15px;color:#b9411e}
+p{font-size:14px;margin:9px 0;line-height:1.65;color:#565651}
+footer{margin-top:5vh;gap:18px}
+button{background:none;color:inherit;border:0;cursor:pointer;padding:0;height:44px;min-width:44px}
+input{min-width:50px;flex:1;accent-color:#db4c25;cursor:pointer}
+output{min-width:6em;text-align:right}
+nav{display:none}
+@media(max-width:740px){
+main{padding:22px 0;width:89%}header{font-size:16px}small{font-size:10px}
+section{display:block}article:not(.current){display:none}
+canvas{max-width: min(50svh,440px);margin:auto}
+nav{display:flex;margin-top:14px;justify-content:flex-start;gap:12px}
+nav button{font-size:15px;border-bottom:2px solid transparent}
+button[aria-pressed=true]{color:#b9411e;border-color:currentColor}
+footer{margin-top:16px}h1{font-size:clamp(18px,5.4vw,26px)}
+p{font-size:13px}}
+</style>
+<main>
+<header>Singapore Archimap<small>Identity study　01</small></header>
+<h1>好奇心の向きを、どう描くか。</h1>
+<nav aria-label="造形を選択"><button>A</button><button>B</button><button>C</button></nav>
+<section>
+<article class="current"><canvas aria-label="先が横を向く手描きの矢印"></canvas><h2><b>A</b>よそ見</h2><p>足は前へ。矢印の先だけが、ふと横を向く。</p></article>
+<article><canvas aria-label="途中からもう一本の矢印が伸びる"></canvas><h2><b>B</b>寄り道</h2><p>まっすぐ進む線から、もう一つの行き先が生まれる。</p></article>
+<article><canvas aria-label="振り向いた方角に矢印の先が残る"></canvas><h2><b>C</b>見渡す</h2><p>あっちを向いて、こっちを向く。見た方向が残る。</p></article>
+</section>
+<footer><button id="play"></button><input aria-label="動きの位置" type="range" min="0" max="1000"><output></output></footer>
+</main>
+<script>
+const all=s=>Array.from(document.querySelectorAll(s))
+const sheets=all('canvas'),tabs=all('nav button'),slider=all('input')[0],play=all('#play')[0]
+const {sin,cos,PI}=Math
+function select(n){
+ all('article').forEach((a,i)=>a.classList.toggle('current',i===n))
+ tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===n))
+}
+tabs.forEach((b,i)=>b.onclick=()=>select(i));select(0)
+const ink='#232421',verm='#ec5027'
+const unit=a=>[sin(a),-cos(a)]
+const add=([x,y],[u,v],k=1)=>[x+u*k,y+v*k]
+const ease=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)}
+// Each pass of the nib has a fixed seed, so texture stays still when held.
+function draw(c,i,t){
+ const g=c.getContext('2d')
+ const size=Math.min(1200,Math.round((c.clientWidth||350)*Math.max(2,devicePixelRatio)))
+ if(c.width!==size)c.width=c.height=size
+ g.setTransform(size/400,0,0,size/400,0,0);g.clearRect(0,0,400,400)
+ g.lineCap=g.lineJoin='round'
+ function mark(points,w=14,seed=19){
+   let rand=()=>((seed=seed*16807%2147483647)/2147483647-.5)
+   g.strokeStyle=ink
+   const path=new Path2D()
+   path.moveTo(...points[0])
+   for(let k=1;k<points.length;k+=3)path.bezierCurveTo(...points[k],...points[k+1],...points[k+2])
+   for(let j=0;j<12;j++){
+    g.save();g.translate(rand()*w*.28,rand()*w*.3)
+    g.lineWidth=w*(.82+rand()*.24);g.globalAlpha=.27;g.stroke(path);g.restore()
+   }
+ }
+ function head(p,a,r,seed){
+  const at=(x,y)=>add(add(p,unit(a),y*r),unit(a+PI/2),x*r)
+  mark([at(-.84,-.92),at(-.59,-.71),at(-.18,-.24),p,at(.18,-.18),at(.58,-.7),at(.88,-.84)],Math.min(14,r*.32),seed)
+ }
+ // Two successive glances, with stillness at each destination.
+ const right=ease((t-.065)/.13)-ease((t-.39)/.12)
+ const left=ease((t-.51)/.135)-ease((t-.83)/.13)
+ const a=right*1.15-left*.97, k=right+left
+ const base=[197,307],mid=[200,200],u=unit(a)
+ let tip=add(mid,u,105)
+ if(i===0){
+    mark([base,[193,195],add(tip,u,-101),add(tip,u,-6)],15)
+    // Tangent follows the turn of the arrowhead.
+    head(tip,a,61,31)
+ }else if(i===1){
+    const end=[203,94]
+    mark([base,[206,237],[193,166],add(end,[0,1],6)],14)
+    head(end,0,54,31)
+    if(k>.005){
+      let target=add([199,242-35*k],unit(a),k*131)
+      mark([[199,242],[199+2*k,242-9*k],add(target,u,-57*k),target],14*k,7)
+      head(target,a,54*k,42)
+    }
+ }else{
+    const o=[200,215]
+    mark([[200,214],[200,215],[199,216],[201,216]],22,19)
+    for(const [j,angle] of [0,.62,1.24,1.86,-.62,-1.24,-1.86].entries()){
+      let q=j===0?1:ease(((j<4?t-.065:t-.51)-((j-1)%3)*.049)/.092)*(1-ease((t-.835)/.14))
+      if(q<.01)continue
+      let len=[112,122,111,104,106,118,99][j]
+      head(add(o,unit(angle),len*(.64+.36*q)),angle,28*q,18+j)
+    }
+ }
+ let angle=i===2?1.86*(ease((t-.065)/.19)-ease((t-.385)/.125)-ease((t-.51)/.19)+ease((t-.83)/.13)):a
+ let dot=add(i===2?[200,215]:mid,unit(angle),i===1?147+23*k:148)
+ g.fillStyle=verm;g.beginPath();g.ellipse(...dot,10.2,10.8,.54,0,2*PI);g.fill()
+}
+let pos=.26,running=!matchMedia('(prefers-reduced-motion: reduce)').matches,last=0
+function paint(t){
+ sheets.forEach((c,i)=>{if(c.clientWidth)draw(c,i,t)})
+ slider.value=Math.round(t*1000)
+ all('output')[0].textContent=(t*8).toFixed(1)+' / 8.0 s'
+ play.textContent=running?'Ⅱ 停止':'▷ 再生'
+}
+function frame(now){
+ if(running){pos=(pos+Math.min(70,now-last)/8000)%1;paint(pos)}
+ last=now;requestAnimationFrame(frame)
+}
+function scrub(x){running=false;pos=Math.max(0,Math.min(1,x));paint(pos)}
+slider.oninput=()=>scrub(slider.value/1000)
+play.onclick=()=>{running=!running;paint(pos)}
+tabs.forEach(b=>b.addEventListener('click',()=>paint(pos)))
+sheets.forEach(c=>{
+ function seek(e){let r=c.getBoundingClientRect();scrub((e.clientX-r.left)/r.width)}
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);seek(e)}
+ c.onpointermove=e=>{if(c.hasPointerCapture(e.pointerId))seek(e)}
+})
+window.onresize=()=>paint(pos);paint(pos);requestAnimationFrame(frame)
+</script></html>
