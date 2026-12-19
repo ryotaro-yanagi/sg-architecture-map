@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>現在地の三角形 — Singapore Archimap 10</title>
+<style>
+*{box-sizing:border-box}body{background:#f8f6ef;color:#242521;margin:0;font:14px Arial,"Hiragino Sans","Noto Sans CJK JP",sans-serif}
+main{width:min(94%,900px);margin:0 auto;padding:18px 0 12px}
+header,.row,.tools,.bar{display:flex;align-items:center;justify-content:space-between}
+header{font-size:18px;border-bottom:1px solid;padding-bottom:12px;letter-spacing:-.5px}
+small,em,b,output{font:13px ui-monospace,monospace}h1{font-size:clamp(19px,3vw,30px);font-weight:500;margin:12px 0}
+button{border:none;background:none;cursor:pointer;min-height:44px;font:inherit;color:inherit;padding:0}
+button:focus-visible{outline:2px solid #b94221}
+button[aria-pressed=true],em,b{color:#b33e20}
+main{max-width:620px;width:92%}header small{font-size:11px}
+.row3 button{min-width:0}.row3{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;text-align:center}
+h1{font-size:clamp(22px,5vw,30px);margin:19px 0}
+.group{border-top:1px solid #c8c7bd;padding:9px 0}
+h2{font-size:14px;margin:0;font-weight:500}b{margin-right:10px}canvas{width:100%;display:block}
+button,label,select{font-size:14px}
+button[aria-pressed=true]{box-shadow:inset 0 -2px currentColor}
+#controls{border-top:1px solid;padding-top:4px}
+input{accent-color:#bf431f;width:100%;height:30px;margin:0}select{font:inherit;color:inherit;background:none;border:0;min-height:44px}
+.row3 small{color:#797972;font-size:12px;padding-bottom:8px}
+p{font-size:13px;color:#64645b;line-height:1.7;margin:8px 0}
+</style>
+<main>
+<header>Singapore Archimap<small>Identity study　10</small></header>
+<h1>ちょっと、はみ出す。</h1>
+<div id="grid"></div>
+<div id="controls">
+<div class="tools"><button id="run">動かす</button><button id="all">一覧に戻す</button>
+<select id="angle" aria-label="向き"><option value="32">斜め</option><option value="0">真上</option><option value="45">角から</option></select>
+<select id="scale" aria-label="枠の大きさ"><option value="0">拡大</option><option value="48">48px</option><option value="32">32px</option><option value="24">24px</option></select></div>
+<div class="tools"><label for="depth">はみ出す量</label><output id="out"></output></div>
+<input id="depth" type="range" min="-14" max="52" value="24">
+<p>列をタップすると、同じ量で3つの見え方を比較できます。スライダーの左端ではマークが枠の中に収まります。</p>
+</div></main>
+<script>
+const ink='#242521',paper='#f8f6ef',red='#bf431f'
+const rad=Math.PI/180
+// Study 05 path, reoriented to north, with the same 32-unit origin.
+const pt=(x,y)=>[(x+y-32)/Math.SQRT2,(y-x)/Math.SQRT2]
+const pts=[]
+function line(x,y,n=24){
+ const [a,b]=pts.at(-1),[c,d]=pt(x,y)
+ for(let j=1;j<=n;j++)pts.push([a+(c-a)*j/n,b+(d-b)*j/n])
+}
+function curve(...p){
+ const a=pts.at(-1),b=pt(p[0],p[1]),c=pt(p[2],p[3]),d=pt(p[4],p[5])
+ for(let i=1;i<=16;i++){
+  const t=i/16,u=1-t
+  pts.push([0,1].map(k=>a[k]*u**3+3*b[k]*t*u*u+3*c[k]*t*t*u+d[k]*t**3))
+ }
+}
+pts.push(pt(4.4,12.5));curve(1.4,11.2,2.3,10.5,5.3,9.6);line(27.1,2.8);curve(29.7,2,30.6,3.2,29.8,5.8);line(22.8,27.2);curve(22,29.8,20.8,30.1,19.7,27.8);line(14.35,18.95);line(4.4,12.5)
+const tip=pts.reduce((p,q)=>p[1]<q[1]?p:q),root=pt(14.35,18.95)
+function shape(shift){
+ const p=new Path2D()
+ pts.forEach(([x,y],j)=>{const v=shift?shift(x,y,j):[x,y];if(j)p.lineTo(...v);else p.moveTo(...v)})
+ p.closePath();return p
+}
+const base=shape()
+const labels=['枠を越える','外に出た部分だけ色が反転する','先端が隠れる'],amounts=[9,24,39]
+function mark(g,r,d,a=32,w=0){
+ const n=g.canvas.width,s=n/100,ang=a*rad
+ g.setTransform(s,0,0,s,0,0);g.clearRect(0,0,100,100)
+ const b=31, k=1.32, ax=Math.sin(ang),ay=-Math.cos(ang)
+ const len=b/Math.cos(ang)+k*((root[1]-tip[1])*d/100+tip[1])
+ function arrow(color,halo=false){
+ g.save();g.translate(ax*len,ay*len);g.rotate(ang);g.scale(k,k);g.fillStyle=color
+ if(halo){g.strokeStyle=paper;g.lineWidth=3;g.lineJoin='round';g.stroke(base)}
+ g.fill(base);g.restore()
+ }
+ g.translate(50,54)
+ if(w){let z=w/62;g.scale(z,z)}
+ g.beginPath();g.rect(-b,-b,b*2,b*2)
+ if(r===0){g.lineWidth=w?Math.max(1.5,62/w):1.6;g.strokeStyle=ink;g.stroke();arrow(ink,true)}
+ if(r===1){g.fillStyle=ink;g.fill();arrow(ink);g.save();g.clip();arrow(paper);g.restore()}
+ if(r===2){g.fillStyle='#dadbd1';g.fill();g.save();g.clip();arrow(ink);g.restore()}
+}
+const motion=t=>-14+(.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,(Math.min(t,4-t)-.35)/1.18))))*44
+const el=id=>document.getElementById(id)
+let playing=false,offset=0,selected=-1,depth=24
+const cells=labels.map((title,r)=>{
+ const row=document.createElement('section');row.className='group'
+ row.innerHTML='<h2><b>'+'ABC'[r]+'</b>'+title+'</h2><div class="row3"></div>'
+ el('grid').append(row)
+ return amounts.map((d,i)=>{
+ const btn=document.createElement('button')
+ btn.innerHTML='<canvas width="480" height="480"></canvas><small></small>'
+ btn.onclick=()=>{if(selected!==-1){el("all").onclick();return}selected=i;playing=false;depth=d;paint()}
+ row.lastChild.append(btn);return btn
+ })
+})
+function paint(){
+ el('run').textContent=playing?'一時停止':'動かす'
+ el('depth').value=depth;el('out').textContent=selected===-1?'小　中　大':Math.round(depth)+'%'
+ for(let r=0;r<3;r++)for(let i=0;i<3;i++){
+ const btn=cells[r][i],c=btn.firstChild
+ btn.style.display=selected===-1||selected===i?'block':'none'
+ btn.style.gridColumn=selected===-1?"auto":"2"
+ if(btn.style.display==='none')continue
+ const d=selected===-1?amounts[i]:depth
+ btn.lastChild.textContent='ABC'[r]+(selected===-1?String(i+1):'')
+ mark(c.getContext('2d'),r,d,+el('angle').value,+el('scale').value*100/c.getBoundingClientRect().width)
+ }
+}
+function frame(now){if(!playing)return;depth=motion(((now-offset)/1000)%4);paint();requestAnimationFrame(frame)}
+el('run').onclick=()=>{playing=!playing;if(playing){selected=1;offset=performance.now();requestAnimationFrame(frame)}paint()}
+el('all').onclick=()=>{playing=false;selected=-1;depth=24;paint()}
+el('depth').oninput=e=>{playing=false;selected=1;depth=Number(e.target.value);paint()}
+el('angle').onchange=el('scale').onchange=paint;window.addEventListener('resize',paint);paint()
+</script></html>
