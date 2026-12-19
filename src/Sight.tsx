@@ -219,7 +219,7 @@ export default function Sight(p:Props){
  const reveal=useReveal(readingId)
  const current=active?.b
  // Use one documented lens at a time. Untagged and personal points keep their shape.
- const fact=sphere&&current&&!current.personal?getPerspectiveEvidence(current.id)[0]:undefined
+ const fact=current&&!current.personal?getPerspectiveEvidence(current.id)[0]:undefined
  const perspective=fact&&perspectives.find(item=>item.id===fact.id)
  const label=perspective?.[ja?'ja':'en']
  const flags=current&&!current.personal?p.flags(current.id):undefined
@@ -233,19 +233,21 @@ export default function Sight(p:Props){
    if(x<0||x>w||y<0||y>h)return null
    const size=Math.min(248,w-32),shift=clamp(x,size/2+16,w-size/2-16)-x
    const above=y>Math.min(240,h*.46)
-   const offset=above?Math.max(39,y-h+132):Math.max(39,100-y)
+   const gap=label?46:40
+   const offset=above?Math.max(gap,y-h+132):Math.max(gap,100-y)
+   const meta=[b.credit,p.current()?meters(b.distance):''].filter(Boolean).join(' · ')
    return <button key={b.id} type="button" className={'sight-point'+(chosen?' chosen':'')+(b.personal?' mine':'')+(row===active?' front':'')+(row===active&&reveal.visible?' readable':'')}
      style={{left:x,top:y,zIndex:row===active?4:1,transform:'translate(-50%,-50%)'}}
-     aria-label={b.name+' '+(row===active&&label?label+' ':'')+(sphere||p.current()?meters(b.distance):'')} aria-pressed={!!chosen}
+     aria-label={[b.name,row===active&&label,sphere?meters(b.distance):meta].filter(Boolean).join(' · ')} aria-pressed={!!chosen}
      onClick={()=>{
        if(drag.current?.moved)return
        if(chosen)openPlace(b);else p.select(b.id)
      }}>
-     {sphere?<BearingDot id={b.id}/>:<i/>}
+     {b.personal?<i/>:<BearingDot id={b.id}/>}
      {sphere&&row!==active&&group.length>1&&<small>{group.length}</small>}
      {!sphere&&<span style={{width:size,marginLeft:shift,...(above?{bottom:offset}:{top:offset})}}>
        <strong>{b.name}</strong>
-       <b>{[b.credit,p.current()?meters(b.distance):''].filter(Boolean).join(' · ')} ›</b>
+       {meta&&<b>{meta}</b>}
      </span>}
    </button>
  })

@@ -8,14 +8,14 @@
 .sight.in-sphere .sight-field{touch-action:none;pointer-events:auto}
 .sight video{display:none;object-fit:cover}
 .sight.camera video{display:block}
-.sight .sight-point{position:absolute;width:44px;height:44px;display:grid;place-items:center;touch-action:none;animation:sight-in .2s}
+.sight .sight-point{position:absolute;width:44px;height:44px;display:grid;place-items:center;touch-action:none;animation:sight-in var(--sight-in) linear}
 .sight-point i{border-radius:50%;background:currentColor;width:13px;height:13px}
 .sight-point.mine i{border-radius:2px;transform:rotate(45deg)}
 .sight-point.chosen{color:var(--pick)}
 .sight-point.chosen i{width:18px;height:18px}
 .sight-point>span{position:absolute;left:50%;transform:translateX(-50%);font-size:15px;font-weight:400}
-.sight-point strong{display:block;overflow-wrap:anywhere;font-size:18px;text-wrap:balance}
-.sight-point b{display:block;margin-top:4px;overflow-wrap:anywhere;font:450 14px/1.3 system-ui;color:var(--pen);text-wrap:balance}
+.sight-point strong{display:block;overflow-wrap:anywhere;text-wrap:balance}
+.sight-point b{display:block;margin-top:4px;overflow-wrap:anywhere;font:400 14px/1.35 system-ui;font-variant-numeric:tabular-nums;color:var(--pen);text-wrap:balance}
 .sight-point span,.sight-row,.sight-status,.sight-cross{paint-order:stroke fill;-webkit-text-stroke:3px var(--paper)}
 .sight-row{display:flex;align-items:center;justify-content:space-between;position:absolute;left:5%;right:5%;z-index:6;font-size:15px}
 .sight-row button{display:inline-grid;place-items:center}
@@ -27,8 +27,12 @@
 .sight.camera i{outline:2px solid var(--paper)}
 .sight-scale{text-align:center;font:500 14px/1.25 system-ui;font-variant-numeric:tabular-nums}
 .sight:not(.in-sphere) .sight-row svg{filter:drop-shadow(0 0 1.5px var(--paper));stroke-width:1.7}
-.sight:not(.in-sphere) .sight-point>span{font:500 15px/1.3 system-ui}
-.sight:not(.in-sphere) .sight-point strong{font:500 18px/1.2 system-ui}
+.sight:not(.in-sphere) .sight-point>span{color:var(--pen);pointer-events:none}
+.sight:not(.in-sphere) .sight-point :is(strong,b){width:fit-content;margin-inline:auto;pointer-events:auto;paint-order:stroke fill}
+.sight:not(.in-sphere) .sight-point strong{font:500 clamp(17px,4.7vw,20px)/1.18 system-ui;letter-spacing:-.023em}
+.sight:not(.in-sphere) .sight-point:lang(ja) strong{letter-spacing:0;line-break:strict}
+.sight:not(.in-sphere) .sight-point i.has-glyph{display:grid;place-items:center;width:30px;height:30px}
+.sight:not(.in-sphere) .sight-point .bearing-glyph{width:18px;height:18px;opacity:1}
 .sight-scale i{display:block;height:2px;background:currentColor;margin:3px auto}
 .sight-status,.sight-cross{position:absolute;left:50%;transform:translate(-50%,-50%);z-index:5;text-align:center;width:90%;top:calc(100% - 113px - env(safe-area-inset-bottom))}
 .sight-cross{top:50%;font-size:32px;color:var(--pick)}
