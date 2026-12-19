@@ -1,0 +1,91 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Singapore Archimap — Study 13</title>
+<style>
+*{box-sizing:border-box}body{background:#f8f6ef;color:#242521;font:14px Arial,"Hiragino Sans",sans-serif;margin:0}main{max-width:680px;width:92%;margin:18px auto}header,.bar{display:flex;justify-content:space-between;align-items:center}header{font-size:18px;border-bottom:1px solid;padding-bottom:12px}small,output{font:12px monospace}h1{font-size:clamp(20px,4.6vw,30px);font-weight:500;margin:18px 0}canvas{width:100%;display:block}button{font:inherit;border:none;background:none;padding:0 9px;min-height:44px;color:inherit;cursor:pointer}button[aria-pressed=true]{color:#1957b6;box-shadow:inset 0 -2px}input{width:100%;margin:0;height:36px;accent-color:#1957b6}p{font-size:13px;line-height:1.7;color:#565650}.bar{border-top:1px solid #cccac0}#play{background:#242521;color:#fff;border-radius:3px;min-width:76px}output{color:#1957b6}
+</style>
+<main><header>Singapore Archimap<small>Identity study　13</small></header>
+<h1>歩く向きと、見る向き。</h1>
+<div class="bar"><p>街を上から見る</p><output id="deg"></output></div>
+<canvas width="1200" height="738" id="plan"></canvas>
+<div class="bar"><button id="dots">点だけで見る</button><small id="focus"></small></div>
+<canvas width="1200" height="320" id="view"></canvas>
+<input id="slide" aria-label="見る向き" type="range" min="-85" max="85" step=".1" value="0">
+<div class="bar"><button id="play">再生</button><button id="left">左を見る</button><button id="front">正面</button><button id="right">右を見る</button></div>
+<p>交差点で足を止め、身体を左右に回します。青い線が見る向き、点線が歩いてきた道です。下の図を左右にドラッグしても向きを変えられます。</p>
+<p>架空の街角での動きを示す模式図です。建物の絵は、上下の対応を見るために添えています。</p></main>
+<script>
+const ink='#242521',paper='#f8f6ef',blue='#1957b6',muted='#c9c8c0',rad=Math.PI/180
+const buildings=[[-52,153,'ショップハウス'],[0,119,'集合住宅'],[62,158,'市場']]
+function line(g,x,y,X,Y,color=ink,w=1){
+ g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.strokeStyle=color;g.lineWidth=w;g.stroke()
+}
+function dot(g,x,y,r,color){
+ g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fill()
+}
+function facade(g,i,x,y,s,c){
+ g.save();g.translate(x,y);g.scale(s,s);g.lineWidth=1.5;g.strokeStyle=c;g.fillStyle=c
+ if(i===0){
+ for(let j=-1;j<=1;j++){g.save();g.translate(j*16,0);g.strokeRect(-8,-24,16,24);g.strokeRect(-6,-27,12,3)
+ for(let dx of [-5,1])g.fillRect(dx,-20,4,7)
+ g.beginPath();g.arc(0,-5,5,Math.PI,2*Math.PI);g.lineTo(5,0);g.lineTo(-5,0);g.fill();g.restore()}
+ }else if(i===1){
+ g.strokeRect(-15,-41,30,41);g.fillRect(-9,-45,10,4)
+ for(let j=0;j<5;j++)for(let k=0;k<4;k++)g.fillRect(k*6-11,-37+j*6,4,3.5)
+ for(let k=-1;k<=1;k++)g.fillRect(k*10-3,-6,6,6)
+ }else{
+ g.beginPath();g.moveTo(-28,-13);for(let j=0;j<3;j++){g.lineTo(-10+j*18,-23);g.lineTo(-10+j*18,-13)}g.closePath();g.stroke()
+ for(let j=0;j<4;j++)g.fillRect(-25+16*j,-13,2,13)
+ line(g,-27,-4,25,-4,c,1.5)
+ }
+ line(g,-29,0,29,0,c,1.5);g.restore()
+}
+const weight=(a,b)=>Math.max(0,1-Math.abs(a-b)/14)**2
+function plan(g,x,y,w,angle){
+ g.save();g.translate(x,y);g.scale(w/400,w/400);g.beginPath();g.rect(0,0,400,246);g.clip()
+ g.fillStyle='#e9e8df'
+ for(const [X,Y,W,H] of [[-4,6,52,67],[55,6,89,70],[153,6,94,67],[257,6,50,67],[314,6,96,90],[-3,113,43,59],[46,113,83,59],[136,113,39,59],[225,113,53,59],[285,113,76,59],[368,113,38,59],[-4,179,103,66],[106,179,69,66],[225,179,72,66],[304,179,110,66]])g.fillRect(X,Y,W,H)
+ g.translate(200,161)
+ g.save();g.rotate(angle*rad);g.beginPath();g.moveTo(0,0);g.arc(0,0,200,(-90-23)*rad,(-90+23)*rad);g.closePath();g.fillStyle='rgba(25,87,182,.075)';g.fill()
+ line(g,0,0,0,-230,blue,1.6);g.restore()
+ g.setLineDash([3,5]);line(g,0,85,0,0,ink,1.8);g.setLineDash([])
+ buildings.forEach(([a,d],i)=>{
+ const px=Math.sin(a*rad)*d,py=-Math.cos(a*rad)*d, f=weight(angle,a),c=f>.25?blue:ink
+ dot(g,px,py,3.6+f*2,c);facade(g,i,px,py-11,.62,c)
+ })
+ dot(g,0,0,8,paper);dot(g,0,0,5,blue);g.restore()
+}
+function view(g,x,y,w,angle,only=false){
+ g.save();g.translate(x,y);g.scale(w/400,w/400);g.beginPath();g.rect(0,0,400,106);g.clip()
+ line(g,0,74,400,74,muted)
+ line(g,200,4,200,13,blue,1.8);line(g,200,90,200,100,blue,1.8)
+ buildings.forEach(([a,d],i)=>{
+ const px=200+(a-angle)*2.05,f=weight(angle,a),c=f>.25?blue:ink
+ dot(g,px,74,4+5*f,c);if(!only)facade(g,i,px,74-12-f*4,.65+.34*f,c)
+ });g.restore()
+}
+function phase(t){
+ const ease=(a,b)=>{let k=Math.min(1,Math.max(0,(t-a)/(b-a)));return k*k*(3-2*k)}
+ return 62*ease(.7,1.85)-114*ease(3.2,5.35)+52*ease(6.6,7.8)
+}
+const el=id=>document.getElementById(id)
+const map=el('plan').getContext('2d'),strip=el('view').getContext('2d')
+let only=false,a=0,t=0,raf,last,run=false
+function paint(){
+ for(const g of [map,strip]){g.fillStyle=paper;g.fillRect(0,0,1200,800)}
+ plan(map,0,0,1200,a);view(strip,0,0,1200,a,only)
+ el('deg').textContent=(a<-.5?'左 ':a>.5?'右 ':'正面 ')+Math.round(Math.abs(a))+'°'
+ el('slide').value=a;el('play').textContent=run?'一時停止':'再生'
+ el('focus').textContent=buildings.find(([b])=>weight(a,b)>.25)?.[2]||'　'
+ ;['left','front','right'].forEach((id,i)=>el(id).setAttribute('aria-pressed',Math.abs(a-buildings[i][0])<.5))
+}
+function tick(now){if(!run)return;if(last!=null)t=(t+Math.min(now-last,100)/1000)%8;last=now;a=phase(t);paint();raf=requestAnimationFrame(tick)}
+function set(v){cancelAnimationFrame(raf);run=false;last=null;t=0;a=Math.max(-85,Math.min(85,v));paint()}
+el('play').onclick=()=>{run=!run;last=null;if(run)raf=requestAnimationFrame(tick);else cancelAnimationFrame(raf);paint()}
+el('dots').onclick=()=>{only=!only;el('dots').textContent=only?'建物の絵を戻す':'点だけで見る';paint()}
+el('slide').oninput=e=>set(+e.target.value)
+;['left','front','right'].forEach((id,i)=>el(id).onclick=()=>set(buildings[i][0]))
+const v=el('view');v.style.touchAction='pan-y';let origin
+v.onpointerdown=e=>{v.setPointerCapture(e.pointerId);origin=[e.clientX,a];set(a)}
+v.onpointermove=e=>{if(v.hasPointerCapture(e.pointerId)&&origin)set(origin[1]+(origin[0]-e.clientX)*400/2.05/v.clientWidth)}
+paint()
+</script></html>
