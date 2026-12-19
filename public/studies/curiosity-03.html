@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>好奇心の向きを、どう描くか。 — Singapore Archimap 03</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f8f6ef;color:#232421;margin:0;font-family:Arial,"Hiragino Sans","Noto Sans CJK JP",sans-serif}
+main{width:min(92%,1030px);margin:auto;padding:clamp(16px,3vh,40px) 0}
+header,footer,.bar{display:flex;align-items:center;justify-content:space-between}
+header{font-size:18px;letter-spacing:-.5px;border-bottom:1px solid;padding-bottom:12px}
+small,em,output{font:13px ui-monospace,monospace;letter-spacing:.01em}
+h1{font-size:clamp(20px,3vw,32px);font-weight:500;margin:16px 0}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 4%}
+button{color:inherit;background:none;font:inherit;border:none;padding:0;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible{outline:2px solid #c34721}
+section button{border-top:1px solid #cccac1;text-align:left;font-size:16px;padding-top:8px}
+em{color:#b94030;margin-right:12px;font-size:15px}
+canvas{display:block;margin:auto;width:min(100%,24svh);aspect-ratio:1}
+section.solo{display:block}
+.solo canvas{width:min(90%,56svh)}
+.solo button{width:100%}
+nav{display:flex;gap:5px;justify-content:center}
+nav button{min-width:44px}
+nav button[aria-pressed=true]{color:#b94030;text-decoration:underline;text-underline-offset:6px}
+[hidden]{display:none!important}
+.bar{border-top:1px solid #aaa99f;gap:18px;font-size:14px}
+input{accent-color:#cd4825;min-width:40px;flex:1}
+footer{font-size:12px;color:#625f56;line-height:1.7}
+a{color:inherit;text-underline-offset:4px}
+p{font-size:14px;text-align:center;margin:4px 0 12px}
+@media(max-width:690px){
+section{grid-template-columns:repeat(2,1fr);gap:8px 6%}
+canvas{width:min(100%,16.5svh)}
+main{width:90%}header{font-size:15px}small,output{font-size:11px}
+section button{font-size:14px;padding-top:5px}
+h1{font-size:20px;margin:14px 0 18px}
+.bar{gap:10px;font-size:13px}nav{gap:0}nav button{min-width:12%}
+footer{font-size:11px} .solo canvas{width:min(100%,47svh)}
+}
+</style>
+<main>
+<header>Singapore Archimap<small>Identity study　03</small></header>
+<h1>好奇心の向きを、どう描くか。</h1>
+<nav hidden aria-label="形を選択"></nav>
+<section></section>
+<p hidden></p>
+<div class="bar">
+<button id="play">停止</button>
+<input aria-label="再生位置（秒）" type="range" min="0" max="8" step="0.01">
+<output></output>
+<button id="trail" aria-pressed="false">残像を表示</button>
+</div>
+<footer><span>矢印をタップして拡大</span><a href="curiosity-02.html">Study 02</a></footer>
+</main>
+<script>
+const ink='#242521',paper='#f8f6ef',red='#bc421f'
+const names=['基準','全体が回る','先が振り向く','左右がずれる','開いて閉じる','軸がしなる']
+const notes=['上を向いた一本の矢印。','中心を軸に、全体が同時に向きを変える。','足元を残して、上の三分の一だけが振り向く。','片方の線が先に動き、もう片方が追いつく。','向きはそのまま、左右の線が開いたり閉じたりする。','根元から先へ、一本の線がゆるやかに曲がる。']
+const keys='0ABCDE'
+const rad=Math.PI/180
+// A single score in seconds and degrees. The last glance returns to the same side.
+const score=[[0,0],[.65,0],[1.06,45],[1.26,39],[1.96,39],[2.63,-59],[2.85,-52],[3.66,-52],[4.19,2],[4.41,0],[4.66,0],[4.99,-54],[5.19,-50],[6.33,-50],[7.19,4],[7.55,0],[8,0]]
+function motion(t){
+ for(let n=1;n<score.length;n++){
+  const [b,y]=score[n], [a,x]=score[n-1]
+  if(t<=b){const f=Math.max(0,(t-a)/(b-a));return x+(y-x)*f*f*(3-2*f)}
+ }
+ return 0
+}
+function stroke(g,i,t){
+ const m=motion(t),a=m*rad
+ g.save()
+ g.beginPath()
+ if(i===1)g.rotate(a)
+ g.moveTo(0,77)
+ let x=0,y=-77,theta=0,opening=43,offsetL=0,offsetR=0
+ if(i===2&&m!==0){
+   theta=a;x=52*Math.sin(a);y=-25-52*Math.cos(a)
+   g.lineTo(0,-25);g.lineTo(x,y)
+ }else if(i===5&&m!==0){
+   // Integrate the tangent of an initially vertical stem at constant arc length.
+   const n=42
+   y=77;theta=a*1.22
+   for(let j=0;j<n;j++){
+    const angle=theta*Math.pow((j+.5)/n,1.35)
+    x+=154/n*Math.sin(angle);y-=154/n*Math.cos(angle)
+    g.lineTo(x,y)
+   }
+ }else g.lineTo(x,y)
+ if(i===3){
+   offsetL=motion(t-.16)*.47
+   offsetR=motion(t)*.47
+ }
+ if(i===4)opening+=m*.42
+ const left=theta+(opening+offsetL)*rad,right=theta+(-opening+offsetR)*rad
+ g.moveTo(x-64*Math.sin(left),y+64*Math.cos(left))
+ g.lineTo(x,y)
+ g.lineTo(x-64*Math.sin(right),y+64*Math.cos(right))
+ g.lineCap=g.lineJoin='round';g.lineWidth=14;g.strokeStyle=ink;g.stroke()
+ g.restore()
+}
+function draw(g,size,i,t,trace=false){
+ g.save();g.setTransform(size/280,0,0,size/280,size/2,size/2);g.clearRect(-141,-141,282,282)
+ if(trace&&i>0){
+   for(let j=4;j>0;j--){g.globalAlpha=.26-.047*j;stroke(g,i,Math.max(0,t-.105*j))}
+ }
+ g.globalAlpha=1;stroke(g,i,t);g.restore()
+}
+const el=s=>document.querySelector(s),stage=el('section'),nav=el('nav'),slider=el('input'),trail=el('#trail'),play=el('#play')
+const canvases=names.map((name,i)=>{
+ const b=document.createElement('button'),c=document.createElement('canvas')
+ b.innerHTML='<em>'+keys[i]+'</em>'+name
+ b.append(c);stage.append(b);b.onclick=()=>choose(active===i?-1:i)
+ return c
+})
+let active=-1,trace=false,running=!matchMedia('(prefers-reduced-motion: reduce)').matches,time=running?0:2.9,last=0
+const tabs=['一覧',...keys].map((key,j)=>{
+ const b=document.createElement('button');b.textContent=key;b.onclick=()=>choose(j-1);nav.append(b);return b
+})
+function choose(i){
+ active=i;nav.hidden=i<0;stage.classList.toggle('solo',i>=0)
+ tabs.forEach((b,n)=>b.setAttribute('aria-pressed',n===i+1))
+ canvases.forEach((c,j)=>c.parentNode.hidden=i!==j&&i>=0)
+ el('p').hidden=i<0;el('p').textContent=notes[i]||''
+ el('footer span').textContent=i<0?'矢印をタップして拡大':'矢印をタップして一覧へ'
+ paint()
+}
+function paint(){
+ canvases.forEach((c,i)=>{
+   if(active!==-1&&active!==i)return
+   const size=Math.round(c.clientWidth*Math.min(3,devicePixelRatio||1))
+   if(!size)return
+   if(c.width!==size)c.width=c.height=size
+   draw(c.getContext('2d'),size,i,time,trace)
+ })
+ slider.value=time;el('output').textContent=time.toFixed(1)+' s'
+ play.textContent=running?'停止':'再生'
+}
+slider.oninput=()=>{running=false;time=+slider.value;paint()}
+trail.onclick=()=>{trace=!trace;trail.setAttribute('aria-pressed',trace);trail.textContent=trace?'残像を消す':'残像を表示';paint()}
+play.onclick=()=>{running=!running;paint()}
+function tick(now){
+ if(running){time=(time+Math.min(64,now-last)/1000)%8;paint()}
+ last=now;requestAnimationFrame(tick)
+}
+window.addEventListener('resize',paint);choose(-1);requestAnimationFrame(tick)
+</script></html>
