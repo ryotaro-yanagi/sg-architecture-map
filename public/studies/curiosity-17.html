@@ -1,0 +1,140 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Singapore Archimap — Material study 17</title>
+<style>
+*{box-sizing:border-box}body{background:#eae9e2;color:#202225;font:14px Arial,'Hiragino Sans',sans-serif;margin:0}main{width:min(94%,700px);margin:18px auto 36px}header,nav,.row{display:flex;align-items:center;justify-content:space-between}header{font-size:18px;padding-bottom:12px;border-bottom:1px solid}small,b{font:12px monospace}h1{font-size:clamp(20px,5vw,27px);font-weight:500;margin:16px 0}button,select{cursor:pointer;min-height:42px;border:none;background:none;color:inherit;font:inherit;padding:0 5px}button[aria-pressed=true]{color:#2048b0;box-shadow:inset 0 -2px}nav{position:sticky;top:0;background:#eae9e2;z-index:1}section{margin:14px 0 22px}.row{padding-bottom:10px}b{color:#214db0;margin-right:8px}canvas{display:block;width:100%;touch-action:pan-y}p{line-height:1.7;font-size:13px;color:#51545c}#sizes{display:flex;justify-content:space-around;align-items:center;padding:17px 0 5px}#sizes canvas{height:auto}a{color:inherit}
+</style>
+<main><header>Singapore Archimap<small>App icon　17</small></header>
+<h1>コピックの、線のふち。</h1>
+<nav><button id="arc" aria-pressed="true">アーチ</button><button id="block">直線</button><button id="home">正面へ</button><select id="size" aria-label="比較用アイコンの幅"><option value="60">60 px</option><option value="40">40 px</option><option value="24">24 px</option></select></nav>
+<div id="sizes"></div>
+<p>左から A・B・C。各案の下段は線と点の拡大見本です。下の探索画面を左右にドラッグすると、3案が一緒に動きます。</p>
+<div id="cards"></div>
+<p>建物の順序と方角は比較用の仮配置です。上のボタンで、3案すべての描き方を保ったまま形を変更できます。</p>
+<a href="curiosity-16.html">前のスタディに戻る</a></main>
+<script>
+const ink='#1c2531',paper='#f8f2e3',blue='#24568b',red='#cd5028',titles=['細かなにじみ','粒がつながる','大きくにじむ']
+const glyph={
+ S:[38,'M34 7 C24 -3 4 0 4 13 C4 25 34 20 34 34 C34 49 9 48 2 39'],
+ i:[10,'M5 16 L5 44','M5 3 L5 4'],
+ n:[31,'M3 16 L3 44','M3 32 C4 12 27 8 27 27 L27 44'],
+ g:[33,'M28 16 L28 46 Q27 65 6 56','M27 24 C22 7 1 14 3 31 C4 49 26 47 28 30'],
+ a:[32,'M27 23 C21 6 1 14 3 32 C5 51 26 47 27 30','M27 16 L27 44'],
+ p:[33,'M4 16 L4 58','M4 30 C5 11 28 9 29 29 C29 47 7 51 4 31'],
+ o:[32,'M16 15 C-2 15 -1 45 16 45 C34 45 33 15 16 15'],
+ r:[22,'M3 16 L3 44','M3 32 Q5 15 18 15'],
+ e:[32,'M4 29 L28 28 C28 10 3 9 3 30 C3 45 18 49 28 40'],
+ A:[41,'M1 44 L18 3 Q20 -2 22 3 L40 44','M9 29 L32 29'],
+ c:[28,'M25 19 C16 9 2 17 3 31 C4 46 18 49 26 40'],
+ h:[31,'M3 0 L3 44','M3 32 C4 12 27 8 27 27 L27 44'],
+ m:[47,'M3 16 L3 44','M3 30 C5 10 23 11 23 25 L23 44','M23 30 C26 11 43 10 43 27 L43 44']
+}
+const layers=()=>['#295788','#295788']
+function wash(g,path,w,col){
+ g.save();g.lineJoin='round';g.lineCap='round';g.strokeStyle=col;g.lineWidth=w;g.globalCompositeOperation='multiply';g.stroke(new Path2D(path));g.restore()
+}
+function ball(g,x,y,radius,col){
+ g.save();g.fillStyle=col;g.beginPath()
+ for(let k=0;k<80;k++){let t=k*Math.PI/40,L=radius*(1+.036*Math.sin(t*3+x)+.023*Math.cos(t*5+y))
+ g.lineTo(x+L*Math.cos(t),y+L*Math.sin(t))}
+ g.closePath();g.fill();g.restore()
+}
+function tile(g,x,y,w,r,square=false){
+ g.save();g.translate(x,y);g.scale(w/100,w/100)
+ g.beginPath();for(let j=0;j<240;j++){let t=j*Math.PI/120;const coord=v=>50+49.98*Math.sign(v)*Math.abs(v)**.43;g.lineTo(coord(Math.cos(t)),coord(Math.sin(t)))}g.closePath();g.clip()
+ g.fillStyle=paper;g.fillRect(0,0,100,100)
+ const [c,d]=layers(r)
+ const arch=square?['M19 73 L19 40 L50 40 L50 73','M50 73 L50 25 L81 25 L81 73']:['M19 73 C18 48 18 39 34 39 C49 39 50 49 50 73','M50 73 C50 42 48 24 66 24 C84 24 81 44 81 73']
+ wash(g,arch[1],13,d,r,5);wash(g,arch[0],13,c,r,1)
+ ball(g,65.5,72.5,6.75,red,r)
+ g.restore()
+}
+function word(g,txt,x,y,w,r){
+ let width=Array.from(txt).reduce((s,ch)=>s+glyph[ch][0]+6,-6)
+ g.save();g.translate(x,y);g.scale(w/width,w/width)
+ for(let i=0;i<txt.length;i++){
+ let ch=txt[i],[advance,...strokes]=glyph[ch]
+ g.save()
+ {g.translate(0,Math.sin(i*12.33)*1.4);g.rotate(Math.sin(i*1.8)*.029)}
+ strokes.forEach((p,k)=>wash(g,p,8.4,ch==='i'&&k===1?red:layers(r)[0],r,i+k))
+ g.restore();g.translate(advance+6,0)
+ }
+ g.restore()
+}
+const places=['Our Tampines Hub','21 Carpenter','National Gallery Singapore','Oasia Hotel Downtown','School of the Arts','Bishan Public Library','Esplanade','Kampung Admiralty','Jewel Changi Airport']
+function panel(g,r,sq=false,angle=0){
+ const z=g.canvas.width/600
+ g.setTransform(z,0,0,z,0,0);g.fillStyle='#eae9e2';g.fillRect(0,0,600,404)
+ tile(g,0,0,160,r,sq)
+ word(g,'Singapore',207,10,282,r);word(g,'Archimap',207,87,275,r)
+ g.save();g.translate(0,184)
+ g.fillStyle=paper;g.fillRect(0,0,600,220)
+ g.font='15px "DejaVu Sans", Arial, sans-serif';g.textAlign='center';g.fillStyle=ink
+ const near=Math.round(angle)
+ g.font='bold 22px "DejaVu Sans", Arial, sans-serif';g.fillText(places[near+4],300,45)
+ for(let i=-4;i<=4;i++){
+ const x=300+(i-angle)*110
+ if(x< -40||x>640)continue
+ const active=near===i
+ ball(g,x,104,active?23:[9,11,7,13][(i+4)%4],active?red:layers(r)[0],r)
+ }
+ g.strokeStyle=ink;g.lineWidth=1;g.globalAlpha=.62
+ g.beginPath();g.moveTo(0,154);g.lineTo(600,154);g.stroke()
+ for(let i=-20;i<=20;i++){
+ const x=300+(i-angle*5)*22
+ if(x<0||x>600)continue
+ g.beginPath();g.moveTo(x,154);g.lineTo(x,154+(i%5?6:13));g.stroke()
+ if(i%5===0){g.font='15px "DejaVu Sans", Arial, sans-serif';g.fillText(['W','NW','N','NE','E','SE','S','SW','W'][i/5+4],x,191)}
+ }
+ g.restore()
+}
+function grain(g,r,scale=1){
+ const W=g.canvas.width,H=g.canvas.height,img=g.getImageData(0,0,W,H),a=img.data,src=new Uint8ClampedArray(a)
+ let seed=715
+ function rand(){seed=(1664525*seed+1013904223)>>>0;return seed/2147483648-1}
+ const dx=new Float32Array(W*H),dy=new Float32Array(W*H)
+ for(let [len,amp] of [[11,1.12],[4,1.4],[1.85,.95],[.95,.54]]){
+ let step=len*scale,st=Math.ceil(W/step)+2
+ for(let field of [dx,dy]){
+ let grid=Float32Array.from({length:st*(Math.ceil(H/step)+2)},()=>rand()*amp*scale*[.4,.84,1.24][r])
+ for(let y=0,i=0;y<H;y++){
+ let v=y/step,j=Math.floor(v)*st;v%=1;v*=v*(3-2*v)
+ for(let x=0;x<W;x++,i++){
+ let u=x/step,k=j+Math.floor(u);u%=1;u*=u*(3-2*u)
+ field[i]+=(1-v)*(grid[k]*(1-u)+grid[k+1]*u)+v*(grid[k+st]*(1-u)+grid[k+st+1]*u)
+ }} }}
+ for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i++){
+ let p=i*4;if(H===808&&y>355&&(y<505||y>640))continue;if(src[p]===234&&src[p+1]===233&&src[p+2]===226)continue
+ let X=Math.max(0,Math.min(W-1.01,x+dx[i])),Y=Math.max(0,Math.min(H-1.01,y+dy[i])),j=4*(Math.floor(Y)*W+Math.floor(X)),u=X%1,v=Y%1
+ let n=dx[i]*.9
+ for(let k=0;k<3;k++,j++)a[p+k]=n+(1-v)*(src[j]*(1-u)+src[j+4]*u)+v*(src[j+4*W]*(1-u)+src[j+4*W+4]*u)
+ }
+ g.save();g.resetTransform();g.putImageData(img,0,0);g.restore()
+}
+function sample(g,r){
+ g.fillStyle=paper;g.fillRect(0,0,1200,300)
+ wash(g,'M90 177 C215 161 385 113 500 140 S650 189 788 173',75,blue)
+ wash(g,'M343 44 Q389 163 456 257',66,'#edb13e')
+ ball(g,957,148,73,red);ball(g,1100,172,26,ink)
+ grain(g,r,2.3)
+}
+const el=id=>document.getElementById(id)
+let square=false,angle=0
+const cards=titles.map((name,r)=>{
+ const sec=document.createElement('section');sec.innerHTML='<div class="row"><div><b>'+'ABC'[r]+'</b>'+name+'</div></div><canvas width="1200" height="808"></canvas>';el('cards').append(sec)
+ const c=sec.lastChild,sw=document.createElement('canvas');sw.width=1200;sw.height=300;sample(sw.getContext('2d'),r);sec.append(sw)
+ const icon=document.createElement('canvas');icon.width=icon.height=240;el('sizes').append(icon)
+ let origin=null
+ c.onpointerdown=e=>{if(e.offsetY<c.clientWidth*184/600)return;c.setPointerCapture(e.pointerId);origin=[e.clientX,angle]}
+ c.onpointermove=e=>{if(origin&&c.hasPointerCapture(e.pointerId)){angle=Math.max(-2,Math.min(2,origin[1]+(origin[0]-e.clientX)*600/110/c.clientWidth));paint(false)}}
+ c.onlostpointercapture=()=>{origin=null;angle=Math.round(angle);paint()}
+ return {c,icon}
+})
+function paint(full=true){
+ el('arc').setAttribute('aria-pressed',!square);el('block').setAttribute('aria-pressed',square)
+ cards.forEach(({c,icon},r)=>{
+ const g=c.getContext('2d');panel(g,r,square,angle)
+ if(full){grain(g,r);icon.style.width=el('size').value+'px';const ctx=icon.getContext('2d');ctx.clearRect(0,0,240,240);tile(ctx,0,0,240,r,square);grain(ctx,r,.78)}
+ })
+}
+el('block').onclick=()=>{square=true;paint()};el('arc').onclick=()=>{square=false;paint()};el('home').onclick=()=>{angle=0;paint()};el('size').onchange=()=>paint();paint()
+</script></html>
