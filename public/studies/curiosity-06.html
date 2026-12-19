@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>現在地の三角形 — Singapore Archimap 06</title>
+<style>
+*{box-sizing:border-box}body{background:#f8f6ef;color:#242521;margin:0;font:14px Arial,"Hiragino Sans","Noto Sans CJK JP",sans-serif}
+main{width:min(94%,900px);margin:0 auto;padding:18px 0 12px}
+header,.row,.tools,.bar{display:flex;align-items:center;justify-content:space-between}
+header{font-size:18px;border-bottom:1px solid;padding-bottom:12px;letter-spacing:-.5px}
+small,em,b,output{font:13px ui-monospace,monospace}h1{font-size:clamp(19px,3vw,30px);font-weight:500;margin:12px 0}
+button{border:none;background:none;cursor:pointer;min-height:44px;font:inherit;color:inherit;padding:0}
+button:focus-visible{outline:2px solid #b94221}
+button[aria-pressed=true],em,b{color:#b33e20}
+.group{display:grid;grid-template-columns:17% repeat(3,1fr);align-items:center;border-top:1px solid #c9c9bf;padding:7px 0}
+h2{margin:0;font-size:15px;font-weight:500}b{display:block;margin-bottom:4px}
+.item{border-radius:3px;min-width:0;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.item[aria-pressed=true]{box-shadow:inset 0 0 0 1px #c44822}
+canvas{display:block;width:min(100%,14vh,150px);aspect-ratio:1}
+.item span{font-size:13px}em{margin-right:7px}
+footer{position:sticky;bottom:0;background:#f8f6ef;border-top:1px solid;padding:4px 0 max(3px,env(safe-area-inset-bottom))}
+.bar{gap:12px}input{flex:1;min-width:40px;accent-color:#c84924}
+output{min-width:42px;text-align:right}
+.tools,.bar{font-size:13px}.tools{color:#68675f}a{color:inherit;text-underline-offset:3px}
+#compare{display:flex;align-items:flex-start;justify-content:center;gap:3%;padding:14px 0}
+#compare article{width:48%;text-align:center}
+article canvas{margin:auto;width:min(100%,36vh)}
+p{font-size:13px;line-height:1.75;margin:8px 0}
+[hidden]{display:none!important}
+@media(max-width:620px){
+header{font-size:15px}small{font-size:11px}.group{padding:4px 0;grid-template-columns:17% repeat(3,minmax(0,1fr))}
+h2{font-size:11px}canvas{width:min(100%,11svh)}.item span,.item em{font-size:11px}em{margin-right:3px}
+.item{gap:0}main{padding-top:13px}.bar,.tools{font-size:12px}.bar{gap:9px}h1{margin:10px 0}
+}
+</style>
+<main>
+<header>Singapore Archimap<small>Identity study　06</small></header>
+<div class="row"><h1>現在地の三角形</h1><a href="curiosity-05.html">Study 05</a></div>
+<div id="grid"></div>
+<div id="compare" hidden></div>
+<footer>
+<div class="bar"><button id="play">停止</button><input type="range" min="0" max="100" aria-label="変形の割合"><output></output><button id="guide" aria-pressed="true">原形を隠す</button></div>
+<div class="tools"><span id="hint">比較したい形を1〜2つ選択</span><button id="back" hidden>一覧へ</button><button id="pair" hidden>比較する</button></div>
+</footer>
+</main>
+<script>
+const ink='#242521',paper='#f8f6ef',red='#b64122'
+const groups=['回す','伸び縮み','曲げる','内を抜く','分ける','重ねる']
+const names=['中心で','根元で','先端で','縦へ','横へ','全体を','傾ける','反らす','巻き込む','切れ込み','穴を開ける','輪郭を残す','左右に','開く','段にずらす','横に連ねる','扇状に','一周する']
+const notes=['中心を動かさず、向きだけが変わる。','後ろのくぼみを支点に、先端が振れる。','先端を固定し、後ろが回り込む。','幅を保って縦に伸びる。','高さを保って横に広がる。','中心から等しく膨らむ。','高さに応じて横にずれる。','先にいくほど右にしなる。','軸を円弧に沿わせる。','底のくぼみが先端に向かって深くなる。','中心に丸い余白が生まれる。','内側から同じ形をくり抜く。','左右を離して隙間をつくる。','先端の近くを支点に左右を開く。','三段に切り分けて横へ滑らせる。','同じ向きの三角形を横にずらす。','根元を共有し、左右に向きを振る。','同じ支点を囲むように向きを増やす。']
+const code=i=>'ABCDEF'[Math.floor(i/3)]+(i%3+1)
+const rad=Math.PI/180
+// Study 05 path, reoriented to north, with the same 32-unit origin.
+const pt=(x,y)=>[(x+y-32)/Math.SQRT2,(y-x)/Math.SQRT2]
+const pts=[]
+function line(x,y,n=24){
+ const [a,b]=pts.at(-1),[c,d]=pt(x,y)
+ for(let j=1;j<=n;j++)pts.push([a+(c-a)*j/n,b+(d-b)*j/n])
+}
+function curve(...p){
+ const a=pts.at(-1),b=pt(p[0],p[1]),c=pt(p[2],p[3]),d=pt(p[4],p[5])
+ for(let i=1;i<=16;i++){
+  const t=i/16,u=1-t
+  pts.push([0,1].map(k=>a[k]*u**3+3*b[k]*t*u*u+3*c[k]*t*t*u+d[k]*t**3))
+ }
+}
+pts.push(pt(4.4,12.5));curve(1.4,11.2,2.3,10.5,5.3,9.6);line(27.1,2.8);curve(29.7,2,30.6,3.2,29.8,5.8);line(22.8,27.2);curve(22,29.8,20.8,30.1,19.7,27.8);line(14.35,18.95);line(4.4,12.5)
+const tip=pts.reduce((p,q)=>p[1]<q[1]?p:q),root=pt(14.35,18.95)
+function shape(shift){
+ const p=new Path2D()
+ pts.forEach(([x,y],j)=>{const v=shift?shift(x,y,j):[x,y];if(j)p.lineTo(...v);else p.moveTo(...v)})
+ p.closePath();return p
+}
+const base=shape()
+function draw(g,size,i,u,guide){
+ g.save();g.clearRect(0,0,size,size);g.setTransform(size/68,0,0,size/68,size/2,size/2)
+ g.fillStyle=ink
+ function stamp(angle=0,pivot=[0,0],dx=0){
+   g.save();g.translate(dx+pivot[0],pivot[1]);g.rotate(angle*rad);g.translate(-pivot[0],-pivot[1]);g.fill(base);g.restore()
+ }
+ if(i<0||u<.0001)stamp()
+ else if(i<3)stamp(48*u,[[0,0],root,tip][i])
+ else if(i<6){g.scale(i===3?1:1+(i===5?.64:.79)*u,i===4?1:1+.64*u);stamp()}
+ else if(i===6)g.fill(shape((x,y)=>[x-.78*y*u,y]))
+ else if(i===7)g.fill(shape((x,y)=>[x+u*((y-9)**2/31-5),y]))
+ else if(i===8)g.fill(shape((x,y)=>{
+  const r=16/u,b=(y-6)/r
+  return [r-(r-x)*Math.cos(b)-4*u,(r-x)*Math.sin(b)+6]
+ }))
+ else if(i===9)g.fill(shape((x,y,j)=>[x,y-15*u*Math.max(0,1-Math.abs(j-120)/24)]))
+ else if(i===10||i===11){
+  stamp();g.fillStyle=paper
+  if(i===10){g.beginPath();g.arc(0,-3,5.25*u,0,Math.PI*2);g.fill()}
+  else{g.save();g.translate(0,-1.3*u);g.scale(.75*u,.75*u);stamp();g.restore()}
+ }else if(i<15){
+  for(const side of (i===14?[-1,0,1]:[-1,1])){
+   g.save()
+   if(i===12)g.translate(8*side*u,0)
+   if(i===13){g.translate(0,-16);g.rotate(-side*u*.53);g.translate(0,16)}
+   if(i===14)g.translate(-side*10*u,0)
+   g.beginPath()
+   if(i===14)g.rect(-30,side<0?-30:-8+side*10,60,side<0?22:10)
+   else g.rect(side<0?-40:0,-40,40,80)
+   g.clip();stamp();g.restore()
+  }
+ }else if(i===15){for(let s=-1;s<=1;s++)stamp(0,[0,0],s*14*u)}
+ else if(i===16){for(let s=-1;s<=1;s++)stamp(s*65*u,root)}
+ else for(let s=-2;s<=2;s++)stamp(s*72*u,root)
+ if(guide&&i>=0&&u>.002){g.lineWidth=.65;g.strokeStyle='#db673f';g.stroke(base)}
+ g.restore()
+}
+function phase(s){const t=Math.max(0,Math.min(1,(Math.min(s,6-s)-.48)/1.65));return t*t*(3-2*t)}
+const el=s=>document.getElementById(s),make=t=>document.createElement(t)
+const slider=document.querySelector('input'),items=[],panels=[]
+let t=2.3,u=1,playing=false,guide=true,last=0,selected=[],focus=false
+function label(i){return i<0?'原形':'<em>'+code(i)+'</em>'+names[i]}
+groups.forEach((title,j)=>{
+ const row=make('div');row.className='group'
+ row.innerHTML='<h2><b>'+code(j*3)[0]+'</b>'+title+'</h2>'
+ for(let k=0;k<3;k++){
+  const i=j*3+k,b=make('button'),c=make('canvas'),s=make('span')
+  b.className='item';b.setAttribute('aria-pressed','false');s.innerHTML=label(i);b.append(c,s)
+  b.onclick=()=>{selected=selected.includes(i)?selected.filter(n=>n!==i):[...selected.slice(-1),i];update()}
+  row.append(b);items.push({b,c,i})
+ }
+ el('grid').append(row)
+})
+function update(){
+ items.forEach(({b,i})=>b.setAttribute('aria-pressed',selected.includes(i)))
+ el('hint').textContent=focus?'同じ割合で比較':selected.length?selected.map(code).join(' + ')+(selected.length===1?' と原形、またはもう1案':''):'比較したい形を1〜2つ選択'
+ el('pair').hidden=focus||!selected.length;el('back').hidden=!focus
+ el('grid').hidden=focus;el('compare').hidden=!focus
+ paint()
+}
+let scrollY0=0
+el('pair').onclick=()=>{
+ scrollY0=window.scrollY;focus=true;panels.length=0;el('compare').replaceChildren()
+ for(const i of selected.length===1?[-1,...selected]:selected){
+  const a=make('article'),c=make('canvas'),s=make('div')
+  s.innerHTML=label(i)+'<p>'+(notes[i]||'Study 05 の現在地マーク。')+'</p>'
+  a.append(c,s);el('compare').append(a);panels.push({c,i})
+ }
+ update();window.scrollTo(0,0)
+}
+el('back').onclick=()=>{focus=false;selected=[];update();window.scrollTo(0,scrollY0)}
+function paint(){
+ for(const {c,i} of focus?panels:items){
+  const size=Math.round(c.clientWidth*Math.min(3,devicePixelRatio||1))
+  if(!size)continue
+  if(c.width!==size)c.width=c.height=size
+  draw(c.getContext('2d'),size,i,u,guide)
+ }
+ slider.value=Math.round(100*u);document.querySelector('output').textContent=slider.value+'%'
+ el('play').textContent=playing?'停止':'再生'
+}
+slider.oninput=()=>{playing=false;u=slider.value/100;t=.48+1.65*(.5-Math.sin(Math.asin(1-2*u)/3));paint()}
+el('guide').onclick=()=>{guide=!guide;el('guide').setAttribute('aria-pressed',guide);el('guide').textContent=guide?'原形を隠す':'原形を表示';paint()}
+el('play').onclick=()=>{if(!playing&&u===1)t=3.85;playing=!playing;paint()}
+function tick(now){
+ if(playing){t=(t+Math.min(60,now-last)/1000)%6;const v=phase(t);if(v!==u){u=v;paint()}}
+ last=now;requestAnimationFrame(tick)
+}
+window.addEventListener('resize',paint);update();requestAnimationFrame(tick)
+</script></html>
