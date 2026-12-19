@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>現在地の三角形 — Singapore Archimap 07 + 08</title>
+<style>
+*{box-sizing:border-box}body{background:#f8f6ef;color:#242521;margin:0;font:14px Arial,"Hiragino Sans","Noto Sans CJK JP",sans-serif}
+main{width:min(94%,900px);margin:0 auto;padding:18px 0 12px}
+header,.row,.tools,.bar{display:flex;align-items:center;justify-content:space-between}
+header{font-size:18px;border-bottom:1px solid;padding-bottom:12px;letter-spacing:-.5px}
+small,em,b,output{font:13px ui-monospace,monospace}h1{font-size:clamp(19px,3vw,30px);font-weight:500;margin:12px 0}
+button{border:none;background:none;cursor:pointer;min-height:44px;font:inherit;color:inherit;padding:0}
+button:focus-visible{outline:2px solid #b94221}
+button[aria-pressed=true],em,b{color:#b33e20}
+.group{display:grid;grid-template-columns:17% repeat(3,1fr);align-items:center;border-top:1px solid #c9c9bf;padding:7px 0}
+h2{margin:0;font-size:15px;font-weight:500}b{display:block;margin-bottom:4px}
+.item{border-radius:3px;min-width:0;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.item[aria-pressed=true]{box-shadow:inset 0 0 0 1px #c44822}
+canvas{display:block;width:min(100%,14vh,150px);aspect-ratio:1}
+.item span{font-size:13px}em{margin-right:7px}
+footer{position:sticky;bottom:0;background:#f8f6ef;border-top:1px solid;padding:4px 0 max(3px,env(safe-area-inset-bottom))}
+.bar{gap:12px}input{flex:1;min-width:40px;accent-color:#c84924}
+output{min-width:42px;text-align:right}
+.tools,.bar{font-size:13px}.tools{color:#68675f}a{color:inherit;text-underline-offset:3px}
+#compare{display:flex;align-items:flex-start;justify-content:center;gap:3%;padding:14px 0}
+#compare article{width:48%;text-align:center}
+article canvas{margin:auto;width:min(100%,36vh)}
+p{font-size:13px;line-height:1.75;margin:8px 0}
+[hidden]{display:none!important}
+@media(max-width:620px){
+header{font-size:15px}small{font-size:11px}.group{padding:4px 0;grid-template-columns:17% repeat(3,minmax(0,1fr))}
+h2{font-size:11px}canvas{width:min(100%,11svh)}.item span,.item em{font-size:11px}em{margin-right:3px}
+.item{gap:0}main{padding-top:13px}.bar,.tools{font-size:12px}.bar{gap:9px}h1{margin:10px 0}
+}
+nav{display:flex;gap:24px}nav button[aria-pressed=true]{border-bottom:2px solid}
+.cols{display:grid;grid-template-columns:17% repeat(3,1fr);align-items:center;padding:9px 0;color:#625f56;font-size:13px}
+.cols span{text-align:center}
+#subtitle{color:#625f56;margin:0 0 8px}select{background:transparent;color:inherit;padding:7px 2px;border:0;font:inherit}
+canvas{width:min(100%,19svh,190px)}
+@media(max-width:620px){.cols{font-size:11px}nav{gap:13px}#subtitle{font-size:12px}.item canvas{width:min(100%,13svh)}}
+</style>
+<main>
+<header>Singapore Archimap<small>Identity study　07 / 08</small></header>
+<div class="row"><nav><button id="turn">07　回転</button><button id="bend">08　輪郭</button></nav>
+<select id="size" aria-label="表示サイズ"><option value="0">拡大</option><option value="16">地図 16 px</option><option value="24">地図 24 px</option><option value="28">地図 28 px</option><option value="48">地図 48 px</option></select></div>
+<h1></h1><p id="subtitle"></p>
+<div id="grid"></div>
+<div id="compare" hidden></div>
+<footer>
+<div class="bar"><button id="play">再生</button><input type="range" min="-100" max="100" aria-label="左右の振れ幅"><output></output><button id="guide" aria-pressed="true">補助線を隠す</button></div>
+<div class="tools"><span id="hint"></span><button id="back" hidden>一覧へ</button><button id="pair" hidden>比較する</button><button id="reset">正面</button></div>
+</footer>
+</main>
+<script>
+const ink='#242521',paper='#f8f6ef',red='#bf431f'
+const headings=['どこを支点に回るか。','どこから曲がるか。']
+const groups=[['中心','根元','先端'],['斜辺全体','中ほど','先端付近']]
+const cols=[['18°','36°','54°'],['小','中','大']]
+const code=i=>'ABC'[Math.floor(i/3)]+(i%3+1)
+const rad=Math.PI/180
+// Study 05 path, reoriented to north, with the same 32-unit origin.
+const pt=(x,y)=>[(x+y-32)/Math.SQRT2,(y-x)/Math.SQRT2]
+const pts=[]
+function line(x,y,n=24){
+ const [a,b]=pts.at(-1),[c,d]=pt(x,y)
+ for(let j=1;j<=n;j++)pts.push([a+(c-a)*j/n,b+(d-b)*j/n])
+}
+function curve(...p){
+ const a=pts.at(-1),b=pt(p[0],p[1]),c=pt(p[2],p[3]),d=pt(p[4],p[5])
+ for(let i=1;i<=16;i++){
+  const t=i/16,u=1-t
+  pts.push([0,1].map(k=>a[k]*u**3+3*b[k]*t*u*u+3*c[k]*t*t*u+d[k]*t**3))
+ }
+}
+pts.push(pt(4.4,12.5));curve(1.4,11.2,2.3,10.5,5.3,9.6);line(27.1,2.8);curve(29.7,2,30.6,3.2,29.8,5.8);line(22.8,27.2);curve(22,29.8,20.8,30.1,19.7,27.8);line(14.35,18.95);line(4.4,12.5)
+const tip=pts.reduce((p,q)=>p[1]<q[1]?p:q),root=pt(14.35,18.95)
+function shape(shift){
+ const p=new Path2D()
+ pts.forEach(([x,y],j)=>{const v=shift?shift(x,y,j):[x,y];if(j)p.lineTo(...v);else p.moveTo(...v)})
+ p.closePath();return p
+}
+const base=shape()
+
+function pose(mode,i,u){
+ const row=Math.floor(i/3),col=i%3
+ if(!mode)return {p:base,pivot:[[0,0],root,tip][row],angle:[18,36,54][col]*rad*u}
+ // All rows have identical tip displacement. Base and rear notch stay fixed.
+ const amount=[4,8,12][col]*u
+ const p=shape((x,y)=>{
+  const z=Math.max(0,(root[1]-y)/(root[1]-tip[1]))
+  return [x+amount*z**[1.2,2.3,4.6][row],y]
+ })
+ return {p,pivot:[0,0],angle:0}
+}
+function street(g){
+ g.save();g.rotate(-.33);g.fillStyle='#ebe9e1'
+ for(let a of [-1,1])for(let b of [-1,1]){
+  g.save();g.scale(a,b);g.fillRect(9,7,50,50);g.fillStyle='#d8d7cd'
+  g.fillRect(11,9,9,17);g.fillRect(21,9,12,17);g.fillRect(11,29,22,12);g.fillRect(35,9,12,32);g.restore()
+ }
+ g.restore()
+}
+function draw(g,size,mode,i,u,guide,px=0,width=size){
+ g.save();g.clearRect(0,0,size,size)
+ const unit=size/68
+ g.setTransform(unit,0,0,unit,size/2,size/2)
+ if(px){street(g);const s=px*size/width/32;g.setTransform(s,0,0,s,size/2,size/2)}
+ const {p,pivot:[x,y],angle}=i<0?{p:base,pivot:[0,0],angle:0}:pose(mode,i,u)
+ g.fillStyle=ink;g.save();g.translate(x,y);g.rotate(angle);g.translate(-x,-y);g.fill(p);g.restore()
+ if(guide&&i>=0&&!px){
+  g.strokeStyle='#e76840';g.lineWidth=.52;g.stroke(base)
+  if(!mode){g.fillStyle=paper;g.beginPath();g.arc(x,y,1.5,0,Math.PI*2);g.fill();g.fillStyle=red;g.beginPath();g.arc(x,y,.98,0,Math.PI*2);g.fill()}
+ }
+ g.restore()
+}
+function phase(t){
+ const v=t%6
+ const ease=n=>n*n*(3-2*n)
+ if(v<.35)return 0
+ if(v<1.25)return ease((v-.35)/.9)
+ if(v<2.1)return 1
+ if(v<3.9)return 1-2*ease((v-2.1)/1.8)
+ if(v<4.75)return -1
+ if(v<5.65)return ease((v-4.75)/.9)-1
+ return 0
+}
+const el=s=>document.getElementById(s),make=t=>document.createElement(t)
+const slider=document.querySelector('input'),items=[],panels=[]
+let t=1.5,u=1,playing=false,guide=true,last=0,selected=[],focus=false,mode=0
+function label(i){return i<0?'原形':code(i)+'　'+groups[mode][i/3|0]+'・'+cols[mode][i%3]}
+function build(){
+ items.length=0;selected=[];focus=false
+ el('grid').replaceChildren()
+ document.querySelector('h1').textContent=headings[mode]
+ el('turn').setAttribute('aria-pressed',!mode);el('bend').setAttribute('aria-pressed',!!mode)
+ const top=make('div');top.className='cols'
+ top.innerHTML=(mode?'先端の振れ':'最大角度')+cols[mode].map(a=>'<span>'+a+'</span>').join('')
+ el('grid').append(top)
+ groups[mode].forEach((name,j)=>{
+ const row=make('div');row.className='group';row.innerHTML='<h2><b>'+code(j*3)[0]+'</b>'+name+'</h2>'
+ for(let k=0;k<3;k++){
+  const i=j*3+k,b=make('button'),c=make('canvas'),s=make('em')
+  b.className='item';b.setAttribute('aria-label',label(i));s.textContent=code(i);b.append(c,s)
+  b.onclick=()=>{selected=selected.includes(i)?selected.filter(n=>n!==i):[...selected.slice(-1),i];update()}
+  row.append(b);items.push({b,c,i})
+ }
+ el('grid').append(row)
+ })
+ update()
+}
+function update(){
+ items.forEach(({b,i})=>b.setAttribute('aria-pressed',selected.includes(i)))
+ el('hint').textContent=focus?'同じタイミングで比較':selected.length?selected.map(code).join(' + ')+(selected.length===1?' と原形、またはもう1案':''):'比較する形を1〜2つ選択'
+ el('pair').hidden=focus||!selected.length;el('back').hidden=!focus
+ el('grid').hidden=focus;el('compare').hidden=!focus
+ const map=+el('size').value>0
+ el('guide').hidden=map
+ el('subtitle').textContent=(mode?'同じ列では先端の移動量を揃え、底辺を固定。':'同じ列では回転角を揃え、輪郭を固定。')+(map?' 背景は比較用の街路図。':guide?(mode?' 朱線は原形。':' 朱線は原形、朱点は支点。'):'')
+ paint()
+}
+el('pair').onclick=()=>{
+ focus=true;panels.length=0;el('compare').replaceChildren()
+ for(const i of selected.length===1?[-1,...selected]:selected){
+  const a=make('article'),c=make('canvas'),s=make('div')
+  s.textContent=label(i);a.append(c,s);el('compare').append(a);panels.push({c,i})
+ }
+ update()
+}
+el('back').onclick=()=>{focus=false;selected=[];update()}
+function paint(){
+ for(const {c,i} of focus?panels:items){
+  const width=c.clientWidth,size=Math.round(width*Math.min(3,devicePixelRatio||1))
+  if(!size)continue
+  if(c.width!==size)c.width=c.height=size
+  draw(c.getContext('2d'),size,mode,i,u,guide,+el('size').value,width)
+ }
+ slider.value=Math.round(100*u);document.querySelector('output').textContent=slider.value+'%'
+ el('play').textContent=playing?'停止':'再生'
+}
+function seek(v){playing=false;u=v;t=.35+.9*(.5-Math.sin(Math.asin(1-2*Math.abs(v))/3));if(v<0)t=6-t;paint()}
+slider.oninput=()=>seek(slider.value/100)
+el('reset').onclick=()=>seek(0)
+el('size').onchange=update
+el('guide').onclick=()=>{guide=!guide;el('guide').setAttribute('aria-pressed',guide);el('guide').textContent=guide?'補助線を隠す':'補助線を表示';update()}
+el('play').onclick=()=>{if(!playing&&Math.abs(u)===1)t=u>0?2.1:4.75;playing=!playing;paint()}
+function tick(now){
+ if(playing){t=(t+Math.min(60,now-last)/1000)%6;const v=phase(t);if(v!==u){u=v;paint()}}
+ last=now;requestAnimationFrame(tick)
+}
+function switchMode(){mode=location.hash==='#08'?1:0;build()}
+el('turn').onclick=()=>location.hash='07'
+el('bend').onclick=()=>location.hash='08'
+window.addEventListener('hashchange',switchMode);window.addEventListener('resize',paint);switchMode();requestAnimationFrame(tick)
+</script></html>
