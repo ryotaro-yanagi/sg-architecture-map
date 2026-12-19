@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { createLoadingTrail, logo, pathData } from './generativeIdentity.mjs'
+import { createLoadingTrail, drawingTime, logo, pathData } from './generativeIdentity.mjs'
+
+import './island-mark.css'
+
+export function BrandMark() {
+  return (
+    <svg className="generative-brand-mark island-mark" viewBox="0 0 52 52" aria-hidden="true" focusable="false">
+      <path d="M23.57 15.96L23.71 15.90L23.98 15.84L24.34 15.82L24.75 15.87L25.17 16.00L25.60 16.18L26.00 16.40L26.39 16.64L26.76 16.89L27.13 17.12L27.44 17.37L27.66 17.66L27.80 18.00L27.87 18.38L27.89 18.80L27.89 19.26L27.90 19.73L27.94 20.21L28.01 20.69L28.13 21.16L28.34 21.56L28.69 21.83L29.16 21.95L29.73 21.96L30.39 21.88L31.07 21.76L31.77 21.64L32.45 21.54L33.11 21.48L33.73 21.47L34.33 21.57L34.91 21.81L35.50 22.19L36.09 22.68L36.68 23.24L37.27 23.83L37.87 24.43L38.47 25.00L39.06 25.53L39.65 26.02L40.27 26.47L40.95 26.88L41.68 27.26L42.46 27.62L43.28 27.97L44.11 28.31L44.94 28.64L45.76 28.98L46.56 29.30L47.30 29.63L47.82 29.98L48.00 30.39L47.82 30.85L47.34 31.36L46.64 31.90L45.82 32.44L44.97 32.98L44.16 33.51L43.42 34.01L42.76 34.47L42.06 34.83L41.24 35.07L40.27 35.18L39.15 35.18L37.91 35.10L36.59 34.98L35.24 34.86L33.89 34.75L32.57 34.67L31.32 34.62L30.25 34.64L29.43 34.73L28.86 34.88L28.50 35.07L28.29 35.30L28.15 35.55L28.03 35.80L27.89 36.04L27.69 36.27L27.42 36.48L27.02 36.54L26.46 36.42L25.74 36.11L24.90 35.63L24.00 35.04L23.07 34.40L22.15 33.75L21.26 33.15L20.43 32.59L19.64 32.12L18.88 31.81L18.14 31.71L17.40 31.80L16.66 32.06L15.90 32.41L15.13 32.82L14.36 33.23L13.57 33.61L12.79 33.95L12.00 34.21L11.24 34.34L10.50 34.31L9.79 34.11L9.11 33.78L8.44 33.38L7.78 32.94L7.12 32.50L6.44 32.09L5.75 31.71L5.09 31.38L4.54 31.10L4.18 30.88L4.02 30.72L4.02 30.58L4.13 30.46L4.29 30.34L4.46 30.20L4.60 30.05L4.68 29.87L4.72 29.65L4.77 29.31L4.87 28.81L5.03 28.15L5.25 27.35L5.53 26.47L5.84 25.54L6.15 24.61L6.46 23.71L6.75 22.84L7.03 22.04L7.37 21.34L7.79 20.78L8.30 20.34L8.89 19.99L9.54 19.71L10.22 19.45L10.91 19.19L11.58 18.92L12.24 18.62L12.84 18.33L13.32 18.14L13.65 18.10L13.84 18.23L13.91 18.50L13.91 18.87L13.87 19.30L13.84 19.75L13.84 20.19L13.88 20.61L14.00 20.95L14.30 21.11L14.81 21.06L15.54 20.80L16.43 20.37L17.42 19.83L18.47 19.25L19.51 18.67L20.53 18.13L21.51 17.64L22.41 17.24L23.20 17.03L23.86 17.04L24.39 17.25L24.84 17.61L25.24 18.06L25.64 18.55L26.04 19.01L26.48 19.43L26.96 19.79L27.45 20.09L27.88 20.39L28.23 20.70L28.48 21.05L28.64 21.44L28.75 21.86L28.81 22.30L28.86 22.73L28.93 23.16L29.01 23.57L29.14 23.93L29.38 24.15L29.74 24.21L30.21 24.10L30.78 23.87L31.40 23.56L32.03 23.20L32.65 22.83L33.25 22.48L33.80 22.16L34.33 21.91L34.82 21.78L35.31 21.79L35.79 21.92L36.27 22.15L36.75 22.44L37.24 22.75L37.72 23.06L38.20 23.34L38.67 23.60L39.15 23.83L39.68 24.04L40.26 24.23L40.90 24.42L41.59 24.61L42.30 24.82L43.02 25.05L43.74 25.29L44.45 25.55L45.14 25.83L45.71 26.15L46.00 26.53L45.94 26.99L45.55 27.52L44.90 28.11L44.08 28.74L43.20 29.39L42.33 30.04L41.53 30.68L40.84 31.30L40.18 31.86L39.47 32.32L38.63 32.64L37.65 32.84L36.55 32.95L35.37 32.98L34.15 32.98L32.93 32.98L31.74 32.99L30.61 33.02L29.62 33.08L28.86 33.18L28.38 33.34L28.16 33.54L28.13 33.77L28.23 33.99L28.40 34.22L28.57 34.42L28.71 34.59L28.81 34.75L28.82 34.81L28.68 34.70L28.38 34.38L27.94 33.87L27.40 33.22L26.81 32.48L26.21 31.70L25.62 30.95L25.07 30.25L24.55 29.62L24.05 29.12L23.56 28.82L23.07 28.75L22.54 28.88L21.99 29.17L21.40 29.56L20.77 30.00L20.11 30.46L19.41 30.90L18.68 31.33L17.93 31.68L17.17 31.91L16.41 32.00L15.65 31.97L14.87 31.86L14.08 31.71L13.26 31.57L12.40 31.46L11.50 31.41L10.57 31.41L9.68 31.48L8.93 31.61L8.35 31.82L7.93 32.06L7.65 32.33L7.43 32.61L7.24 32.87L7.03 33.11L6.76 33.31L6.44 33.48L6.09 33.54L5.78 33.44L5.53 33.15L5.36 32.68L5.25 32.06L5.20 31.35L5.18 30.58L5.19 29.78L5.19 28.99L5.20 28.20L5.25 27.46L5.39 26.82L5.64 26.26L6.01 25.78L6.48 25.36L7.01 24.94L7.59 24.51L8.20 24.05L8.81 23.54L9.42 22.99L9.97 22.47L10.40 22.06L10.70 21.80L10.89 21.68L11.00 21.68L11.08 21.76L11.15 21.88L11.26 22.00L11.41 22.11L11.63 22.18L11.98 22.14L12.53 21.91L13.31 21.46L14.29 20.83L15.40 20.08L16.60 19.26L17.82 18.43L19.03 17.64L20.19 16.92L21.29 16.27L22.30 15.78L23.16 15.51L23.89 15.47L24.49 15.63L25.02 15.94L25.50 16.32L25.98 16.73L26.46 17.13L26.96 17.48L27.49 17.77L27.98 18.05L28.39 18.35L28.70 18.69L28.89 19.07L29.00 19.50L29.04 19.96L29.05 20.44L29.05 20.92L29.06 21.39L29.09 21.84L29.20 22.21L29.41 22.42L29.75 22.48L30.19 22.38L30.70 22.18L31.25 21.91L31.81 21.61L32.36 21.33L32.88 21.06L33.36 20.84L33.83 20.71L34.28 20.70L34.74 20.83L35.21 21.08L35.69 21.40L36.19 21.75L36.70 22.12L37.22 22.47L37.75 22.79L38.29 23.07L38.87 23.33L39.52 23.56L40.24 23.78L41.03 23.99L41.87 24.20L42.74 24.43L43.63 24.68L44.52 24.93L45.40 25.21L46.25 25.51L46.91 25.85L47.25 26.27L47.24 26.77L46.93 27.33L46.40 27.95L45.75 28.60L45.06 29.27L44.42 29.94L43.85 30.61L43.36 31.25L42.98 31.69" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
 
 export default function GenerativeLoading({ active }: { active: boolean }) {
   const [seed] = useState(() => Math.floor(Math.random() * 2147483647))
@@ -11,15 +21,16 @@ export default function GenerativeLoading({ active }: { active: boolean }) {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
     let frame = 0
     let previous = 0
-    let carry = 0
+    let elapsed = 0
+    let drawn = 0
     const trail = createLoadingTrail(seed)
     const render = () => node.setAttribute('d', pathData(trail.points()))
     const tick = (now: number) => {
       if (previous) {
-        carry += Math.min(now - previous, 50) * .24
-        const steps = Math.floor(carry)
-        carry -= steps
-        trail.advance(steps)
+        elapsed += Math.min(now - previous, 50) / 1000
+        const next = Math.floor(drawingTime(elapsed) * 240)
+        trail.advance(next - drawn)
+        drawn = next
       }
       previous = now
       render()
@@ -28,7 +39,6 @@ export default function GenerativeLoading({ active }: { active: boolean }) {
     const sync = () => {
       window.cancelAnimationFrame(frame)
       previous = 0
-      carry = 0
       if (!active || media.matches) {
         node.setAttribute('d', staticPath)
         return
@@ -44,8 +54,8 @@ export default function GenerativeLoading({ active }: { active: boolean }) {
     }
   }, [active, seed, staticPath])
   return (
-    <svg className="generative-loading-mark" viewBox="-25 -15 290 170" aria-hidden="true" focusable="false">
-      <path ref={path} d={staticPath} fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
+    <svg className="generative-loading-mark island-mark" viewBox="-25 -15 290 170" aria-hidden="true" focusable="false">
+      <path ref={path} d={staticPath} fill="none" stroke="currentColor" strokeWidth={6.6} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
