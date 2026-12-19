@@ -54,15 +54,21 @@ type Props={
  onSphere:(active:boolean)=>void
 }
 const icons={
- camera:'M3 7H8L10 4H14L16 7H21V20H3Z M16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13',
- locate:'M3 11L21 3L13 21L11 13Z',
- settings:'M3 7H13M19 7H21M3 17H6M12 17H21M19 7A3 3 0 1 1 13 7A3 3 0 1 1 19 7M12 17A3 3 0 1 1 6 17A3 3 0 1 1 12 17',
- search:'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10 M15 15L22 22',
- plus:'M3 12H21 M12 3V21'
+ camera:'M4 7H8L10 4H14L16 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18V9Q2 7 4 7Z',
+ locate:'M2.5 10.5L21.5 2.5L13.5 21.5L11 13Z',
+ settings:'M2 7H22 M2 17H22',
+ search:'M18 10.5A7.5 7.5 0 1 1 3 10.5A7.5 7.5 0 1 1 18 10.5 M16 16L21.5 21.5',
+ plus:'M2.5 12H21.5 M12 2.5V21.5'
 }
 function icon(kind:keyof typeof icons,title:string,action:()=>void,active?:boolean){
  return <button type="button" aria-label={title} aria-pressed={active} onClick={action}>
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[kind]}/></svg>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d={icons[kind]}/>
+    {kind==='settings'&&<g fill="currentColor" stroke="none">
+      <circle cx="16" cy="7" r="3.5"/><circle cx="8" cy="17" r="3.5"/>
+    </g>}
+    {kind==='camera'&&<circle cx="12" cy="13" r="3.5" fill={active?'currentColor':'none'}/>}
+  </svg>
  </button>
 }
 // Keep the building fixed while the surrounding lines describe the destination.
