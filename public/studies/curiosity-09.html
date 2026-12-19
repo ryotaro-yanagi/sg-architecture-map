@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>現在地の三角形 — Singapore Archimap 09</title>
+<style>
+*{box-sizing:border-box}body{background:#f8f6ef;color:#242521;margin:0;font:14px Arial,"Hiragino Sans","Noto Sans CJK JP",sans-serif}
+main{width:min(94%,900px);margin:0 auto;padding:18px 0 12px}
+header,.row,.tools,.bar{display:flex;align-items:center;justify-content:space-between}
+header{font-size:18px;border-bottom:1px solid;padding-bottom:12px;letter-spacing:-.5px}
+small,em,b,output{font:13px ui-monospace,monospace}h1{font-size:clamp(19px,3vw,30px);font-weight:500;margin:12px 0}
+button{border:none;background:none;cursor:pointer;min-height:44px;font:inherit;color:inherit;padding:0}
+button:focus-visible{outline:2px solid #b94221}
+button[aria-pressed=true],em,b{color:#b33e20}
+main{max-width:660px}header small{font-size:11px}
+.line{display:grid;grid-template-columns:32% 34% 34%;align-items:center;border-bottom:1px solid #cccac0}
+.line>div{font-size:clamp(13px,3.6vw,18px)}
+canvas{display:block;width:100%}div canvas{max-height:215px;object-fit:contain}
+.line div canvas{width:92%;margin-top:8px}b{display:block;margin-bottom:5px}
+select{background:transparent;color:inherit;border:0;font:inherit;font-size:14px;min-height:44px;text-align:center;min-width:0}
+input{width:100%;accent-color:#bf431f;margin:0;height:32px}
+p,footer{font-size:13px;line-height:1.7;color:#605f58;margin:6px 0}a{color:inherit}
+#play{width:82px;background:#242521;color:white;padding:0 8px;border-radius:3px}
+@media(max-width:365px){header{font-size:16px}select{font-size:12px}}
+</style>
+<main>
+<header>Singapore Archimap<small>Identity study　09</small></header>
+<h1>気になるとき、どう振り向く？</h1>
+<div class="line"><small>4.0 s</small><select aria-label="回転の支点" id="rot"><option value="1">回転 · A2 中心</option><option value="4">回転 · B2 根元</option></select><select aria-label="曲げる位置" id="def"><option value="4">変形 · B2 中程</option><option value="7">変形 · C2 先端</option></select></div>
+<section id="list"></section>
+<input type="range" min="0" max="4000" value="0" id="slide" aria-label="再生位置">
+<div class="tools"><button id="play">再生</button><button id="reset">最初へ</button><output id="time"></output><select aria-label="再生速度" id="rate"><option value="1">等速</option><option value=".5">½ 速</option><option value=".25">¼ 速</option></select><select aria-label="表示サイズ" id="size"><option value="0">拡大</option><option value="16">16px</option><option value="24">24px</option><option value="28">28px</option><option value="48">48px</option></select></div>
+<p>線は向きの変化を表します。上が右向き、中央が正面、下が左向き。朱点は再生位置です。</p>
+<footer>前のスタディ　<a href="curiosity-07-08.html#07">07 回転</a>　<a href="curiosity-07-08.html#08">08 輪郭</a></footer>
+</main>
+<script>
+const ink='#242521',paper='#f8f6ef',red='#bf431f'
+const headings=['どこを支点に回るか。','どこから曲がるか。']
+const groups=[['中心','根元','先端'],['斜辺全体','中ほど','先端付近']]
+const cols=[['18°','36°','54°'],['小','中','大']]
+const code=i=>'ABC'[Math.floor(i/3)]+(i%3+1)
+const rad=Math.PI/180
+// Study 05 path, reoriented to north, with the same 32-unit origin.
+const pt=(x,y)=>[(x+y-32)/Math.SQRT2,(y-x)/Math.SQRT2]
+const pts=[]
+function line(x,y,n=24){
+ const [a,b]=pts.at(-1),[c,d]=pt(x,y)
+ for(let j=1;j<=n;j++)pts.push([a+(c-a)*j/n,b+(d-b)*j/n])
+}
+function curve(...p){
+ const a=pts.at(-1),b=pt(p[0],p[1]),c=pt(p[2],p[3]),d=pt(p[4],p[5])
+ for(let i=1;i<=16;i++){
+  const t=i/16,u=1-t
+  pts.push([0,1].map(k=>a[k]*u**3+3*b[k]*t*u*u+3*c[k]*t*t*u+d[k]*t**3))
+ }
+}
+pts.push(pt(4.4,12.5));curve(1.4,11.2,2.3,10.5,5.3,9.6);line(27.1,2.8);curve(29.7,2,30.6,3.2,29.8,5.8);line(22.8,27.2);curve(22,29.8,20.8,30.1,19.7,27.8);line(14.35,18.95);line(4.4,12.5)
+const tip=pts.reduce((p,q)=>p[1]<q[1]?p:q),root=pt(14.35,18.95)
+function shape(shift){
+ const p=new Path2D()
+ pts.forEach(([x,y],j)=>{const v=shift?shift(x,y,j):[x,y];if(j)p.lineTo(...v);else p.moveTo(...v)})
+ p.closePath();return p
+}
+const base=shape()
+
+function pose(mode,i,u){
+ const row=Math.floor(i/3),col=i%3
+ if(!mode)return {p:base,pivot:[[0,0],root,tip][row],angle:[18,36,54][col]*rad*u}
+ // All rows have identical tip displacement. Base and rear notch stay fixed.
+ const amount=[4,8,12][col]*u
+ const p=shape((x,y)=>{
+  const z=Math.max(0,(root[1]-y)/(root[1]-tip[1]))
+  return [x+amount*z**[1.2,2.3,4.6][row],y]
+ })
+ return {p,pivot:[0,0],angle:0}
+}
+function street(g){
+ g.save();g.rotate(-.33);g.fillStyle='#ebe9e1'
+ for(let a of [-1,1])for(let b of [-1,1]){
+  g.save();g.scale(a,b);g.fillRect(9,7,50,50);g.fillStyle='#d8d7cd'
+  g.fillRect(11,9,9,17);g.fillRect(21,9,12,17);g.fillRect(11,29,22,12);g.fillRect(35,9,12,32);g.restore()
+ }
+ g.restore()
+}
+function draw(g,size,mode,i,u,guide,px=0,width=size){
+ g.save();g.clearRect(0,0,size,size)
+ const unit=size/68
+ g.setTransform(unit,0,0,unit,size/2,size/2)
+ if(px){street(g);const s=px*size/width/32;g.setTransform(s,0,0,s,size/2,size/2)}
+ const {p,pivot:[x,y],angle}=i<0?{p:base,pivot:[0,0],angle:0}:pose(mode,i,u)
+ g.fillStyle=ink;g.save();g.translate(x,y);g.rotate(angle);g.translate(-x,-y);g.fill(p);g.restore()
+ if(guide&&i>=0&&!px){
+  g.strokeStyle='#e76840';g.lineWidth=.52;g.stroke(base)
+  if(!mode){g.fillStyle=paper;g.beginPath();g.arc(x,y,1.5,0,Math.PI*2);g.fill();g.fillStyle=red;g.beginPath();g.arc(x,y,.98,0,Math.PI*2);g.fill()}
+ }
+ g.restore()
+}
+const names=['ふと向く','途中で止まる','振り返る']
+const paths=[
+ [[0,0],[.4,0],[.75,1],[1.85,1],[2.85,0],[4,0]],
+ [[0,0],[.4,0],[.75,.42],[1.18,.42],[1.48,1],[1.85,1],[2.85,0],[4,0]],
+ [[0,0],[.4,0],[.75,1],[1.85,1],[2.56,-.65],[2.74,-.65],[3.08,1],[3.4,1],[3.87,0],[4,0]]
+]
+function value(r,t){
+ const arr=paths[r]
+ for(let i=1;i<arr.length;i++){
+ const [a,x]=arr[i-1],[b,y]=arr[i]
+ if(t<=b){const k=Math.max(0,(t-a)/(b-a));return x+(y-x)*k*k*(3-2*k)}
+ }
+ return 0
+}
+function trace(g,r,t){
+ g.save();g.setTransform(g.canvas.width/200,0,0,g.canvas.height/80,0,0);g.clearRect(0,0,200,80)
+ const X=s=>7+46*s,Y=s=>40-31*value(r,s)
+ g.strokeStyle='#c7c5bb';g.lineWidth=1.8;g.beginPath();g.moveTo(7,40);g.lineTo(191,40);g.stroke()
+ g.strokeStyle=ink;g.lineWidth=2.4;g.beginPath()
+ g.moveTo(X(0),Y(0));for(let k=1;k<=200;k++)g.lineTo(X(k/50),Y(k/50));g.stroke()
+ g.fillStyle=red;g.beginPath();g.arc(X(t),Y(t),6,0,2*Math.PI);g.fill();g.restore()
+}
+const el=id=>document.getElementById(id)
+const panels=names.map((name,i)=>{
+ const row=document.createElement('div');row.className='line'
+ row.innerHTML='<div><b>'+'ABC'[i]+'</b>'+name+'<canvas width="400" height="160"></canvas></div><canvas width="500" height="500"></canvas><canvas width="500" height="500"></canvas>'
+ el('list').append(row);return [...row.querySelectorAll('canvas')].map(c=>c.getContext('2d'))
+})
+let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,t=playing?0:1.05,last=null
+function paint(){
+ el('play').textContent=playing?'一時停止':'再生';el('slide').value=Math.round(t*1000);el('time').textContent=t.toFixed(2)+' s'
+ panels.forEach(([line,a,b],i)=>{
+ trace(line,i,t)
+ ;[a,b].forEach((g,m)=>draw(g,500,m,+el(m?'def':'rot').value,value(i,t),false,+el('size').value,g.canvas.getBoundingClientRect().width||120))
+ })
+}
+function tick(now){
+ if(playing&&last!=null){t=(t+Math.min(now-last,100)*.001*Number(el('rate').value))%4;paint()}
+ last=now;requestAnimationFrame(tick)
+}
+el('play').onclick=()=>{playing=!playing;last=null;paint()}
+el('slide').oninput=e=>{playing=false;t=e.target.value/1000;paint()}
+el('reset').onclick=()=>{t=0;paint()}
+for(const id of ['rot','def','size'])el(id).onchange=paint
+window.addEventListener('resize',paint);paint();requestAnimationFrame(tick)
+</script></html>
