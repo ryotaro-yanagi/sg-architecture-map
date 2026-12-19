@@ -1,0 +1,18 @@
+.folded-map {
+  color: #214f82;
+  --fold-accent: #e65428;
+}
+html[data-appearance='night'] .folded-map {
+  color: #aacdf2;
+  --fold-accent: #ff875e;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .folded-map[data-drawing] .fold-road {
+    stroke-dasharray: 1 1;
+    animation: fold-road-draw 550ms ease-out both;
+  }
+}
+@keyframes fold-road-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}

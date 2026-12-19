@@ -1,0 +1,62 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Singapore Archimap — Fold 19</title>
+<style>
+body{background:#eaeae6;color:#1f2c3a;font:15px Arial,sans-serif;margin:0 auto;padding:22px 16px 48px;max-width:650px}
+header,nav,footer{display:flex;justify-content:space-between;align-items:center}
+header{border-bottom:1px solid;padding-bottom:14px;font-size:19px}small{font:13px monospace}
+h1{font-size:23px;font-weight:500;margin:22px 0 10px}
+nav{position:sticky;top:0;padding:14px 0;background:#eaeae6;gap:10px}
+input{flex:1;min-width:40px;accent-color:#285790}
+canvas{width:100%;display:block}button,a{color:inherit;font:inherit}button{border:none;background:none;padding:12px 0;text-decoration:underline}
+</style>
+<header>Singapore Archimap <small>App icon　19</small></header>
+<h1>折り地図に、道を一本。</h1>
+<canvas width="1200" height="1460"></canvas>
+<footer><a href="curiosity-18.html">Study 18</a><a href="../ja/">アプリで見る ↗</a></footer>
+<script>
+const ink='#214f82',warm='#e65428',bg='#eaeae6',white='#fffefa'
+const frame='M21 79.5 L21 29.5 L40.4 19 L59.6 29.5 L79 19 L79 69 L59.6 79.5 L40.4 69 Z M40.4 19 V69 M59.6 29.5 V79.5'
+const paths=[
+'M21 64 L32 58 L40.4 45 L47 41 L58 47 L59.6 50 L69 55',
+'M21 62 Q32 58 37 48 Q43 35 51 41 Q59 48 69 47',
+'M21 62 L34 55 L40.4 43 L48 39 L59.6 53 L68 57 L79 51',
+'M21 60 C39 53 31 38 47 38 C68 38 49 69 79 45']
+const ends=[[69,55],[69,47]]
+function shape(g,type){
+ g.lineJoin='round';g.lineCap='round'
+ g.strokeStyle=ink;g.lineWidth=4.8;g.stroke(new Path2D(frame))
+ g.strokeStyle=warm;g.lineWidth=4.4;g.stroke(new Path2D(paths[type]))
+ if(type<2){g.beginPath();g.arc(...ends[type],5.35,0,Math.PI*2);g.fillStyle=warm;g.fill()}
+}
+function tile(g,X,Y,size,t,f){
+ g.save();g.translate(X,Y);g.scale(size/100,size/100)
+ g.beginPath();for(let j=0;j<240;j++){let t=j*Math.PI/120;const coord=v=>50+49.98*Math.sign(v)*Math.abs(v)**.43;g.lineTo(coord(Math.cos(t)),coord(Math.sin(t)))}g.closePath();g.fillStyle=white;g.fill()
+ shape(g,t,f);g.restore()
+}
+function edge(g,X,Y,S){
+ const img=g.getImageData(X,Y,S,S),p=img.data,orig=p.slice()
+ let seed=2026
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223|0)/2147483648)
+ const grid=Float32Array.from({length:256*256},rand)
+ function noise(u,v,k){let j=(u|0)+(v|0)*256+k;u%=1;v%=1;return (grid[j]*(1-u)+grid[j+1]*u)*(1-v)+(grid[j+256]*(1-u)+grid[j+257]*u)*v}
+ for(let y=34;y<S-34;y++)for(let x=28;x<S-28;x++){
+ let i=(y*S+x)*4
+ if(p[i]===255&&orig[i-8]===255&&orig[i+8]===255&&orig[i+8*S]===255&&orig[i-8*S]===255)continue
+ let u=x+noise(x/3,y/3,0)*1.45+rand()*.5,v=y+noise(x/3,y/3,72)*1.45+rand()*.5,j=((v|0)*S+(u|0))*4;u%=1;v%=1
+ for(let k=0;k<3;k++,j++)p[i+k]=(1-v)*(orig[j]*(1-u)+orig[j+4]*u)+v*(orig[j+4*S]*(1-u)+orig[j+4*S+4]*u)
+ }
+ g.putImageData(img,X,Y)
+}
+function board(g){
+ g.fillStyle=bg;g.fillRect(0,0,1200,1460)
+ for(let i=0;i<4;i++){
+ let x=65+600*(i%2),y=24+726*Math.floor(i/2)
+ tile(g,x,y,470,i);edge(g,x,y,470)
+ g.textAlign='center';g.fillStyle='#1f2c3a';g.font='37px "Noto Sans CJK JP",sans-serif'
+ g.fillText(['A　角を曲がる','B　ゆるく曲がる','C　折れながら続く','D　うねりながら続く'][i],x+235,y+539)
+ for(let j=0;j<3;j++){
+ let size=[138,92,55][j];g.drawImage(g.canvas,x,y,470,470,x+[70,255,404][j]-size/2,y+634-size/2,size,size)
+ }
+ }
+}
+board(document.querySelector('canvas').getContext('2d'))
+</script></html>

@@ -1,51 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
-import { createLoadingTrail, logo, pathData } from './generativeIdentity.mjs'
+import './fold-mark.css'
 
-export default function GenerativeLoading({ active }: { active: boolean }) {
-  const [seed] = useState(() => Math.floor(Math.random() * 2147483647))
-  const [staticPath] = useState(() => pathData(logo(seed, 52, 2)))
-  const path = useRef<SVGPathElement>(null)
-  useEffect(() => {
-    const node = path.current
-    if (!node) return
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let frame = 0
-    let previous = 0
-    let carry = 0
-    const trail = createLoadingTrail(seed)
-    const render = () => node.setAttribute('d', pathData(trail.points()))
-    const tick = (now: number) => {
-      if (previous) {
-        carry += Math.min(now - previous, 50) * .24
-        const steps = Math.floor(carry)
-        carry -= steps
-        trail.advance(steps)
-      }
-      previous = now
-      render()
-      frame = window.requestAnimationFrame(tick)
-    }
-    const sync = () => {
-      window.cancelAnimationFrame(frame)
-      previous = 0
-      carry = 0
-      if (!active || media.matches) {
-        node.setAttribute('d', staticPath)
-        return
-      }
-      render()
-      frame = window.requestAnimationFrame(tick)
-    }
-    sync()
-    media.addEventListener('change', sync)
-    return () => {
-      window.cancelAnimationFrame(frame)
-      media.removeEventListener('change', sync)
-    }
-  }, [active, seed, staticPath])
+export function BrandMark({ loading = false, active = false }: { loading?: boolean; active?: boolean }) {
   return (
-    <svg className="generative-loading-mark" viewBox="-25 -15 290 170" aria-hidden="true" focusable="false">
-      <path ref={path} d={staticPath} fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
+    <svg className={loading ? 'generative-loading-mark folded-map' : 'generative-brand-mark folded-map'}
+      viewBox="0 0 100 100" aria-hidden="true" focusable="false" fill="none"
+      strokeLinecap="round" strokeLinejoin="round" data-drawing={active || undefined}>
+      <path stroke="currentColor" strokeWidth="4.8" d="M21 79.5 L21 29.5 L40.4 19 L59.6 29.5 L79 19 L79 69 L59.6 79.5 L40.4 69 Z M40.4 19 V69 M59.6 29.5 V79.5" />
+      <path className="fold-road" stroke="var(--fold-accent)" strokeWidth="4.4" pathLength="1" d="M21 62 Q32 58 37 48 Q43 35 51 41 Q59 48 69 47" />
+      <circle cx="69" cy="47" r="5.35" fill="var(--fold-accent)" />
     </svg>
   )
+}
+
+export default function GenerativeLoading({ active }: { active: boolean }) {
+  return <BrandMark loading active={active} />
 }
