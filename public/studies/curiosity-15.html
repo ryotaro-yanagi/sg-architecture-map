@@ -1,0 +1,62 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Singapore Archimap — App icons 15</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f1eb;color:#202222;font:15px Arial,'Hiragino Sans',sans-serif;margin:0}main{width:min(92%,680px);margin:20px auto}header,.line{display:flex;align-items:center;justify-content:space-between}header{font-size:18px;border-bottom:1px solid;padding-bottom:12px}small,b{font:12px monospace}h1{font-weight:500;font-size:clamp(21px,5vw,30px);margin:24px 0}button,select{border:0;cursor:pointer;background:none;color:inherit;font:inherit;min-height:44px;padding:0 5px}button[aria-pressed=true]{box-shadow:inset 0 -2px #214eae;color:#214eae}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4%}.grid button{min-width:0;padding:4px 0 12px}canvas{display:block}button canvas{width:100%;margin:0 auto 12px}.line{margin:13px 0;border-top:1px solid #babbb7}#dock{width:100%;border-radius:24px}p{line-height:1.7;font-size:14px}select{font-size:14px}.toggle{font-size:14px}#note{min-height:50px}footer{font-size:12px;line-height:1.6;color:#565959}a{color:inherit}b{color:#214eae;margin-right:4px}
+</style>
+<main><header>Singapore Archimap<small>App icon　15</small></header>
+<h1>ホーム画面で、どう見える？</h1>
+<div class="grid" id="grid"></div>
+<p id="note"></p>
+<div class="line"><button class="toggle" id="mono">単色</button><button class="toggle" id="invert">白地</button><button class="toggle" id="wall">暗い壁紙</button><select id="size" aria-label="アイコンの幅"><option>60</option><option>48</option><option>32</option><option>24</option></select><small>px</small></div>
+<canvas id="dock"></canvas>
+<p>上の案を選ぶと、下の左から3番目のアイコンが切り替わります。</p>
+<footer>角丸と壁紙は比較用の模式図です。隣に並べた道具のアイコンも、この比較のために描きました。</footer></main>
+<script>
+const paper='#f2f1eb',ink='#202222',blue='#214eae',white='#fffef8',gold='#ffce57'
+const titles=['ピロティ','アーケード','見渡す']
+const notes=['建物の下を抜ける。大きな上階と細い柱の間に、人のいる余白を残しました。','店先のアーケードを横から見る。並んだ開口のひとつに、目印を置きました。','探索画面の横並びをそのまま取り出す。正面に来た建築の点がいちばん大きくなります。']
+function dot(g,x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
+function rect(g,x,y,w,h,r,c){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function tile(g,x,y,w,i,mono=false,light=false){
+ g.save();g.translate(x,y);g.scale(w/100,w/100)
+ const hue=mono?ink:blue,bg=light?white:hue,fg=light?hue:white,accent=mono||light?fg:gold
+ g.beginPath();for(let j=0;j<240;j++){let t=j*Math.PI/120;const coord=v=>50+49.98*Math.sign(v)*Math.abs(v)**.43;g.lineTo(coord(Math.cos(t)),coord(Math.sin(t)))}g.closePath();g.clip()
+ g.fillStyle=bg;g.fillRect(0,0,100,100)
+ if(i===0){
+ g.fillStyle=fg;g.fill(new Path2D('M16 24 Q16 22 18 22 H82 Q84 22 84 24 V50 Q84 52 82 52 H75 V77 Q75 78 74 78 H67 Q66 78 66 77 V52 H34 V77 Q34 78 33 78 H26 Q25 78 25 77 V52 H18 Q16 52 16 50 Z'))
+ dot(g,50,71,7,accent)
+ }else if(i===1){
+ g.fillStyle=fg;g.fill(new Path2D('M13 29 Q13 27 15 27 H85 Q87 27 87 29 V74 H80 V53 A8 8 0 0 0 64 53 V74 H58 V53 A8 8 0 0 0 42 53 V74 H36 V53 A8 8 0 0 0 20 53 V74 H13 Z'))
+ dot(g,50,69,5,accent)
+ }else if(i===2){
+ rect(g,-2,48.65,104,2.7,1,fg)
+ for(const [cx,r,clr] of [[11,4,fg],[26,6.3,fg],[50,14,accent],[80,8,fg]]){dot(g,cx,50,r+2.25,bg);dot(g,cx,50,r,clr)}
+ }else if(i===3){
+ rect(g,0,0,100,100,0,'#ec7556');g.strokeStyle=white;g.lineWidth=6;g.beginPath();g.arc(50,49,29,0,Math.PI*2);g.stroke();rect(g,47,27,6,25,3,white);rect(g,48,47,21,6,3,white)
+ }else if(i===4){
+ rect(g,0,0,100,100,0,'#fcfcf9');for(let j=0;j<3;j++)rect(g,22,27+19*j,j===2?35:56,7,3,'#667475')
+ }else if(i===5){
+ rect(g,0,0,100,100,0,'#24453d');for(let j=0;j<4;j++){g.save();g.translate(50,50);g.rotate(j*Math.PI/2);rect(g,-9,-35,18,29,9,'#b9e493');g.restore()}
+ }
+ g.restore()
+}
+function home(g,w,s,i,m,l,d){
+ let h=s+91
+ const grad=g.createLinearGradient(0,0,w,h);grad.addColorStop(0,d?'#17222c':'#cbd5d2');grad.addColorStop(1,d?'#36403d':'#ddd8cb')
+ g.fillStyle=grad;g.fillRect(0,0,w,h)
+ const gap=w/4
+ ;[3,4,i,5].forEach((v,j)=>{let x=gap*(j+.5);tile(g,x-s/2,34,s,v,m,l);g.fillStyle=d?white:ink;g.textAlign='center';g.font='12px Arial, sans-serif';g.fillText(['Clock','Notes','Archimap','Garden'][j],x,52+s)})
+}
+const el=id=>document.getElementById(id)
+let current=0,mono=false,light=false,dark=false
+const buttons=titles.map((t,i)=>{const b=document.createElement('button');b.innerHTML='<canvas width="400" height="400"></canvas><b>'+'ABC'[i]+'</b>'+t;b.onclick=()=>{current=i;paint()};el('grid').append(b);return b})
+function paint(){
+ buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',i===current);let g=b.firstChild.getContext('2d');g.clearRect(0,0,400,400);tile(g,0,0,400,i,mono,light)})
+ el('note').textContent=notes[current]
+ const c=el('dock'),w=c.clientWidth,s=Math.min(+el('size').value,w/4-9),z=devicePixelRatio||1
+ c.width=Math.round(w*z);c.height=Math.round((s+91)*z);const g=c.getContext('2d');g.scale(z,z);home(g,w,s,current,mono,light,dark)
+ for(const [id,v] of [['mono',mono],['invert',light],['wall',dark]])el(id).setAttribute('aria-pressed',v)
+}
+el('mono').onclick=()=>{mono=!mono;paint()};el('invert').onclick=()=>{light=!light;paint()};el('wall').onclick=()=>{dark=!dark;paint()}
+el('size').onchange=paint;window.addEventListener('resize',paint);paint()
+</script></html>
