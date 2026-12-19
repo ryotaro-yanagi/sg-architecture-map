@@ -1,0 +1,88 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Singapore Archimap — Fold 18</title>
+<style>
+body{background:#eaeae6;color:#1f2c3a;font:15px Arial,sans-serif;margin:0 auto;padding:22px 16px 48px;max-width:650px}
+header,nav,footer{display:flex;justify-content:space-between;align-items:center}
+header{border-bottom:1px solid;padding-bottom:14px;font-size:18px}small{font:13px monospace}
+h1{font-size:23px;font-weight:500;margin:22px 0 10px}
+nav{position:sticky;top:0;padding:14px 0;background:#eaeae6;gap:10px}
+input{flex:1;min-width:40px;accent-color:#285790}
+canvas{width:100%;display:block}button,a{color:inherit;font:inherit}button{border:none;background:none;padding:12px 0;text-decoration:underline}
+</style>
+<header>Singapore Archimap <small>App icon　18</small></header>
+<h1>折り地図を立ててみる。</h1>
+<nav>開く<input type="range" min="0" max="60" value="42" aria-label="折り角度">折る</nav>
+<canvas width="1200" height="1660"></canvas>
+<footer><a href="curiosity-17.html">Study 17</a><button>最初の形に戻す</button></footer>
+<script>
+const ink='#214f82',warm='#e65428',bg='#eaeae6',white='#fffefa'
+function shape(g,type,fold){
+ const a=fold*Math.PI/180,w=26*Math.cos(a),h=16*Math.sin(a),x=i=>50+(i-1.5)*w,y=i=>49+(i%2?-.5:.5)*h
+ g.lineJoin='round';g.lineCap='round'
+ function line(points,col,weight,fill=false){
+ g.beginPath()
+ points.forEach(([X,Y],j)=>j?g.lineTo(X,Y):g.moveTo(X,Y))
+ if(fill){g.closePath();g.fillStyle=col;g.fill()}
+ else {g.strokeStyle=col;g.lineWidth=weight;g.stroke()}
+ }
+ const top=[0,1,2,3].map(i=>[x(i),y(i)-25]),bot=[0,1,2,3].map(i=>[x(i),y(i)+25])
+ if(type===2){
+ for(let i=0;i<3;i++)line([top[i],top[i+1],bot[i+1],bot[i]],i===1?'#163962':ink,0,true)
+ }else{
+ line([...top,...bot.slice().reverse(),top[0],top[1]],ink,4.8)
+ for(let i=1;i<3;i++)line([top[i],bot[i]],ink,3.8)
+ }
+ if(type===1){
+ const path=[[0,10],[.58,10],[1,1],[1.35,-6],[1.9,-6],[2,-4],[2.53,7]].map(([v,d])=>{let i=Math.floor(v);return [x(v),y(i)+(v-i)*(y(i+1)-y(i))+d]})
+ g.save()
+ g.globalCompositeOperation='multiply'
+ line(path,warm,3.6)
+ g.restore()
+ let [X,Y]=path.at(-1)
+ g.beginPath();g.arc(X,Y,5.3,0,Math.PI*2);g.fillStyle=warm;g.fill()
+ }
+ if(type===2){
+ for(let i=0;i<3;i++){
+ g.beginPath();g.arc(x(i+.5),49,i===1?5.75:3.35,0,Math.PI*2);g.fillStyle=i===1?'#ff6939':white;g.fill()
+ }
+ }
+}
+function tile(g,X,Y,size,t,f){
+ g.save();g.translate(X,Y);g.scale(size/100,size/100)
+ g.beginPath();for(let j=0;j<240;j++){let t=j*Math.PI/120;const coord=v=>50+49.98*Math.sign(v)*Math.abs(v)**.43;g.lineTo(coord(Math.cos(t)),coord(Math.sin(t)))}g.closePath();g.fillStyle=white;g.fill()
+ shape(g,t,f);g.restore()
+}
+function edge(g,X,Y,S){
+ const img=g.getImageData(X,Y,S,S),p=img.data,orig=p.slice()
+ let seed=2026
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223|0)/2147483648)
+ const grid=Float32Array.from({length:256*256},rand)
+ function noise(u,v,k){let j=(u|0)+(v|0)*256+k;u%=1;v%=1;return (grid[j]*(1-u)+grid[j+1]*u)*(1-v)+(grid[j+256]*(1-u)+grid[j+257]*u)*v}
+ for(let y=34;y<S-34;y++)for(let x=28;x<S-28;x++){
+ let i=(y*S+x)*4
+ if(p[i]===255&&orig[i-8]===255&&orig[i+8]===255&&orig[i+8*S]===255&&orig[i-8*S]===255)continue
+ let u=x+noise(x/3,y/3,0)*1.45+rand()*.5,v=y+noise(x/3,y/3,72)*1.45+rand()*.5,j=((v|0)*S+(u|0))*4;u%=1;v%=1
+ for(let k=0;k<3;k++,j++)p[i+k]=(1-v)*(orig[j]*(1-u)+orig[j+4]*u)+v*(orig[j+4*S]*(1-u)+orig[j+4*S+4]*u)
+ }
+ g.putImageData(img,X,Y)
+}
+function board(g,f=42,finish=true){
+ g.fillStyle=bg;g.fillRect(0,0,1200,1660)
+ const label=(s,x,y,size,font='Noto Sans CJK JP')=>{g.fillStyle='#202f40';g.font=size+'px "'+font+'",sans-serif';g.fillText(s,x,y)}
+ for(let i=0;i<3;i++){
+ let y=i*550+16
+ tile(g,0,y,470,i,f)
+ if(finish)edge(g,0,y,470)
+ label('ABC'[i],560,y+104,46,'DejaVu Sans');label(['折り目だけ','道を一本引く','探索の点を並べる'][i],645,y+104,43)
+ for(let j=0;j<3;j++){
+ let s=[180,120,72][j],x=[560,820,1020][j];g.drawImage(g.canvas,0,y,470,470,x,y+275-s/2,s,s)
+ label(['60','40','24'][j],x+s/2-21,y+425,34,'DejaVu Sans')
+ }
+ if(i<2){g.fillStyle='#c2c4c2';g.fillRect(0,y+509,1200,2)}
+ }
+}
+const canvas=document.querySelector('canvas'),g=canvas.getContext('2d'),slider=document.querySelector('input')
+slider.oninput=()=>board(g,+slider.value,false)
+slider.onchange=()=>board(g,+slider.value)
+document.querySelector('button').onclick=()=>{slider.value=42;slider.onchange()}
+board(g)
+</script></html>
