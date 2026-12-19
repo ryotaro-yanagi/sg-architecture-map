@@ -1,0 +1,41 @@
+<!doctype html><html lang="ja"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Singapore Archimap · 21</title>
+<style>
+body{margin:28px auto;padding:0 20px;max-width:620px;background:#faf9f5;color:#202a33;font:15px Arial,sans-serif}header,footer,nav{display:flex;align-items:center;justify-content:space-between}header{border-bottom:1px solid;padding-bottom:14px;font-size:17px}small{font:13px monospace}h1{font-size:22px;font-weight:500;margin:28px 0 22px}h2{font-size:15px;font-weight:400;margin:0}section{margin:14px 0;border-bottom:1px solid #d4d6d5}canvas{display:block;width:100%}button,a{color:inherit;font:inherit;background:none;border:0;padding:12px 0;text-decoration:underline;cursor:pointer}p,footer{font-size:13px;line-height:1.75;color:#54606a}
+</style>
+<header>Singapore Archimap <small>Motion　21</small></header>
+<h1>あれ、今のなんだろう。</h1>
+<section><h2>A　そのまま通り過ぎる</h2><canvas width="1080" height="394"></canvas></section>
+<section><h2>B　ちょっと戻る</h2><canvas width="1080" height="394"></canvas></section>
+<nav><button id="play">止める</button><button id="replay">もう一度</button><label><input type="checkbox" checked> 軌跡を残す</label></nav>
+<p>青い点は目を向けたところ。街路写真の視線研究をヒントにした動きのスケッチです。位置と時間は比較用に作っています。</p>
+<footer><a href="curiosity-20.html">Study 20</a><a href="https://research.hva.nl/files/7117786/Spanjar_and_Suurenbroek_2020_Eye_tracking_the_city.pdf#page=9">Eye-Tracking the City ↗</a></footer>
+<script>
+const ctx=Array.from(document.querySelectorAll('canvas'),c=>c.getContext('2d'))
+const dots=[[48,78],[117,63],[162,91],[248,46],[318,83]]
+const route=[[0,0],[360,0],[500,1],[820,1],[930,2],[1330,2],[1500,3],[1840,3]]
+const rows=[route.concat([[2020,4],[3900,4]]),route.concat([[2020,2],[3900,2]])]
+const trail=document.querySelector('input'),play=document.querySelector('#play')
+function draw(t){
+ ctx.forEach((g,r)=>{
+ g.setTransform(3,0,0,3,0,0);g.clearRect(0,0,360,132)
+ function dot([x,y],s,c){g.fillStyle=c;g.beginPath();g.arc(x,y,s,0,Math.PI*2);g.fill()}
+ dots.forEach(p=>dot(p,3.1,'#b3b9be'))
+ let current=dots[0];g.beginPath();g.moveTo(...current)
+ for(let i=1;i<rows[r].length;i++){
+ const [a,u]=rows[r][i-1],[b,v]=rows[r][i]
+ let w=Math.max(0,Math.min(1,(t-a)/(b-a)));w=w*w*(3-2*w)
+ current=dots[u].map((x,k)=>x+(dots[v][k]-x)*w)
+ if(r&&a===1840)current[1]-=56*w*(1-w)
+ if(r&&a===1840)g.quadraticCurveTo(248-43*w,46+.5*w*(45-56),...current)
+ else g.lineTo(...current)
+ if(t<=b)break
+ }
+ if(trail.checked){g.strokeStyle='#214f82';g.lineWidth=1.7;g.lineJoin='round';g.stroke()}
+ dot(current,6.3,'#214f82')
+ })
+}
+let running=!matchMedia('(prefers-reduced-motion: reduce)').matches,time=running?0:2450,last=0,id
+function frame(now){if(last)time=(time+Math.min(60,now-last))%3900;last=now;draw(time);id=requestAnimationFrame(frame)}
+function sync(){cancelAnimationFrame(id);last=0;draw(time);play.textContent=running?'止める':'再生';if(running)id=requestAnimationFrame(frame)}
+play.onclick=()=>{running=!running;sync()};document.querySelector('#replay').onclick=()=>{running=true;time=0;sync()};trail.onchange=()=>draw(time);sync()
+</script></html>
