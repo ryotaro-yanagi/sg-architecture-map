@@ -1,0 +1,95 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Singapore Archimap — Study 14</title>
+<style>
+*{box-sizing:border-box}body{background:#f8f6ef;color:#242521;font:14px Arial,"Hiragino Sans",sans-serif;margin:0}main{max-width:670px;width:92%;margin:18px auto}header,.bar{display:flex;justify-content:space-between;align-items:center}header{font-size:18px;border-bottom:1px solid;padding-bottom:12px}small,output,b{font:12px monospace}h1{font-size:clamp(21px,4.6vw,31px);font-weight:500;margin:18px 0}canvas{width:100%;display:block}button{font:inherit;border:none;background:none;padding:0 6px;min-height:42px;color:inherit;cursor:pointer}button[aria-pressed=true]{color:#1957b6;box-shadow:inset 0 -2px}input{width:100%;margin:0;height:32px;accent-color:#1957b6}p{font-size:13px;line-height:1.7;color:#565650}.bar,section{border-top:1px solid #cccac0}#play{background:#242521;color:#fff;border-radius:3px;min-width:72px}output,b{color:#1957b6}section{padding:10px 0 6px}b{margin-right:10px}#ctrl{position:sticky;bottom:0;background:#f8f6ef;padding-bottom:8px}.grid{display:grid;grid-template-columns:repeat(3,1fr)}.grid button{min-width:0;padding:0}#grid.live canvas{width:min(100%,210px);margin:auto}.grid button:focus-visible{outline:1px solid #1957b6}
+</style>
+<main><header>Singapore Archimap<small>Identity study　14</small></header>
+<h1>地図を見る。街を見る。</h1>
+<div id="grid"></div>
+<div id="ctrl"><div class="bar"><button id="play">再生</button><button id="start">手元</button><button id="end">街</button><button id="reset">一覧</button><button id="mono">白黒</button></div>
+<input type="range" min="0" max="100" value="0" id="slide" aria-label="地図の傾き"></div>
+<p>初期表示の青は手にした地図です。各コマをタップすると、その姿勢で止めて比較できます。</p></main>
+<script>
+const paper='#f8f6ef', ink='#242521',blue='#1957b6',rad=Math.PI/180
+const labels=['横から見る','街の側から見る','目と地図だけ残す']
+const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
+function motion(t){return ease((t-.7)/1.7)-ease((t-4)/1.45)}
+function draw(g,row,u,mono=false){
+ const s=g.canvas.width/240,c=mono?ink:blue
+ g.setTransform(s,0,0,s,0,0);g.clearRect(0,0,240,210)
+ const dot=(x,y,r,color=ink)=>{g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
+ const stroke=(p,w,color=ink)=>{g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=color;g.lineJoin=g.lineCap='round';g.lineWidth=w;g.stroke()}
+ const fill=(d,color=ink)=>{g.fillStyle=color;g.fill(new Path2D(d))}
+ const q=ease((u-.06)/.89), tilt=rad*(43-47*q)
+ const x=78-12*q,y=59-11*q, mx=165+19*u,my=145-55*u
+ const a=(7+83*u)*rad
+ function device(cx,cy,L=35,w=12){
+ const dx=L*Math.cos(a),dy=L*Math.sin(a)
+ const p=[[cx-dx,cy+dy],[cx+dx,cy-dy]]
+ stroke(p,w+6,paper);stroke(p,w,c)
+ }
+ if(row===0){
+ g.save();g.beginPath();g.rect(0,0,240,195);g.clip()
+ stroke([[67,118],[x-6,y+19]],24)
+ fill('M27 195 L31 133 Q33 95 66 95 Q98 95 99 132 L103 195 Z')
+ g.save();g.translate(x,y);g.rotate(tilt)
+ dot(0,0,34)
+ fill('M29 -12 Q46 1 40 5 L31 8 Z')
+ dot(21,-4,3.9,paper);g.restore()
+ const wx=mx-11*Math.cos(a)-3,wy=my+11*Math.sin(a)+8
+ const dx=wx-67,dy=wy-124,l=Math.hypot(dx,dy),len=Math.sqrt(Math.max(0,62*62-l*l*.25))
+ const ex=67+dx*.5-dy/l*len,ey=124+dy*.5+dx/l*len
+ const arm=[[67,124],[ex,ey],[wx,wy]]
+ stroke(arm,35,paper);stroke(arm,24)
+ device(mx,my)
+ dot(wx,wy,11);g.restore()
+ }else if(row===1){
+ g.save();g.beginPath();g.rect(0,0,240,195);g.clip()
+ stroke([[120,81],[120,121]],25)
+ fill('M61 195 L62 145 Q64 102 104 102 L136 102 Q176 102 180 145 L184 195 Z')
+ dot(120,y,37)
+ for(const k of [-1,1])dot(120+14*k,y+16-18*q,4,paper)
+ const px=111-37*u,py=my,H=11+58*Math.sin(a),w=40
+ const arm=[[82,132],[70,176],[px-15,py+H*.25]]
+ stroke(arm,33,paper);stroke(arm,23)
+ g.beginPath();g.roundRect(px-w/2,py-H/2,w,H,Math.min(7,H/3));g.strokeStyle=paper;g.lineWidth=6;g.stroke();g.fillStyle=c;g.fill()
+ dot(px-10,py-H/2+Math.min(10,H*.33),3,paper)
+ stroke([[px-21,py+6],[px-14,py+4]],9)
+ g.restore()
+ }else{
+ const X=70,Y=78
+ dot(X,Y,34)
+ dot(X+19*Math.cos(tilt),Y+19*Math.sin(tilt),5.4,paper)
+ device(155+12*u,151-52*u,38,14)
+ }
+}
+const el=id=>document.getElementById(id)
+let single=false,playing=false,mono=false,u=0,t=0,last=null,raf
+const cells=labels.map((name,r)=>{
+ const sec=document.createElement('section')
+ sec.innerHTML='<b>'+'ABC'[r]+'</b>'+name+'<div class="grid"></div>'
+ el('grid').append(sec)
+ return [0,.5,1].map((v,i)=>{
+ const btn=document.createElement('button');btn.innerHTML='<canvas width="480" height="420"></canvas>'
+ btn.setAttribute('aria-label',name+' '+['手元','途中','街'][i]);btn.onclick=()=>set(single?u:v,!single);sec.lastChild.append(btn);return btn
+ })
+})
+function paint(){
+ el('grid').className=single?'live':''
+ el('play').textContent=playing?'一時停止':'再生'
+ el('mono').setAttribute('aria-pressed',mono)
+ el('reset').setAttribute('aria-pressed',!single)
+ el('slide').value=Math.round(u*100)
+ cells.forEach((arr,r)=>arr.forEach((b,i)=>{
+ b.style.display=single&&i!==1?'none':'block';b.style.gridColumn=single?'1 / -1':'auto'
+ if(!single||i===1)draw(b.firstChild.getContext('2d'),r,single?u:i/2,mono)
+ }))
+}
+function tick(now){if(!playing)return;if(last!=null)t=(t+Math.min(now-last,100)/1000)%6;last=now;u=motion(t);paint();raf=requestAnimationFrame(tick)}
+function set(v,focus=true){cancelAnimationFrame(raf);last=null;playing=false;single=focus;u=v;t=0;paint()}
+el('play').onclick=()=>{playing=!playing;single=true;last=null;if(playing){if(t===0){let lo=0,hi=1;for(let j=0;j<16;j++){const m=(lo+hi)/2;if(ease(m)<u)lo=m;else hi=m}t=u===0?0:.7+hi*1.7}raf=requestAnimationFrame(tick)}else cancelAnimationFrame(raf);paint()}
+el('start').onclick=()=>set(0);el('end').onclick=()=>set(1);el('reset').onclick=()=>set(0,false)
+el('slide').oninput=e=>set(+e.target.value/100)
+el('mono').onclick=()=>{mono=!mono;paint()}
+paint()
+</script></html>
