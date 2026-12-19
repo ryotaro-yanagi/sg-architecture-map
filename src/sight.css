@@ -112,7 +112,7 @@
 .in-sphere .sight-point{animation:none}
 .in-sphere .sight-point small{position:absolute;bottom:31px;left:32px;font-size:12px}
 .sight .bearing-title,.bearing-readout{position:absolute;left:50%;transform:translateX(-50%);width:min(86%,480px);text-align:center;z-index:5}
-.sight .bearing-title{bottom:61%;max-height:calc(39% - 66px - env(safe-area-inset-top));overflow:auto}
+.sight .bearing-title{touch-action:pan-y;bottom:61%;max-height:calc(39% - 66px - env(safe-area-inset-top));overflow:auto}
 .sight-detail h1,.bearing-title strong{display:block;font:500 var(--title-size)/1.15 system-ui;letter-spacing:-.023em;text-wrap:balance;overflow-wrap:anywhere;}
 .sight-detail h2,.bearing-copy>span{display:block;margin-top:var(--type-gap);font:400 var(--caption-size)/1.35 system-ui;opacity:.84;text-wrap:balance;overflow-wrap:anywhere}
 .bearing-readout{top:58%;width:auto;white-space:nowrap}

@@ -187,7 +187,7 @@ export default function Sight(p:Props){
  const candidates=useMemo(()=>places.map(place=>({...place,...relative(ref,place.coordinates)})),[places,ref[0],ref[1]])
  function toggle(){
    request.current++
-   setCamera(false);plot(false);setManual(true)
+   setCamera(false);plot(false);setManual(true);msg('')
    if(!sphere){
      const here=p.current()
      const from:Point=here??[centre.lng,centre.lat]
@@ -201,10 +201,11 @@ export default function Sight(p:Props){
      }else follow()
    }else{
      if(gps) p.position(ref,live.current.yaw)
-     if(selected){
-       const bounds=map.cameraForBounds([[Math.min(ref[0],selected.coordinates[0]),Math.min(ref[1],selected.coordinates[1])],[Math.max(ref[0],selected.coordinates[0]),Math.max(ref[1],selected.coordinates[1])]],{padding:{left:Math.min(100,w*.26),right:Math.min(100,w*.26),top:125,bottom:170},maxZoom:16})
+     p.select(current?.id??null)
+     if(current){
+       const bounds=map.cameraForBounds([[Math.min(ref[0],current.coordinates[0]),Math.min(ref[1],current.coordinates[1])],[Math.max(ref[0],current.coordinates[0]),Math.max(ref[1],current.coordinates[1])]],{padding:{left:Math.min(100,w*.26),right:Math.min(100,w*.26),top:125,bottom:170},maxZoom:16})
        if(bounds)map.jumpTo(bounds)
-     }else map.jumpTo({center:ref,zoom:range===1000?14:15})
+     }
    }
    setSphere(!sphere);p.onSphere(!sphere)
  }
@@ -213,7 +214,7 @@ export default function Sight(p:Props){
  const distance=info&&(sphere||p.current())?meters(info.distance):''
  // Horizontal bearings only. Reserve one touch target for neighbours sharing a direction.
  const span=82
- const visible=candidates.filter(b=>sphere?!b.personal&&b.distance<=range:b.id===focus)
+ const visible=candidates.filter(b=>!plotting&&(sphere?!b.personal&&b.distance<=range:b.id===focus))
    .map(b=>({...b,offset:delta(b.bearing,view.yaw),x:w*(.5+delta(b.bearing,view.yaw)/span)}))
    .filter(b=>!sphere||Math.abs(b.offset)<=span/2).sort((a,b)=>a.x-b.x)
  const groups:(typeof visible)[]=[]
@@ -227,6 +228,17 @@ export default function Sight(p:Props){
    const chosen=group.find(b=>b.id===focus)
    return {group,b:chosen??group[0],chosen}
  })
+ // A tap may pick a side marker. Release it once the user turns away.
+ const pickedAt=useRef<number|null>(null)
+ useLayoutEffect(()=>{
+   if(!sphere||!focus||details){pickedAt.current=null;return}
+   pickedAt.current=view.yaw
+ },[sphere,focus,details])
+ useLayoutEffect(()=>{
+   if(!sphere||!focus||details)return
+   if(!ranked.some(row=>row.chosen)||(pickedAt.current!==null&&Math.abs(delta(view.yaw,pickedAt.current))>8))
+     p.select(null)
+ },[sphere,focus,details,view.yaw,range,origin])
  const front=ranked.slice().sort((a,b)=>Math.abs(a.b.offset)-Math.abs(b.b.offset))[0]
  // Keep a reading through small changes in heading near the acquisition boundary.
  const reading=useRef<string|null>(null)
@@ -258,8 +270,8 @@ export default function Sight(p:Props){
    return <button key={b.id} type="button" className={'sight-point'+(chosen?' chosen':'')+(b.personal?' mine':'')+(row===active?' front':'')+(row===active&&reveal.visible?' readable':'')}
      style={{left:x,top:y,zIndex:row===active?4:1,transform:'translate(-50%,-50%)'}}
      aria-label={[b.name,row===active&&label,sphere?meters(b.distance):meta].filter(Boolean).join(' · ')} aria-pressed={!!chosen}
-     onClick={()=>{
-       if(drag.current?.moved)return
+     onClick={e=>{
+       if(e.detail&&drag.current?.moved)return
        if(chosen)openPlace(b);else p.select(b.id)
      }}>
      {b.personal?<i/>:<BearingDot id={b.id}/>}
@@ -279,17 +291,11 @@ export default function Sight(p:Props){
  const maxMetres=Math.min(120,w*.26)*100/scale
  const step=10**Math.floor(Math.log10(maxMetres))
  const unit=step*(maxMetres>=5*step?5:maxMetres>=2*step?2:1)
- return <div style={motionStyle} className={'sight'+(sphere?' in-sphere':'')+(camera?' camera':'')+(p.night?' night':'')} data-view={rev?'ready':'initial'}>
-   <div className="sight-sky" aria-hidden="true">
-     <video ref={video} playsInline muted autoPlay/>
-     {sphere&&<div className="bearing-line">
-       {ticks.map(a=><i key={a} style={{left:(50+100*delta(a,view.yaw)/span)+'%'}}>
-         {a%45===0&&<span>{['N','NE','E','SE','S','SW','W','NW'][a/45]}</span>}
-       </i>)}
-     </div>}
-   </div>
-   <div className="sight-field"
-    onPointerDown={e=>{drag.current={x:e.clientX,y:e.clientY,v:view,moved:false}}}
+ return <div style={motionStyle} className={'sight'+(sphere?' in-sphere':'')+(camera?' camera':'')+(p.night?' night':'')} data-view={rev?'ready':'initial'}
+    onPointerDown={e=>{
+      drag.current=(e.target as Element).closest('.sight-field,.bearing-title')
+        ?{x:e.clientX,y:e.clientY,v:view,moved:false}:null
+    }}
     onPointerMove={e=>{
       const begin=drag.current
       if(!sphere||!begin||!e.buttons)return
@@ -301,12 +307,22 @@ export default function Sight(p:Props){
       setView({...initial,yaw:wrap(begin.v.yaw-dx*span/w)})
     }}
     onPointerCancel={()=>drag.current=null}
+    >
+   <div className="sight-sky" aria-hidden="true">
+     <video ref={video} playsInline muted autoPlay/>
+     {sphere&&<div className="bearing-line">
+       {ticks.map(a=><i key={a} style={{left:(50+100*delta(a,view.yaw)/span)+'%'}}>
+         {a%45===0&&<span>{['N','NE','E','SE','S','SW','W','NW'][a/45]}</span>}
+       </i>)}
+     </div>}
+   </div>
+   <div className="sight-field"
     onClick={e=>{if(e.target===e.currentTarget&&!drag.current?.moved)p.select(null)}}>
      {points}
    </div>
    {sphere&&<ReadingFade phase={reveal}>
    {current&&<>
-     <button className="bearing-title" onClick={()=>openPlace(current)}>
+     <button className="bearing-title" onClick={e=>{if(!e.detail||!drag.current?.moved)openPlace(current)}}>
        <span key={current.id} className="bearing-copy"><strong>{current.name}</strong>
        {current.credit&&<span>{current.credit}</span>}</span>
      </button>
@@ -357,7 +373,7 @@ export default function Sight(p:Props){
       }}>{tr('Save here','ここに保存')}</button></>:<>
     {!sphere&&icon('search',tr('Search','検索'),p.search)}
     <ViewSwitch exploring={sphere} title={sphere?tr('Map','地図'):tr('Explore around me','周囲を探索')} toggle={toggle}/>
-    {!sphere&&icon('plus',tr('Add my point','自分の点を追加'),()=>{msg('');p.select(null);plot(true)})}</>}
+    {!sphere&&icon('plus',tr('Add my point','自分の点を追加'),()=>{msg('');plot(true)})}</>}
    </div>
    {details&&selected&&p.detail(selected.id,distance,()=>show(false))}
  </div>
