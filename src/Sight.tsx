@@ -57,14 +57,23 @@ const icons={
  camera:'M3 7H8L10 4H14L16 7H21V20H3Z M16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13',
  locate:'M3 11L21 3L13 21L11 13Z',
  settings:'M3 7H13M19 7H21M3 17H6M12 17H21M19 7A3 3 0 1 1 13 7A3 3 0 1 1 19 7M12 17A3 3 0 1 1 6 17A3 3 0 1 1 12 17',
- map:'M2 5L9 2L15 5L22 2V19L15 22L9 19L2 22Z M9 2V19 M15 5V22',
- sphere:'M2 12H8 M16 12H22 M12 3V6 M12 18V21 M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12',
  search:'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10 M15 15L22 22',
  plus:'M3 12H21 M12 3V21'
 }
 function icon(kind:keyof typeof icons,title:string,action:()=>void,active?:boolean){
  return <button type="button" aria-label={title} aria-pressed={active} onClick={action}>
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[kind]}/></svg>
+ </button>
+}
+// Keep the building fixed while the surrounding lines describe the destination.
+function ViewSwitch({exploring,title,toggle}:{exploring:boolean;title:string;toggle:()=>void}){
+ return <button className="sight-switch" type="button" aria-label={title} onClick={toggle}>
+   <svg viewBox="0 0 40 32" aria-hidden="true">
+     <path key={exploring?'map':'bearing'} d={exploring
+       ?'M6 8L14 5L26 9L34 6V24L26 27L14 23L6 26Z M14 5V23 M26 9V27'
+       :'M3 16H37 M9 13.5V18.5 M31 13.5V18.5 M20 5V9 M20 23V27'}/>
+     <circle cx="20" cy="16" r="3.5" fill="currentColor" stroke="none"/>
+   </svg>
  </button>
 }
 const initial={yaw:0,pitch:0,roll:0}
@@ -328,7 +337,7 @@ export default function Sight(p:Props){
     {plotting?<><button onClick={()=>plot(false)}>{tr('Cancel','戻る')}</button>
       <button onClick={()=>{plot(false);p.plot([centre.lng,centre.lat])}}>{tr('Plot here','ここに追加')}</button></>:<>
     {!sphere&&icon('search',tr('Search','検索'),p.search)}
-    {icon(sphere?'map':'sphere',sphere?tr('Map','地図'):tr('Explore around me','周囲を探索'),toggle)}
+    <ViewSwitch exploring={sphere} title={sphere?tr('Map','地図'):tr('Explore around me','周囲を探索')} toggle={toggle}/>
     {!sphere&&icon('plus',tr('Add my point','自分の点を追加'),()=>{p.select(null);plot(true)})}</>}
    </div>
    {details&&selected&&p.detail(selected.id,distance,()=>show(false))}
