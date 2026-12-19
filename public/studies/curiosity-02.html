@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>好奇心の向きを、どう描くか。 — Singapore Archimap 02</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f8f6ef;color:#232421;margin:0;font-family:Arial,"Hiragino Sans","Noto Sans CJK JP",sans-serif}
+main{width:min(92%,1030px);margin:auto;padding:clamp(16px,3vh,40px) 0}
+header,footer,.bar{display:flex;align-items:center;justify-content:space-between}
+header{font-size:18px;letter-spacing:-.5px;border-bottom:1px solid;padding-bottom:12px}
+small,em,output{font:13px ui-monospace,monospace;letter-spacing:.01em}
+h1{font-size:clamp(20px,3vw,32px);font-weight:500;margin:16px 0}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 4%}
+button{color:inherit;background:none;font:inherit;border:none;padding:0;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible{outline:2px solid #c34721}
+section button{border-top:1px solid #cccac1;text-align:left;font-size:16px;padding-top:8px}
+em{color:#b94020;margin-right:12px;font-size:15px}
+canvas{display:block;margin:auto;width:min(100%,26svh);aspect-ratio:1}
+section.solo{display:block}
+.solo canvas{width:min(90%,56svh)}
+.solo button{width:100%}
+nav{display:flex;gap:5px;justify-content:center}
+nav button{min-width:44px}
+nav button[aria-pressed=true]{color:#b94020;text-decoration:underline;text-underline-offset:6px}
+[hidden]{display:none!important}
+.bar{border-top:1px solid #aaa99f;gap:18px;font-size:14px}
+input{accent-color:#cd4825;min-width:40px;flex:1}
+#dot:before{content:"";display:inline-block;width:10px;height:10px;background:#ed5025;border-radius:50%;margin-right:6px}
+#dot[aria-pressed=false]:before{background:none;border:1px solid}
+footer{font-size:12px;color:#625f56;line-height:1.7}
+a{color:inherit;text-underline-offset:4px}
+p{font-size:14px;text-align:center;margin:4px 0 12px}
+@media(max-width:690px){
+section{grid-template-columns:repeat(2,1fr);gap:8px 6%}
+canvas{width:min(100%,18svh)}
+main{width:90%}header{font-size:15px}small,output{font-size:11px}
+section button{font-size:14px;padding-top:5px}
+h1{font-size:20px;margin:14px 0 18px}
+.bar{gap:10px;font-size:13px}nav{gap:0}nav button{min-width:13%}
+footer{font-size:11px} .solo canvas{width:min(100%,47svh)}
+}
+</style>
+<main>
+<header>Singapore Archimap<small>Identity study　02</small></header>
+<h1>好奇心の向きを、どう描くか。</h1>
+<nav hidden aria-label="比較する形"></nav>
+<section></section>
+<p hidden></p>
+<div class="bar">
+<button id="play">停止</button>
+<input aria-label="向き" type="range" min="-85" max="85" step="1">
+<output></output>
+<button id="dot" aria-pressed="true">点を隠す</button>
+</div>
+<footer><span>形をタップして拡大。スライダーで向きを調整。</span><a href="curiosity-01.html">Study 01</a></footer>
+</main>
+<script>
+const ink='#232421',red='#eb5026',paper='#f8f6ef'
+const names=['傾く','伸びる','折れる','偏る','振れる','集まる']
+const notes=['足元を残し、上体が少し先に傾く。','気になる方へ、丸の一部が引かれる。','一枚の帯が折れ、違う面が見えてくる。','輪郭はそのまま。中の点だけが動く。','見渡した角度が、扇のように残る。','散らばった点が、同じ方へ近づく。']
+const {PI,sin,cos,abs}=Math
+function motion(t){
+ const stop=[56,56,-68,-68,0,0,79,79,-32,-32,56]
+ const x=(t%1)*10,i=Math.floor(x),s=x-i
+ return stop[i]+(stop[i+1]-stop[i])*s*s*(3-2*s)
+}
+function draw(g,size,i,deg,dot){
+ g.save();g.setTransform(size/300,0,0,size/300,0,0)
+ g.clearRect(0,0,300,300);g.translate(150,150)
+ g.lineJoin=g.lineCap='round'
+ const a=deg*PI/180,d=sin(a),h=cos(a)
+ function circle(x,y,r,color=ink){
+   g.fillStyle=color;g.beginPath();g.ellipse(x,y,r*1.01,r*.99,.42,0,2*PI);g.fill()
+ }
+ // Layer fixed pen traces so the edge stays stable during motion.
+ function line(p,w,col=ink){
+   g.strokeStyle=col
+   for(let n=0;n<6;n++){
+     g.save();g.translate(.065*w*sin(n*13),.068*w*cos(n*9))
+     g.lineWidth=w*(.92+.06*cos(n*5));g.globalAlpha=.55;g.stroke(p);g.restore()
+   }
+ }
+ function fill(p,col=ink){g.fillStyle=col;g.fill(p)}
+ const path=s=>new Path2D(s)
+ g.save()
+ if(i===0){
+   g.translate(0,54);g.rotate(Math.atan2(122*d,54+122*h))
+   line(path('M0 -21 Q-3 -73 0 -108'),25)
+   g.rotate(-a*.64);circle(0,10,9)
+ }else if(i===1){
+   g.rotate(a)
+   fill(path('M-52 15 C-53 -13 -29 -27 -17 -64 C-6 -99 10 -101 19 -62 C28 -26 54 -13 52 16 C50 87 -51 88 -52 15Z'))
+ }else if(i===2){
+   g.rotate(a-Math.atan2(20*d+13,76))
+   const x=20*d
+   fill(path('M-40 65 L'+(x-40)+' -18 L'+(x+14)+' -18 L14 65Z'))
+   fill(path('M'+(x-40)+' -18 L'+(x+14)+' -18 L'+(x+40)+' 15 L'+(x-14)+' 15Z'),'#918e81')
+   fill(path('M'+(x-14)+' 15 L'+(x-14)+' -76 L'+(x+40)+' -76 L'+(x+40)+' 15Z'))
+ }else if(i===3){
+   line(path('M0 -64 C86 -65 88 63 0 65 C-86 65 -87 -62 0 -64Z'),10)
+   circle(d*30,-h*30,21)
+ }else if(i===4){
+   g.translate(0,35);circle(0,0,8)
+   for(let j=0;j<6;j++){
+     g.save();g.rotate(Math.atan2(122*d,35+122*h)-(5-j)*.244)
+     const r=64+j*9
+     line(path('M0 -40 Q-1.4 -53 0 -'+r),4+j*1.25);g.restore()
+   }
+ }else{
+   // Stagger the dots and compress their spacing toward the focus.
+   for(let j=0;j<21;j++){
+    const r=17*Math.sqrt(j+.3),u=2.39996*j
+    const x=sin(u)*r,y=-cos(u)*r,along=x*d-y*h,across=x*h+y*d
+    const k=(along+80)/160
+    const v=along+42*(1-k*k),z=across*(1-.33*k)
+    circle(v*d+z*h,-v*h+z*d,4.6+4.2*k)
+   }
+ }
+ g.restore()
+ if(dot)circle(122*d,-122*h,8.7,red)
+ g.restore()
+}
+const el=s=>document.querySelector(s),stage=el('section'),nav=el('nav'),slider=el('input'),dot=el('#dot'),play=el('#play')
+const canvases=names.map((name,i)=>{
+ const b=document.createElement('button'),c=document.createElement('canvas')
+ const key='ABCDEF'[i]
+ b.innerHTML='<em>'+key+'</em>'+name
+ b.append(c);stage.append(b);b.onclick=()=>choose(active===i?-1:i)
+ return c
+})
+let active=-1,visible=true,running=!matchMedia('(prefers-reduced-motion: reduce)').matches,angle=56,time=0,last=0,offset=0
+const tabs=['一覧',...'ABCDEF'].map((key,j)=>{
+ const b=document.createElement('button');b.textContent=key;b.onclick=()=>choose(j-1);nav.append(b);return b
+})
+function choose(i){
+ active=i;nav.hidden=i<0;stage.classList.toggle('solo',i>=0)
+ tabs.forEach((b,n)=>b.setAttribute('aria-pressed',n===i+1))
+ canvases.forEach((c,j)=>c.parentNode.hidden=i!==j&&i>=0)
+ el('p').hidden=i<0;el('p').textContent=notes[i]||''
+ el('footer span').textContent=i<0?'形をタップして拡大。スライダーで向きを調整。':'形をタップして一覧へ。'
+ paint()
+}
+function paint(){
+ canvases.forEach((c,i)=>{
+   if(active!==-1&&active!==i)return
+   const size=Math.round(c.clientWidth*Math.min(3,devicePixelRatio||1))
+   if(!size)return
+   if(c.width!==size)c.width=c.height=size
+   draw(c.getContext('2d'),size,i,angle,visible)
+ })
+ slider.value=Math.round(angle);el('output').textContent=(angle>0?'+':'')+Math.round(angle)+'°'
+ play.textContent=running?'停止':'再生'
+}
+slider.oninput=()=>{running=false;angle=+slider.value;paint()}
+dot.onclick=()=>{visible=!visible;dot.setAttribute('aria-pressed',visible);dot.textContent=visible?'点を隠す':'点を表示';paint()}
+play.onclick=()=>{running=!running;if(running)offset=angle-motion(time);paint()}
+function tick(now){
+ if(running){
+  const dt=Math.min(60,now-last)
+  time=(time+dt/10000)%1;offset*=Math.exp(-dt/150)
+  const v=Math.min(85,Math.max(-85,motion(time)+offset))
+  if(abs(v-angle)>.025){angle=v;paint()}
+ }
+ last=now;requestAnimationFrame(tick)
+}
+window.addEventListener('resize',paint);choose(-1);requestAnimationFrame(tick)
+</script>
+</html>
