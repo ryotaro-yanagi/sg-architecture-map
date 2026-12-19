@@ -160,3 +160,32 @@
 
 .camera .bearing-readout svg{filter:drop-shadow(0 1px 2px #000)}
 .camera .bearing-readout button[aria-pressed=true]{--paper:#14272e}
+
+.map-finder{--ink:#213d50;--accent:#006c85;--base:#f5f9fb;position:fixed;inset:0;margin:0 auto;box-sizing:border-box;width:100%;height:calc(100% - var(--inset,0px));max-width:none;max-height:none;background:var(--base);color:var(--ink);border:0;padding:max(10px,env(safe-area-inset-top)) max(6vw,(100vw - 520px)/2) max(12px,env(safe-area-inset-bottom));font:400 16px/1.35 system-ui;overflow:auto;overscroll-behavior:contain}
+.map-finder.night{--ink:#e0f0f7;--accent:#9ae4f4;--base:#101e29}
+.map-finder[open]{display:flex;flex-direction:column}
+.map-finder button,.map-finder input{appearance:none;border:0;background:transparent;color:inherit;padding:0;font:inherit;min-height:48px;min-width:0}
+.map-finder button{cursor:pointer;touch-action:manipulation}
+.map-finder button:active{opacity:.6}
+.map-finder svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.map-finder header,.map-finder label{display:flex;align-items:center;gap:10px}
+.map-finder label,.map-finder input{flex:1;min-width:0}
+.map-finder input::placeholder{color:var(--ink);opacity:.72}
+.map-finder .finder-close{order:1;font:300 30px/1 system-ui;width:48px;margin-right:-10px}
+.finder-lists{display:grid;grid-template-columns:repeat(3,1fr);margin:clamp(12px,5vh,44px) 0;gap:4px}
+.finder-lists button{display:grid;justify-items:center;gap:5px;font-size:14px}
+.finder-lists small{font-size:14px;font-variant-numeric:tabular-nums;opacity:.8}
+.map-finder button[aria-pressed=true],.map-finder .finder-link{color:var(--accent);font-weight:600}
+.finder-lists button[aria-pressed=true] svg{stroke-width:2.4}
+.finder-body{overflow:auto;min-height:110px;overscroll-behavior:contain;overflow-wrap:anywhere}
+.finder-modes,.finder-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.finder-modes{margin-bottom:12px}
+.finder-modes button,.finder-filters button{text-align:left;font-size:15px}
+.finder-filters button{display:flex;align-items:center;gap:8px}
+.finder-filters button[aria-pressed=true]::after{content:'✓'}
+.finder-body p,.map-finder .finder-link{font-size:14px}
+.finder-body p{opacity:.8;margin:12px 0}
+.map-finder .finder-result{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;font-size:18px;font-weight:500;letter-spacing:-.015em;padding:12px 0}
+.finder-result small{display:block;margin-top:4px;font:400 14px/1.35 system-ui;letter-spacing:normal;opacity:.84}
+.finder-result span:last-child{font-size:22px}
+@media(max-height:500px){.finder-lists{margin:4px 0}.finder-lists button{display:flex;align-items:center;justify-content:center}.finder-lists svg{display:none}}

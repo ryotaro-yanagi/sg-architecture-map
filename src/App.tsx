@@ -2152,8 +2152,30 @@ function App() {
     return () => window.clearTimeout(timer)
   }, [notice])
 
+  const sightSearch=sightPreview && interactionStudy
+  const finder=useRef<HTMLDialogElement>(null)
+  const [list,setList]=useState<'saved'|'visited'|'points'|null>(null)
+  useLayoutEffect(()=>{
+    if(!searchOpen||!sightSearch)return
+    const el=finder.current
+    el?.showModal()
+    return ()=>el?.close()
+  },[searchOpen,sightSearch])
+  const lists=[
+    ['saved',ja?'行きたい':'Saved',savedCount],
+    ['visited',ja?'行った':'Visited',visitedCount],
+    ['points',ja?'自分の点':'My points',mapVoices.length]
+  ] as const
+  const foundBuildings=searchOpen&&sightSearch&&list!=='points'?(list
+    ?results.filter(b=>experienceSnapshot.buildings[b.id]?.[list])
+    :hasSearchQuery?results:emphasis?results.filter(b=>emphasis.has(b.id)):[]):[]
+  const foundPoints=searchOpen&&sightSearch&&list==='points'?mapVoices.filter(v=>
+    [v.title,v.text].join(' ').normalize('NFKC').toLowerCase().includes(query.trim().normalize('NFKC').toLowerCase())
+  ).reverse():[]
+  const resetFilters=()=>{setCategoryFilter([]);setPerspectiveFilter([])}
   const openSearch = () => {
-    setInstrumentFocusId(null)
+    setList(null)
+    if(!sightSearch)setInstrumentFocusId(null)
     setExperienceMode('browse')
     setVoiceIndexOpen(false)
     setVoiceDraft(null)
@@ -2171,7 +2193,10 @@ function App() {
     setSearchOpen(false)
     setQuery('')
     setExperienceMode('explore')
-    window.requestAnimationFrame(() => searchTriggerRef.current?.focus({ preventScroll: true }))
+    window.requestAnimationFrame(() => {
+      const trigger=sightSearch?document.querySelector<HTMLButtonElement>('.sight-bottom button:first-child'):searchTriggerRef.current
+      trigger?.focus({preventScroll:true})
+    })
   }
 
   const openSettings = () => {
@@ -2344,8 +2369,65 @@ function App() {
           emphasis={looking && range ? ahead : emphasis} night={nightPreview} editing={voiceEditing}
           focus={selectedId??(surfaceState==='explore'&&activeInstrument==='explore'?instrumentFocusId:null)}/>}
 
+      {sightSearch&&searchOpen&&<dialog ref={finder} className={'map-finder'+(nightPreview?' night':'')}
+        style={{'--inset':keyboardInset+'px'} as CSSProperties} aria-label={t.searchLabel}
+        onCancel={e=>{e.preventDefault();closeSearch()}}>
+        <header>
+          <button className="finder-close" aria-label={t.cancelSearch} onClick={closeSearch}>×</button>
+          <label>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10.5A7.5 7.5 0 1 1 3 10.5A7.5 7.5 0 1 1 18 10.5 M16 16L21.5 21.5"/></svg>
+            <input ref={searchInputRef} type="search" autoComplete="off" value={query} aria-label={t.searchLabel}
+              placeholder={list==='points'?(ja?'自分の点を検索':'Search my points'):(ja?'建築名・設計者':'Building or architect')}
+              onFocus={()=>setTextSearch(true)} onChange={e=>setQuery(e.target.value)}/>
+          </label>
+        </header>
+        <div className="finder-lists">
+          {lists.map(([id,label,count])=><button key={id} aria-pressed={list===id}
+            onClick={()=>{setList(list===id?null:id);setQuery('');resetFilters()}}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              {id==='saved'?<path d="M5 3H19V21L12 16L5 21Z"/>:id==='visited'?<><circle cx="12" cy="12" r="9"/><path d="M7.5 12L11 15.5L17 9"/></>:<path d="M12 3L21 12L12 21L3 12Z"/>}
+            </svg>
+            {label}<small>{count}</small>
+          </button>)}
+        </div>
+        <div className="finder-body" key={(list??'all')+query}>
+          {!list&&!hasSearchQuery&&<>
+            <div className="finder-modes">
+              <button aria-pressed={categoryMode==='types'} onClick={()=>setCategoryMode('types')}>{ja?'用途':'Building types'}</button>
+              <button aria-pressed={categoryMode==='perspectives'} onClick={()=>setCategoryMode('perspectives')}>{ja?'視点':'Perspectives'}</button>
+            </div>
+            <div className="finder-filters">
+              {categoryMode==='types'?mapCategories.map((id,i)=><button key={id} aria-pressed={categoryFilter.includes(id)}
+                onClick={()=>setCategoryFilter(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id])}>
+                {(ja?['文化・公共','複合用途','商業','教育','宿泊','住宅']:['Civic & culture','Mixed use','Commercial','Education','Hospitality','Residential'])[i]}
+              </button>):perspectives.map(p=><button key={p.id} aria-pressed={perspectiveFilter.includes(p.id)}
+                onClick={()=>setPerspectiveFilter(old=>old.includes(p.id)?old.filter(x=>x!==p.id):[...old,p.id])}>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d={p.path}/></svg>{p[locale]}
+              </button>)}
+            </div>
+            {emphasis&&<button className="finder-link" onClick={resetFilters}>{ja?'絞り込みを解除':'Clear filters'}</button>}
+          </>}
+          {(list||hasSearchQuery||emphasis)?<p role="status">{foundBuildings.length+foundPoints.length
+            ?t.resultCount(foundBuildings.length+foundPoints.length):!hasSearchQuery&&list==='points'?(ja?'地図の＋から点を追加できます。':'Use + on the map to add a point.'):!hasSearchQuery&&list==='saved'?t.emptyWantToVisit:!hasSearchQuery&&list==='visited'?t.emptyVisited:t.noResults}</p>:null}
+          {foundBuildings.map(b=>{
+            const copy=getBuildingCopy(locale,b.id,b.name)
+            return <button className="finder-result" key={b.id} onClick={e=>{resetFilters();showOnMap(b,e.detail===0)}}>
+              <span>{copy.name}<small>{[copy.previewArchitectCredit??copy.architectCredit,b.completionYear].filter(Boolean).join(' · ')}</small></span>
+              <span aria-hidden="true">›</span>
+            </button>
+          })}
+          {foundPoints.map(v=><button className="finder-result" key={v.id} onClick={()=>{
+            closeSearch();setInstrumentFocusId(v.id)
+            const map=mapRef.current
+            if(map)map.easeTo({center:v.coordinates,zoom:Math.max(15,map.getZoom()),duration:motionDuration(250)})
+          }}><span>{v.title||v.text||(ja?'自分の点':'My point')}{v.title&&v.text&&<small>{v.text}</small>}</span><span aria-hidden="true">›</span></button>)}
+          {(list==='saved'||list==='visited')&&<button className="finder-link" onClick={()=>{setExperienceMode('explore');setTextSearch(false);openCollection(list)}}>
+            {ja?'記録を開く':'Open collection'} ›
+          </button>}
+        </div>
+      </dialog>}
       <div className="top-ui" aria-hidden={collectionOpen} inert={collectionOpen ? true : undefined}>
-        {searchOpen && <search className={`search-shell open ${textSearch ? 'is-text-search' : ''}`} style={{ '--search-keyboard-inset': `${keyboardInset}px` } as CSSProperties}>
+        {!sightSearch && searchOpen && <search className={`search-shell open ${textSearch ? 'is-text-search' : ''}`} style={{ '--search-keyboard-inset': `${keyboardInset}px` } as CSSProperties}>
           <div className="search-bar">
             <div className="search-input-wrap">
               <MagnifyingGlass aria-hidden="true" size={20} weight="regular" />
@@ -2546,7 +2628,7 @@ function App() {
         </div>
       </>}
 
-      {(surfaceState === 'search') && (
+      {!sightSearch && (surfaceState === 'search') && (
         <div className={`instrument-rail ${voiceEditing || (searchOpen && textSearch && keyboardInset > 0) ? 'is-rail-hidden' : ''}`}>
           <button ref={settingsTriggerRef} type="button" className="locate-button experience-settings-trigger" aria-label={locale === 'ja' ? '設定' : 'Settings'} aria-haspopup="dialog" onClick={openSettings}>
             <Gear aria-hidden="true" size={24} />
@@ -2594,7 +2676,7 @@ function App() {
           <h2 ref={settingsTitleRef} id="experience-settings-title" tabIndex={-1}>{locale === 'ja' ? '設定' : 'Settings'}</h2>
           <button type="button" className="icon-button" aria-label={locale === 'ja' ? '閉じる' : 'Close settings'} onClick={() => settingsDialogRef.current?.close()}><X aria-hidden="true" size={20} /></button>
         </header>
-        {sightPreview&&<div className="experience-setting-row">
+        {sightPreview&&!sightSearch&&<div className="experience-setting-row">
           <button className="experience-setting-link" onClick={()=>{settingsDialogRef.current?.close();openCollection('saved')}}>{t.wantToVisit}</button>
           <button className="experience-setting-link" onClick={()=>{settingsDialogRef.current?.close();openCollection('visited')}}>{t.visited}</button>
           <button className="experience-setting-link" onClick={()=>{settingsDialogRef.current?.close();toggleExperience('voices');setVoiceIndexOpen(true)}}>{ja?'自分の点':'My points'}</button>
