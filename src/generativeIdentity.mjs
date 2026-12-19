@@ -28,3 +28,12 @@ export function createLoadingTrail(seed=42) {
   for(let n=0;n<1138;n++)step();
   return {advance(count){for(let n=0;n<count;n++)step();}, points(){return points.map(p=>p.slice());}};
 }
+
+// Study 22B: gently slow, then recover the original pace without reversing.
+export function drawingTime(seconds) {
+  const phase = seconds % 3.6
+  if (phase <= 1.25 || phase >= 3.45) return seconds
+  const rise = Math.min(1, (phase - 1.25) / .42)
+  const fall = Math.max(0, (phase - 1.67) / 1.78)
+  return seconds - .215 * (1 - Math.cos(Math.PI * rise)) * (1 + Math.cos(Math.PI * fall)) / 4
+}

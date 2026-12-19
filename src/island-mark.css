@@ -1,0 +1,2 @@
+.island-mark { color: #214f82; }
+html[data-appearance='night'] .island-mark { color: #aacdf2; }
