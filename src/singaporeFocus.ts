@@ -100,6 +100,12 @@ function applyRegionStudy(map: MapLibreMap, background: string) {
   const theme = (299*r+587*g+114*b < 128000) ? 'night' : 'day'
   if (map.getLayer(id) && renderedTheme.get(map) === theme) return
   const study = new URLSearchParams(location.search).get('regions')
+  if (!['03','04','05','06','07'].includes(study ?? '')) {
+    applyVectorRegions(map,id)
+    applySilhouettes(map, theme === 'night', true)
+    renderedTheme.set(map,theme)
+    return
+  }
   const solid = !['03','04','05'].includes(study ?? '')
   const inks = study === '03' ? regionInks[theme] : ginzaInks
   const [west,south,east,north] = coast.bbox
@@ -133,10 +139,7 @@ function applyRegionStudy(map: MapLibreMap, background: string) {
     ctx.fillStyle=color
     ctx.fill()
   }
-  fill(inks.north,[[103.69,1.49],[104.06,1.49],[104.06,1.17],[103.815,1.17],[103.778,1.341],[103.755,1.373],[103.744,1.406],[103.69,1.423]])
-  fill(inks.northeast,[[103.903,1.49],[104.06,1.49],[104.06,1.17],[103.85,1.17],[103.849,1.344],[103.833,1.37],[103.858,1.387],[103.879,1.401]])
-  fill(inks.east,[[103.98,1.399],[104.06,1.399],[104.06,1.17],[103.872,1.17],[103.886,1.308],[103.902,1.339],[103.947,1.364]])
-  fill(inks.central,[[103.728,1.17],[103.745,1.284],[103.773,1.316],[103.778,1.341],[103.816,1.355],[103.849,1.344],[103.881,1.334],[103.902,1.339],[103.886,1.308],[103.872,1.17]])
+  paintDistricts(inks, fill)
   const corners: typeof coordinates = [[west,north],[east,north],[east,south],[west,south]]
   const url = canvas.toDataURL()
   const source = map.getSource(id) as ImageSource | undefined
@@ -157,7 +160,7 @@ function applyRegionStudy(map: MapLibreMap, background: string) {
 
 // Cover provider detail outside the mapped islands, then restore only the ocean.
 // Installed before the app's MRT, architecture and personal records.
-function applySilhouettes(map: MapLibreMap, night: boolean) {
+function applySilhouettes(map: MapLibreMap, night: boolean, vector = false) {
   const land = 'archimap-context-land'
   const sea = 'archimap-context-sea'
   const grey = night ? '#252525' : '#eeeeee'
@@ -181,7 +184,7 @@ function applySilhouettes(map: MapLibreMap, night: boolean) {
     }
     const frame = [[-180,-85.051129],[180,-85.051129],[180,85.051129],[-180,85.051129],[-180,-85.051129]]
     map.addSource(land, {type:'geojson', tolerance:0, data:{
-      type:'Feature', properties:{}, geometry:{type:'Polygon',coordinates:[frame,...holes]},
+      type:'Feature', properties:{}, geometry:{type:'Polygon',coordinates:vector ? [frame,detailWindow.slice().reverse()] : [frame,...holes]},
     }})
   }
   if (!map.getLayer(land)) {
@@ -190,15 +193,24 @@ function applySilhouettes(map: MapLibreMap, night: boolean) {
   if (!map.getLayer(sea)) {
     map.addLayer({id:sea,type:'fill',source:'openmaptiles','source-layer':'water',
       filter:['==',['get','class'],'ocean'],paint:{'fill-color':blue}})
-    if (!previous) refineDetail(map)
+    if (vector) {
+      const within = ['within',{type:'Polygon',coordinates:[detailWindow]}] as FilterSpecification
+      for (const l of map.getStyle().layers) {
+        if (!l.id.startsWith('bridge_') || l.type !== 'line') continue
+        const filter = map.getFilter(l.id)
+        map.setFilter(l.id, filter == null ? within : ['all',filter,within] as FilterSpecification)
+        map.moveLayer(l.id)
+      }
+    }
+    if (!previous) refineDetail(map,vector)
     if (map.getLayer('label_city_singapore')) map.moveLayer('label_city_singapore')
   } else map.setPaintProperty(sea,'fill-color',blue)
 }
 
-function refineDetail(map: MapLibreMap) {
+function refineDetail(map: MapLibreMap, vector = false) {
   const coordinates = coast.features.flatMap(({geometry:g}) =>
     (g.type === 'Polygon' ? [g.coordinates] : g.coordinates) as number[][][][])
-  const inside = ['within',{type:'MultiPolygon',coordinates}] as FilterSpecification
+  const inside = ['within',vector ? {type:'Polygon',coordinates:[detailWindow]} : {type:'MultiPolygon',coordinates}] as FilterSpecification
   for (const layer of map.getStyle().layers) {
     const id = layer.id
     if (layer.type === 'symbol' && layer.source === 'openmaptiles') {
@@ -222,4 +234,27 @@ function refineDetail(map: MapLibreMap) {
     }
     map.setPaintProperty(id,'line-width',stops as typeof width)
   }
+}
+
+// This display window runs through open water. It is not a territorial boundary.
+// Both shore edges and inland water are drawn by the basemap at native tile resolution.
+const detailWindow = [[103.594,1.2],[103.678,1.2],[103.7375,1.22],[103.777,1.2225],[103.814,1.229],[103.829,1.2335],[103.913,1.2625],[104.06,1.294],[104.06,1.346],[104.024,1.38],[104.002,1.398],[103.9895,1.4265],[103.9775,1.4245],[103.952,1.4245],[103.934,1.4285],[103.916,1.427],[103.889,1.4295],[103.8835,1.43],[103.8765,1.433],[103.868,1.435],[103.8525,1.459],[103.82,1.477],[103.791,1.472],[103.7825,1.461],[103.7725,1.4505],[103.7515,1.4445],[103.7205,1.4575],[103.694,1.4365],[103.675,1.4315],[103.661,1.4055],[103.647,1.3755],[103.62,1.34],[103.594,1.2785],[103.594,1.2]]
+function paintDistricts(inks: typeof ginzaInks, fill:(color:string,ring:number[][])=>void) {
+  fill(inks.north,[[103.69,1.49],[104.06,1.49],[104.06,1.17],[103.815,1.17],[103.778,1.341],[103.755,1.373],[103.744,1.406],[103.69,1.423]])
+  fill(inks.northeast,[[103.903,1.49],[104.06,1.49],[104.06,1.17],[103.85,1.17],[103.849,1.344],[103.833,1.37],[103.858,1.387],[103.879,1.401]])
+  fill(inks.east,[[103.98,1.399],[104.06,1.399],[104.06,1.17],[103.872,1.17],[103.886,1.308],[103.902,1.339],[103.947,1.364]])
+  fill(inks.central,[[103.728,1.17],[103.745,1.284],[103.773,1.316],[103.778,1.341],[103.816,1.355],[103.849,1.344],[103.881,1.334],[103.902,1.339],[103.886,1.308],[103.872,1.17]])
+}
+
+function applyVectorRegions(map:MapLibreMap,id:string) {
+  if (map.getLayer(id)) return
+  const features: Array<{type:'Feature',properties:{ink:string},geometry:{type:'Polygon',coordinates:number[][][]}}> = []
+  function add(ink:string,ring:number[][]) {
+    features.push({type:'Feature',properties:{ink},geometry:{type:'Polygon',coordinates:[[...ring,ring[0]]]}})
+  }
+  add(ginzaInks.west,[[103.58,1.16],[104.07,1.16],[104.07,1.50],[103.58,1.50]])
+  paintDistricts(ginzaInks,add)
+  if (!map.getSource(id)) map.addSource(id,{type:'geojson',tolerance:0,data:{type:'FeatureCollection',features}})
+  const before = map.getStyle().layers.find(l=>l.id.startsWith('waterway_') || l.id==='water')
+  map.addLayer({id,type:'fill',source:id,paint:{'fill-color':['get','ink'],'fill-antialias':false}},before?.id)
 }
