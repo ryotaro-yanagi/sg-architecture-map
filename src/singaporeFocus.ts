@@ -86,6 +86,9 @@ export function applySingaporeFocus(map: MapLibreMap, color: string): void {
 // Study 04: sampled from the five numbered discs in NDC's Ginza Sony Park photo.
 // Keep the same inks on both base maps. ?regions=03 restores the previous study.
 const ginzaInks = { west:'#47C57B', north:'#F178AB', northeast:'#00BAED', east:'#7474D8', central:'#F67A56' }
+// Study 09. Sampled spread backgrounds #9dc5bf / #f1d4c1 / #fbe686.
+// Keep the five Ginza hue angles, with OKLCH L .79–.862 and C .054–.064.
+const printInks = { west:'#a1cbae', north:'#e9b7c9', northeast:'#9acbe0', east:'#b4b7dd', central:'#f8c4b4' }
 const regionInks = {
   day:   { west:'#53BFA9', north:'#E886A2', northeast:'#9AC856', east:'#F59B69', central:'#F7C64D' },
   night: { west:'#469C91', north:'#BD6A88', northeast:'#82A957', east:'#CC805A', central:'#C8A044' },
@@ -101,7 +104,9 @@ function applyRegionStudy(map: MapLibreMap, background: string) {
   if (map.getLayer(id) && renderedTheme.get(map) === theme) return
   const study = new URLSearchParams(location.search).get('regions')
   if (!['03','04','05','06','07'].includes(study ?? '')) {
-    applyVectorRegions(map,id)
+    const paper = study !== '08'
+    applyVectorRegions(map,id,paper ? printInks : ginzaInks)
+    if (paper) applyPrint(map,theme === 'night')
     applySilhouettes(map, theme === 'night', true)
     renderedTheme.set(map,theme)
     return
@@ -164,7 +169,7 @@ function applySilhouettes(map: MapLibreMap, night: boolean, vector = false) {
   const land = 'archimap-context-land'
   const sea = 'archimap-context-sea'
   const grey = night ? '#252525' : '#eeeeee'
-  const blue = night ? '#101d32' : '#afc5df'
+  const blue = night ? '#101d32' : vector && new URLSearchParams(location.search).get('regions') !== '08' ? '#d5e3e6' : '#afc5df'
   const previous = new URLSearchParams(location.search).get('regions') === '06'
   if (!map.getSource(land)) {
     const holes = coast.features.flatMap(({geometry:g}) => {
@@ -246,15 +251,107 @@ function paintDistricts(inks: typeof ginzaInks, fill:(color:string,ring:number[]
   fill(inks.central,[[103.728,1.17],[103.745,1.284],[103.773,1.316],[103.778,1.341],[103.816,1.355],[103.849,1.344],[103.881,1.334],[103.902,1.339],[103.886,1.308],[103.872,1.17]])
 }
 
-function applyVectorRegions(map:MapLibreMap,id:string) {
+function applyVectorRegions(map:MapLibreMap,id:string, inks:typeof ginzaInks) {
   if (map.getLayer(id)) return
   const features: Array<{type:'Feature',properties:{ink:string},geometry:{type:'Polygon',coordinates:number[][][]}}> = []
   function add(ink:string,ring:number[][]) {
     features.push({type:'Feature',properties:{ink},geometry:{type:'Polygon',coordinates:[[...ring,ring[0]]]}})
   }
-  add(ginzaInks.west,[[103.58,1.16],[104.07,1.16],[104.07,1.50],[103.58,1.50]])
-  paintDistricts(ginzaInks,add)
+  add(inks.west,[[103.58,1.16],[104.07,1.16],[104.07,1.50],[103.58,1.50]])
+  paintDistricts(inks,add)
   if (!map.getSource(id)) map.addSource(id,{type:'geojson',tolerance:0,data:{type:'FeatureCollection',features}})
   const before = map.getStyle().layers.find(l=>l.id.startsWith('waterway_') || l.id==='water')
   map.addLayer({id,type:'fill',source:id,paint:{'fill-color':['get','ink'],'fill-antialias':false}},before?.id)
+}
+
+// Keep one quiet footprint below the ink so narrow buildings remain legible.
+function applyPrint(map: MapLibreMap, night: boolean) {
+  const water = night ? '#101d32' : '#d5e3e6'
+  for (const layer of map.getStyle().layers) {
+    if (layer.id === 'water' && layer.type === 'fill') {
+      map.setPaintProperty(layer.id,'fill-color',water)
+      map.setPaintProperty(layer.id,'fill-outline-color',water)
+    }
+    if (layer.id.startsWith('waterway_') && layer.type === 'line')
+      map.setPaintProperty(layer.id,'line-color',water)
+  }
+  if (!map.getLayer('building')) return
+  const mode = new URLSearchParams(location.search).get('print') ?? 'flat'
+  const flat = mode === 'flat'
+  map.setPaintProperty('building','fill-color',flat ? '#a5a69d' : '#e8e4d9')
+  map.setPaintProperty('building','fill-outline-color','rgba(57,58,54,0.36)')
+  const id = 'archimap-building-print'
+  if (flat || map.getLayer(id)) return
+  const tile = document.createElement('canvas')
+  const diagonal = mode !== 'horizontal'
+  tile.width = tile.height = diagonal ? 16 : 12
+  const ctx = tile.getContext('2d')
+  if (!ctx) return
+  ctx.strokeStyle = '#686d66'
+  ctx.lineWidth = 2
+  ctx.beginPath()
+  if (diagonal) {
+    ctx.moveTo(-2,18)
+    ctx.lineTo(18,-2)
+    ctx.moveTo(-2,2)
+    ctx.lineTo(2,-2)
+    ctx.moveTo(14,18)
+    ctx.lineTo(18,14)
+  } else {
+    ctx.moveTo(0,6)
+    ctx.lineTo(12,6)
+  }
+  ctx.stroke()
+  if (!map.hasImage(id)) map.addImage(id,ctx.getImageData(0,0,tile.width,tile.height),{pixelRatio:2})
+  const layers = map.getStyle().layers
+  const next = layers[layers.findIndex(l=>l.id==='building')+1]
+  map.addLayer({id,type:'fill',source:'openmaptiles','source-layer':'building',minzoom:13.2,
+    paint:{'fill-pattern':id,'fill-opacity':['interpolate',['linear'],['zoom'],13.2,0,15,0.77],
+      'fill-antialias':false}}, next?.id)
+  if (mode === 'photo') installPhotoPicker(map,id)
+}
+
+// Opt-in preview only. Decode locally and mirror the crop at each repeat.
+function installPhotoPicker(map:MapLibreMap,id:string) {
+  const input = document.createElement('input')
+  input.type = 'file'
+  input.accept = 'image/*'
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.textContent = '写真を選ぶ'
+  button.style.cssText = 'position:absolute;top:calc(80px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:5;border:0;border-radius:24px;padding:12px 18px;background:#fcfbf4;color:#243944;font:500 14px system-ui;white-space:nowrap'
+  button.onclick = () => input.click()
+  map.getContainer().appendChild(button)
+  map.once('remove',()=>button.remove())
+  input.onchange = async () => {
+    const file = input.files?.[0]
+    if (!file) return
+    const url = URL.createObjectURL(file)
+    try {
+      const image = new Image()
+      image.src = url
+      await image.decode()
+      if (!button.isConnected) return
+      const tile = document.createElement('canvas')
+      tile.width = tile.height = 1024
+      const ctx = tile.getContext('2d')
+      if (!ctx) return
+      const w = image.naturalWidth, h = image.naturalHeight, side = Math.min(w,h)
+      for (const x of [1,-1]) for (const y of [1,-1]) {
+        ctx.setTransform(x,0,0,y,512,512)
+        ctx.drawImage(image,(w-side)/2,(h-side)/2,side,side,0,0,512,512)
+      }
+      const pixels = ctx.getImageData(0,0,1024,1024)
+      const key = id+'-photo'
+      if (map.hasImage(key)) map.updateImage(key,pixels)
+      else map.addImage(key,pixels,{pixelRatio:2})
+      map.setPaintProperty(id,'fill-pattern',key)
+      button.textContent = '写真を変更'
+    } catch {
+      button.textContent = '別の写真を選ぶ'
+    } finally {
+      URL.revokeObjectURL(url)
+      input.value = ''
+    }
+  }
 }
