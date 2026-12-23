@@ -629,6 +629,20 @@ const applyMapTheme = (map: MapLibreMap, tokens: ColorSchemeTokens, nightPreview
     roadMinor:'#f9f6ee',roadMajor:'#fffcf6',roadMotorway:'#fffef9',roadCasing:'#e4dfd6',
     label:'#293e4c',labelSecondary:'#455662',labelWater:'#364f68',labelHalo:'#faf7ef'
   })
+  // Study 05: one neutral ground, with colour confined to the existing island overlay and water.
+  if (sightMap && !['03','04'].includes(new URLSearchParams(location.search).get('regions') ?? '')) {
+    Object.assign(palette, nightPreview ? {
+      background:'#252525', residential:'#292929', building:'#414141', buildingOutline:'#565656',
+      park:'#353535', wood:'#393939', grass:'#333333',
+      roadMinor:'#505050', roadMajor:'#616161', roadMotorway:'#717171', roadCasing:'#303030',
+      label:'#eeeeee', labelSecondary:'#cccccc', labelHalo:'#252525',
+    } : {
+      background:'#eeeeee', residential:'#ebebeb', building:'#d2d2d2', buildingOutline:'#bebebe',
+      park:'#dedede', wood:'#d5d5d5', grass:'#e2e2e2',
+      roadMinor:'#f7f7f7', roadMajor:'#fcfcfc', roadMotorway:'#ffffff', roadCasing:'#dfdfdf',
+      label:'#383838', labelSecondary:'#575757', labelHalo:'#f8f8f8',
+    })
+  }
   applyMapColors(map, palette)
   // Day: use the chosen landcover palette directly, without Liberty's inherited alpha blending.
   // Night keeps its previous softer landcover opacity until its palette is evaluated separately.
@@ -1630,7 +1644,8 @@ function App() {
       const originalLayerState = shouldAuditCartography ? snapshotCartographyLayers(map) : null
       applyMapStructure(map)
       addSingaporeCityLabel(map, mapPaletteFromTokens(initialTokens))
-      applyMapColors(map, mapPaletteFromTokens(initialTokens))
+      if (interactionStudy) applyMapTheme(map, initialTokens, nightPreviewRef.current, true)
+      else applyMapColors(map, mapPaletteFromTokens(initialTokens))
       if (interactionStudy) applySingaporeFocus(map, initialTokens.geographic.background)
       await Promise.all([
         updateMarkerImages(map, colorTokensRef.current.day.architecture, 'day', () => !disposed, interactionStudy),

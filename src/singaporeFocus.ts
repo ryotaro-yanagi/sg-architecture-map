@@ -57,6 +57,8 @@ const activeColor = new WeakMap<MapLibreMap, string>()
 // At close zoom, remove the editorial emphasis so surrounding streets stay legible.
 export function applySingaporeFocus(map: MapLibreMap, color: string): void {
   applyRegionStudy(map, color)
+  // The radial mask is only used for older comparison links.
+  if (!['03','04'].includes(new URLSearchParams(location.search).get('regions') ?? '')) return
   if (activeColor.get(map) === color && map.getLayer(singaporeFocusLayerId)) return
   const url = focusImage(color)
   const source = map.getSource(sourceId) as ImageSource | undefined
