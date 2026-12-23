@@ -1,5 +1,5 @@
 import coast from './data/share-record-coastline-sla.json'
-import type { ImageSource, Map as MapLibreMap } from 'maplibre-gl'
+import type { FilterSpecification, ImageSource, Map as MapLibreMap } from 'maplibre-gl'
 
 // A soft editorial focus, NOT a territorial boundary. Coordinates encompass
 // the normal overview at the minimum zoom. No extra geographic dataset.
@@ -162,11 +162,23 @@ function applySilhouettes(map: MapLibreMap, night: boolean) {
   const sea = 'archimap-context-sea'
   const grey = night ? '#252525' : '#eeeeee'
   const blue = night ? '#101d32' : '#afc5df'
+  const previous = new URLSearchParams(location.search).get('regions') === '06'
   if (!map.getSource(land)) {
     const holes = coast.features.flatMap(({geometry:g}) => {
       const parts = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates) as number[][][][]
       return parts.map(part => part[0])
     })
+    if (!previous) {
+      // Keep the bay, barrage and bridge decks inside the detail window.
+      // The original region colour geometry still follows the shore.
+      const mainland = holes[0].slice()
+      const start = mainland.findIndex(([x,y])=>x>103.87 && x<103.873 && y<1.276)
+      const end = mainland.findIndex(([x,y],i)=>i>start && x>103.878 && y<1.284)
+      if (start >= 0 && end > start) {
+        mainland.splice(start+1,end-start-1,[103.876,1.275])
+        holes[0] = mainland
+      }
+    }
     const frame = [[-180,-85.051129],[180,-85.051129],[180,85.051129],[-180,85.051129],[-180,-85.051129]]
     map.addSource(land, {type:'geojson', tolerance:0, data:{
       type:'Feature', properties:{}, geometry:{type:'Polygon',coordinates:[frame,...holes]},
@@ -178,6 +190,36 @@ function applySilhouettes(map: MapLibreMap, night: boolean) {
   if (!map.getLayer(sea)) {
     map.addLayer({id:sea,type:'fill',source:'openmaptiles','source-layer':'water',
       filter:['==',['get','class'],'ocean'],paint:{'fill-color':blue}})
+    if (!previous) refineDetail(map)
     if (map.getLayer('label_city_singapore')) map.moveLayer('label_city_singapore')
   } else map.setPaintProperty(sea,'fill-color',blue)
+}
+
+function refineDetail(map: MapLibreMap) {
+  const coordinates = coast.features.flatMap(({geometry:g}) =>
+    (g.type === 'Polygon' ? [g.coordinates] : g.coordinates) as number[][][][])
+  const inside = ['within',{type:'MultiPolygon',coordinates}] as FilterSpecification
+  for (const layer of map.getStyle().layers) {
+    const id = layer.id
+    if (layer.type === 'symbol' && layer.source === 'openmaptiles') {
+      const filter = map.getFilter(id)
+      map.setFilter(id, filter ? ['all', filter, inside] : inside)
+      // Keep glyphs whole, with place names appearing only at district scale.
+      if (id.startsWith('label_') || id === 'airport') {
+        const min = Math.max(layer.minzoom ?? 0, id === 'label_village' ? 12 : 11.5)
+        if (min < (layer.maxzoom ?? 24)) map.setLayerZoomRange(id,min,layer.maxzoom ?? 24)
+        else map.setLayoutProperty(id,'visibility','none')
+      }
+      map.moveLayer(id)
+    }
+    if (layer.type !== 'line' || !/^(road|bridge|tunnel)_/.test(id) || id.includes('rail')) continue
+    const width = layer.paint?.['line-width']
+    if (!Array.isArray(width) || width[0] !== 'interpolate') continue
+    const stops: unknown[] = [...width]
+    for (let i=4;i<stops.length;i+=2) {
+      const value = stops[i]
+      if (typeof value === 'number') stops[i] = value * (Number(stops[i-1]) <= 14 ? 0.68 : 0.83)
+    }
+    map.setPaintProperty(id,'line-width',stops as typeof width)
+  }
 }
