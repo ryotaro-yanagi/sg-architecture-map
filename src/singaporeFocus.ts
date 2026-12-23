@@ -81,8 +81,9 @@ export function applySingaporeFocus(map: MapLibreMap, color: string): void {
 }
 
 // Study only. The shore is from SLA. Interior divisions are sketches, not administrative boundaries.
-// Koon Seng Road facade colours interpreted for translucent overlays on ivory and ink.
-// Study colours, not sampled paint specifications or district identities.
+// Study 04: sampled from the five numbered discs in NDC's Ginza Sony Park photo.
+// Keep the same inks on both base maps. ?regions=03 restores the previous study.
+const ginzaInks = { west:'#47C57B', north:'#F178AB', northeast:'#00BAED', east:'#7474D8', central:'#F67A56' }
 const regionInks = {
   day:   { west:'#53BFA9', north:'#E886A2', northeast:'#9AC856', east:'#F59B69', central:'#F7C64D' },
   night: { west:'#469C91', north:'#BD6A88', northeast:'#82A957', east:'#CC805A', central:'#C8A044' },
@@ -96,7 +97,7 @@ function applyRegionStudy(map: MapLibreMap, background: string) {
   const [r,g,b] = [1,3,5].map(i => parseInt(background.slice(i,i+2),16))
   const theme = (299*r+587*g+114*b < 128000) ? 'night' : 'day'
   if (map.getLayer(id) && renderedTheme.get(map) === theme) return
-  const inks = regionInks[theme]
+  const inks = new URLSearchParams(location.search).get('regions') === '03' ? regionInks[theme] : ginzaInks
   const [west,south,east,north] = coast.bbox
   const canvas = document.createElement('canvas')
   canvas.width = 1536
