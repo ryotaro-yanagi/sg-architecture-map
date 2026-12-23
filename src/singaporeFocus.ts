@@ -1,3 +1,4 @@
+import coast from './data/share-record-coastline-sla.json'
 import type { ImageSource, Map as MapLibreMap } from 'maplibre-gl'
 
 // A soft editorial focus, NOT a territorial boundary. Coordinates encompass
@@ -55,6 +56,7 @@ const activeColor = new WeakMap<MapLibreMap, string>()
 // Install above the provider geography and labels, before MRT and architecture.
 // At close zoom, remove the editorial emphasis so surrounding streets stay legible.
 export function applySingaporeFocus(map: MapLibreMap, color: string): void {
+  applyRegionStudy(map)
   if (activeColor.get(map) === color && map.getLayer(singaporeFocusLayerId)) return
   const url = focusImage(color)
   const source = map.getSource(sourceId) as ImageSource | undefined
@@ -76,4 +78,53 @@ export function applySingaporeFocus(map: MapLibreMap, color: string): void {
     }, map.getLayer('building-hit-targets') ? 'building-hit-targets' : undefined)
   }
   activeColor.set(map, color)
+}
+
+// Study only. The shore is from SLA. Interior divisions are sketches, not administrative boundaries.
+function applyRegionStudy(map: MapLibreMap) {
+  const id = 'archimap-regions-01'
+  if (map.getLayer(id) || new URLSearchParams(location.search).get('regions') === '0') return
+  const [west,south,east,north] = coast.bbox
+  const canvas = document.createElement('canvas')
+  canvas.width = 1536
+  canvas.height = 960
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  const draw = (ring:number[][]) => {
+    ring.forEach(([lon,lat],i) => {
+      const x = (lon-west)/(east-west)*canvas.width
+      const y = (mercatorY(north)-mercatorY(lat))/(mercatorY(north)-mercatorY(south))*canvas.height
+      if (i===0) ctx.moveTo(x,y)
+      else ctx.lineTo(x,y)
+    })
+    ctx.closePath()
+  }
+  for (const {geometry} of coast.features) {
+    const parts = (geometry.type==='Polygon'?[geometry.coordinates]:geometry.coordinates) as number[][][][]
+    for (const part of parts) {
+      ctx.beginPath()
+      part.forEach(draw)
+      ctx.fillStyle='#58a9b7'
+      ctx.fill('evenodd')
+    }
+  }
+  ctx.globalCompositeOperation='source-atop'
+  const fill = (color:string,ring:number[][]) => {
+    ctx.beginPath()
+    draw(ring)
+    ctx.fillStyle=color
+    ctx.fill()
+  }
+  fill('#da819e',[[103.69,1.49],[104.06,1.49],[104.06,1.17],[103.815,1.17],[103.778,1.341],[103.755,1.373],[103.744,1.406],[103.69,1.423]])
+  fill('#77b578',[[103.903,1.49],[104.06,1.49],[104.06,1.17],[103.85,1.17],[103.849,1.344],[103.833,1.37],[103.858,1.387],[103.879,1.401]])
+  fill('#ef955f',[[103.98,1.399],[104.06,1.399],[104.06,1.17],[103.872,1.17],[103.886,1.308],[103.902,1.339],[103.947,1.364]])
+  fill('#e2bd49',[[103.728,1.17],[103.745,1.284],[103.773,1.316],[103.778,1.341],[103.816,1.355],[103.849,1.344],[103.881,1.334],[103.902,1.339],[103.886,1.308],[103.872,1.17]])
+  if (!map.getSource(id)) map.addSource(id,{type:'image',url:canvas.toDataURL(),coordinates:[
+    [west,north],[east,north],[east,south],[west,south],
+  ]})
+  const before = map.getStyle().layers.find(l=>l.type==='symbol' || l.id===singaporeFocusLayerId)
+  map.addLayer({id,type:'raster',source:id,maxzoom:13,paint:{
+    'raster-opacity':['interpolate',['linear'],['zoom'],9,0.54,10,0.5,11,0.34,12,0.14,13,0],
+    'raster-fade-duration':0,
+  }},before?.id)
 }
