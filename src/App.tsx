@@ -1709,6 +1709,7 @@ function App() {
       map.addLayer({ id:'sgm-voice-label', type:'symbol', source:'sgm-experience', minzoom:12.5, filter:['==',['get','kind'],'voice'], layout:{'text-field':['get','text'],'text-size':['interpolate',['linear'],['zoom'],12.5,13,16,15,19,16],'text-variable-anchor':['left','right','top','bottom'],'text-radial-offset':.75,'text-justify':'auto','text-max-width':12,'text-allow-overlap':false,'text-rotation-alignment':'viewport'}, paint:{'text-color':initialTokens.typography.primary,'text-halo-color':initialTokens.neutral.canvas,'text-halo-width':1.2} })
       map.addLayer({ id:'sgm-voice-draft', type:'circle', source:'sgm-experience', filter:['==',['get','kind'],'voice-draft'], paint:{'circle-radius':12,'circle-opacity':0,'circle-stroke-color':initialTokens.interaction.selectedIndicator,'circle-stroke-width':2} })
       applyMapTheme(map, initialTokens, nightPreviewRef.current, interactionStudy)
+      if (interactionStudy) applySingaporeFocus(map, initialTokens.geographic.background)
       // Retain hit testing and the original color lab. On the map a single layer owns all architectural marks.
       if(interactionStudy)for(const id of ['building-dots','building-pins','building-pin-selected','building-labels','sgm-explore-ring','sgm-trace-point','sgm-voice-dot','sgm-voice-draft','sgm-trace-line']){
         map.setLayoutProperty(id,'visibility','none')

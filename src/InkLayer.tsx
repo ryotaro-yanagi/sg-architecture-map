@@ -45,6 +45,7 @@ const clamp=(n:number,min:number,max:number)=>Math.min(max,Math.max(min,n))
 // Project the actual map coordinates on every camera change. Only the ink
 // has an independent clock; the basemap and camera stay with MapLibre.
 export function InkLayer(props:InkProps){
+ const whiteDots = new URLSearchParams(location.search).get('roads') === 'white'
  const canvas=useRef<HTMLCanvasElement>(null)
  const latest=useRef(props)
  const repaint=useRef(()=>{})
@@ -98,7 +99,7 @@ export function InkLayer(props:InkProps){
     g.save();g.translate(x,y);g.globalAlpha=Math.min(1,p.scale)*(editing?.31:emphasis&&!emphasis.has(id)?.17:distant?.has(id)?.53:1)
     g.scale(p.scale,p.scale)
     if(latest.current.simple){
-      g.fillStyle=id===focus?(night?'#9ae4f4':'#006c85'):(night?'#e0f0f7':'#213d50')
+      g.fillStyle=id===focus?(night?'#9ae4f4':'#006c85'):(whiteDots?'#ffffff':night?'#e0f0f7':'#213d50')
       g.beginPath()
       g.arc(0,0,id===focus?9:clamp(3.5+(zoom-13)*.75,2.5,6.5),0,2*Math.PI)
       g.fill();g.restore();continue

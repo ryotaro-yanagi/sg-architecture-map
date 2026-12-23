@@ -101,8 +101,11 @@ function applyRegionStudy(map: MapLibreMap, background: string) {
   // Use the same hex background as the focus mask, including alternate preview palettes.
   const [r,g,b] = [1,3,5].map(i => parseInt(background.slice(i,i+2),16))
   const theme = (299*r+587*g+114*b < 128000) ? 'night' : 'day'
-  if (map.getLayer(id) && renderedTheme.get(map) === theme) return
   const study = new URLSearchParams(location.search).get('regions')
+  if (map.getLayer(id) && renderedTheme.get(map) === theme) {
+    if (!['03','04','05','06','07','08'].includes(study ?? '')) applyPrint(map,theme === 'night')
+    return
+  }
   if (!['03','04','05','06','07'].includes(study ?? '')) {
     const paper = study !== '08'
     applyVectorRegions(map,id,paper ? printInks : ginzaInks)
@@ -275,6 +278,8 @@ function applyPrint(map: MapLibreMap, night: boolean) {
     if (layer.id.startsWith('waterway_') && layer.type === 'line')
       map.setPaintProperty(layer.id,'line-color',water)
   }
+  const params = new URLSearchParams(location.search)
+  if (params.get('regions') !== '09') applyRoadStudy(map, night, params.get('roads'), water)
   if (!map.getLayer('building')) return
   const mode = new URLSearchParams(location.search).get('print') ?? 'flat'
   const flat = mode === 'flat'
@@ -353,5 +358,38 @@ function installPhotoPicker(map:MapLibreMap,id:string) {
       URL.revokeObjectURL(url)
       input.value = ''
     }
+  }
+}
+
+// Study 10. Resolve the same shared vertices as paintDistricts into disjoint
+// footprints. A crossing line takes a translucent ink from its actual ground.
+function roadTones() {
+  const rings: number[][][] = []
+  paintDistricts(printInks,(_,ring)=>rings.push(ring))
+  const [n,ne,e,c] = rings
+  const inside = (ring:number[][]): import('maplibre-gl').ExpressionSpecification => ['within',{type:'Polygon',coordinates:[[...ring,ring[0]]]}]
+  return ['case',
+    inside(c), '#bd7159',
+    inside([n[0],ne[0],ne[7],ne[6],ne[5],ne[4],c[4],...n.slice(4)]), '#b76385',
+    inside([ne[0],ne[1],e[1],e[0],e[6],e[5],c[6],...ne.slice(4)]), '#48879f',
+    inside(e), '#686ba6',
+    inside([[103.55,1.49],n[0],n[7],n[6],n[5],...c.slice(0,4).reverse(),[103.55,1.17]]), '#508867',
+    'rgba(32,42,40,0.36)'] as import('maplibre-gl').ExpressionSpecification
+}
+
+function applyRoadStudy(map:MapLibreMap, night:boolean, mode:string|null, sea:string) {
+  const paper = night ? '#252525' : '#ffffff'
+  const ink = mode === 'white' ? '#ffffff' : mode === 'ink' ? (night ? '#e0f0f7' : '#213d50') : roadTones()
+  for (const {id,type} of map.getStyle().layers) {
+    if (id === 'water' && type === 'fill') {
+      const fill = ['case',['==',['get','class'],'ocean'],sea,paper] as import('maplibre-gl').ExpressionSpecification
+      map.setPaintProperty(id,'fill-color',fill)
+      map.setPaintProperty(id,'fill-outline-color',fill)
+    }
+    if (type !== 'line') continue
+    if (id.startsWith('waterway_')) map.setPaintProperty(id,'line-color',paper)
+    if (!/^(road|bridge|tunnel)_/.test(id) || id.includes('rail')) continue
+    map.setPaintProperty(id,'line-color',ink)
+    if (id.endsWith('_casing')) map.setPaintProperty(id,'line-opacity',0)
   }
 }
