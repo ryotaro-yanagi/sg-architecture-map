@@ -123,8 +123,8 @@ function applyRegionStudy(map: MapLibreMap) {
     [west,north],[east,north],[east,south],[west,south],
   ]})
   const before = map.getStyle().layers.find(l=>l.type==='symbol' || l.id===singaporeFocusLayerId)
-  map.addLayer({id,type:'raster',source:id,maxzoom:13,paint:{
-    'raster-opacity':['interpolate',['linear'],['zoom'],9,0.54,10,0.5,11,0.34,12,0.14,13,0],
+  map.addLayer({id,type:'raster',source:id,paint:{
+    'raster-opacity':0.40,
     'raster-fade-duration':0,
   }},before?.id)
 }
