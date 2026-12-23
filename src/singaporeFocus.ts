@@ -81,9 +81,11 @@ export function applySingaporeFocus(map: MapLibreMap, color: string): void {
 }
 
 // Study only. The shore is from SLA. Interior divisions are sketches, not administrative boundaries.
+// Koon Seng Road facade colours interpreted for translucent overlays on ivory and ink.
+// Study colours, not sampled paint specifications or district identities.
 const regionInks = {
-  day:   { west:'#67B7B9', north:'#DF91AF', northeast:'#86BF83', east:'#F19D6D', central:'#EAC34F' },
-  night: { west:'#367F88', north:'#A35C80', northeast:'#508657', east:'#AD6850', central:'#A98B36' },
+  day:   { west:'#53BFA9', north:'#E886A2', northeast:'#9AC856', east:'#F59B69', central:'#F7C64D' },
+  night: { west:'#469C91', north:'#BD6A88', northeast:'#82A957', east:'#CC805A', central:'#C8A044' },
 }
 const renderedTheme = new WeakMap<MapLibreMap, string>()
 

@@ -619,15 +619,15 @@ const applyMapTheme = (map: MapLibreMap, tokens: ColorSchemeTokens, nightPreview
   const palette = mapPaletteFromTokens(tokens)
   const sightMap=interactionStudy
   if(sightMap) Object.assign(palette,nightPreview ? {
-    background:'#182631',residential:'#1d2c37',building:'#31434f',buildingOutline:'#405461',
-    water:'#0b1823',waterway:'#0c1c28',park:'#203936',wood:'#213d39',grass:'#223935',
-    roadMinor:'#455969',roadMajor:'#506675',roadMotorway:'#566e7e',roadCasing:'#21323f',
-    label:'#c4d4dc',labelSecondary:'#acc0cd',labelWater:'#92b6c9',labelHalo:'#182631'
+    background:'#222735',residential:'#252b38',building:'#3d424c',buildingOutline:'#555961',
+    water:'#101d32',waterway:'#1b3147',park:'#293c38',wood:'#233a35',grass:'#30443c',
+    roadMinor:'#535a65',roadMajor:'#68707b',roadMotorway:'#7a828b',roadCasing:'#272d3a',
+    label:'#f4eee1',labelSecondary:'#d3d5d5',labelWater:'#adc7db',labelHalo:'#222735'
   } : {
-    background:'#e5eaed',residential:'#dce3e7',building:'#c3cdd3',buildingOutline:'#afbec6',
-    water:'#abc9d6',waterway:'#a0c1d0',park:'#d2e2da',wood:'#c8dcd2',grass:'#d5e4dc',
-    roadMinor:'#f9fbfc',roadMajor:'#ffffff',roadMotorway:'#ffffff',roadCasing:'#d5dee3',
-    label:'#394f5e',labelSecondary:'#536875',labelWater:'#365a6d',labelHalo:'#f5f9fb'
+    background:'#f6f2e9',residential:'#f2eee6',building:'#d6d1c9',buildingOutline:'#bdbab4',
+    water:'#afc5df',waterway:'#98b3d1',park:'#d6e4cd',wood:'#c0d5be',grass:'#dee9d4',
+    roadMinor:'#f9f6ee',roadMajor:'#fffcf6',roadMotorway:'#fffef9',roadCasing:'#e4dfd6',
+    label:'#293e4c',labelSecondary:'#455662',labelWater:'#364f68',labelHalo:'#faf7ef'
   })
   applyMapColors(map, palette)
   // Day: use the chosen landcover palette directly, without Liberty's inherited alpha blending.
