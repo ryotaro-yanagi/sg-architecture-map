@@ -279,7 +279,8 @@ function applyPrint(map: MapLibreMap, night: boolean) {
       map.setPaintProperty(layer.id,'line-color',water)
   }
   const params = new URLSearchParams(location.search)
-  if (params.get('regions') !== '09') applyRoadStudy(map, night, params.get('roads'), water)
+  if (params.get('regions') === '10') applyRoadStudy10(map, night, params.get('roads'), water)
+  else if (params.get('regions') !== '09') applyGroundInk(map, night, params.get('roads'))
   if (!map.getLayer('building')) return
   const mode = new URLSearchParams(location.search).get('print') ?? 'flat'
   const flat = mode === 'flat'
@@ -377,7 +378,7 @@ function roadTones() {
     'rgba(32,42,40,0.36)'] as import('maplibre-gl').ExpressionSpecification
 }
 
-function applyRoadStudy(map:MapLibreMap, night:boolean, mode:string|null, sea:string) {
+function applyRoadStudy10(map:MapLibreMap, night:boolean, mode:string|null, sea:string) {
   const paper = night ? '#252525' : '#ffffff'
   const ink = mode === 'white' ? '#ffffff' : mode === 'ink' ? (night ? '#e0f0f7' : '#213d50') : roadTones()
   for (const {id,type} of map.getStyle().layers) {
@@ -391,5 +392,19 @@ function applyRoadStudy(map:MapLibreMap, night:boolean, mode:string|null, sea:st
     if (!/^(road|bridge|tunnel)_/.test(id) || id.includes('rail')) continue
     map.setPaintProperty(id,'line-color',ink)
     if (id.endsWith('_casing')) map.setPaintProperty(id,'line-opacity',0)
+  }
+}
+
+// Study 11. Use the ground beneath each pixel instead of classifying whole
+// lines. Low zoom tiles can group many roads into one MultiLineString.
+// Set opacity on the layer so adjacent segments of a stroke don't overprint.
+function applyGroundInk(map:MapLibreMap, night:boolean, mode:string|null) {
+  const tone = mode !== 'white' && mode !== 'ink'
+  const color = tone ? '#303536' : mode === 'white' ? '#ffffff' : night ? '#e0f0f7' : '#213d50'
+  for (const {id,type} of map.getStyle().layers) {
+    if (type !== 'line' || !/^(road|bridge|tunnel)_/.test(id) || id.includes('rail')) continue
+    const strength = id.endsWith('_casing') ? 0 : id.endsWith('_pedestrian') ? 0.75 : 1
+    map.setPaintProperty(id,'line-color',color)
+    map.setPaintProperty(id,'line-opacity',strength * (tone ? 0.4 : 1))
   }
 }
