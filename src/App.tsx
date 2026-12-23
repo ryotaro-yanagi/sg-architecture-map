@@ -17,6 +17,7 @@ import { cloneColorTokens, colorTokenCssVariables, createInteractionStudyTokens,
 import type { ArchitectureColorTokens, ColorSchemeTokens, ColorTokens } from './colorTokens'
 import { categoryColor, getMapCategory, mapCategories } from './buildingCategories'
 import { createInteractionSketchSvg, interactionSketchPath } from './interactionSymbol'
+import { currentRegions, tileRequest, loadDistrictTile } from './districtTiles'
 import { applySingaporeFocus } from './singaporeFocus'
 import { applyRailStationLabels, getCartographyStudyCamera, getCartographyReviewZoom, snapshotCartographyLayers, railStationLabelLayerId } from './cartographyRail'
 import { applyMrtPilotAppearance, installMrtPilot, isMrtPilotEnabled } from './mrtPilot'
@@ -1599,7 +1600,10 @@ function App() {
       const reviewParams = new URLSearchParams(window.location.search)
       const studyCamera = getCartographyStudyCamera(reviewParams.get('cartographyPreview'))
       const reviewZoom = studyCamera ? getCartographyReviewZoom(reviewParams.get('cartographyZoom')) : null
+      const localRoads = interactionStudy && currentRegions()
+      if (localRoads) maplibregl.addProtocol('archimap',loadDistrictTile)
       map = new maplibregl.Map({
+        ...(localRoads ? {transformRequest:tileRequest} : {}),
         container: mapContainer.current,
         style: 'https://tiles.openfreemap.org/styles/liberty',
         // An explicit comparison URL overrides a saved camera to make A/B reliable.
@@ -2765,6 +2769,7 @@ function App() {
             <h3>{locale === 'ja' ? 'ベースマップ' : 'Basemap'}</h3>
             <p><a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a></p>
             <p><a href={coast.metadata.datasetUrl} target="_blank" rel="noreferrer">SLA National Map Polygon</a> · <a href={coast.metadata.licenceUrl} target="_blank" rel="noreferrer">Singapore Open Data Licence</a></p>
+            {interactionStudy && currentRegions() && <p>Adapted from <a href="https://data.gov.sg/datasets/d_bf4d24df9129d5a8ff8cf82e20959ee0/view" target="_blank" rel="noreferrer">URA Master Plan 2019 Region Boundary (No Sea)</a>, accessed 23 December 2026 via data.gov.sg under the Singapore Open Data Licence.</p>}
             <p>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></p>
           </section>
           <section>

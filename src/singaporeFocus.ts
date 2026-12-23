@@ -1,3 +1,5 @@
+import { currentRegions, districts } from './districtTiles'
+import rings from './r12.json'
 import coast from './data/share-record-coastline-sla.json'
 import type { FilterSpecification, ImageSource, Map as MapLibreMap } from 'maplibre-gl'
 
@@ -260,8 +262,11 @@ function applyVectorRegions(map:MapLibreMap,id:string, inks:typeof ginzaInks) {
   function add(ink:string,ring:number[][]) {
     features.push({type:'Feature',properties:{ink},geometry:{type:'Polygon',coordinates:[[...ring,ring[0]]]}})
   }
-  add(inks.west,[[103.58,1.16],[104.07,1.16],[104.07,1.50],[103.58,1.50]])
-  paintDistricts(inks,add)
+  if (currentRegions()) districts.forEach((key,i)=>add(inks[key],rings[i]))
+  else {
+    add(inks.west,[[103.58,1.16],[104.07,1.16],[104.07,1.50],[103.58,1.50]])
+    paintDistricts(inks,add)
+  }
   if (!map.getSource(id)) map.addSource(id,{type:'geojson',tolerance:0,data:{type:'FeatureCollection',features}})
   const before = map.getStyle().layers.find(l=>l.id.startsWith('waterway_') || l.id==='water')
   map.addLayer({id,type:'fill',source:id,paint:{'fill-color':['get','ink'],'fill-antialias':false}},before?.id)
@@ -279,7 +284,8 @@ function applyPrint(map: MapLibreMap, night: boolean) {
       map.setPaintProperty(layer.id,'line-color',water)
   }
   const params = new URLSearchParams(location.search)
-  if (params.get('regions') === '10') applyRoadStudy10(map, night, params.get('roads'), water)
+  if (currentRegions() && !['white','ink'].includes(params.get('roads') ?? '')) applyDistrictRoads(map)
+  else if (params.get('regions') === '10') applyRoadStudy10(map, night, params.get('roads'), water)
   else if (params.get('regions') !== '09') applyGroundInk(map, night, params.get('roads'))
   if (!map.getLayer('building')) return
   const mode = new URLSearchParams(location.search).get('print') ?? 'flat'
@@ -406,5 +412,16 @@ function applyGroundInk(map:MapLibreMap, night:boolean, mode:string|null) {
     const strength = id.endsWith('_casing') ? 0 : id.endsWith('_pedestrian') ? 0.75 : 1
     map.setPaintProperty(id,'line-color',color)
     map.setPaintProperty(id,'line-opacity',strength * (tone ? 0.4 : 1))
+  }
+}
+
+function applyDistrictRoads(map:MapLibreMap) {
+  const ink: import('maplibre-gl').ExpressionSpecification = ['match',['get','archimap_region'],
+    'west','#508867','north','#b76385','northeast','#48879f','east','#686ba6','central','#bd7159',
+    '#879ea4']
+  for (const {id,type} of map.getStyle().layers) {
+    if (type !== 'line' || !/^(road|bridge|tunnel)_/.test(id) || id.includes('rail')) continue
+    map.setPaintProperty(id,'line-color',ink)
+    map.setPaintProperty(id,'line-opacity',id.endsWith('_casing') ? 0 : 1)
   }
 }
