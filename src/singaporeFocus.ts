@@ -99,7 +99,9 @@ function applyRegionStudy(map: MapLibreMap, background: string) {
   const [r,g,b] = [1,3,5].map(i => parseInt(background.slice(i,i+2),16))
   const theme = (299*r+587*g+114*b < 128000) ? 'night' : 'day'
   if (map.getLayer(id) && renderedTheme.get(map) === theme) return
-  const inks = new URLSearchParams(location.search).get('regions') === '03' ? regionInks[theme] : ginzaInks
+  const study = new URLSearchParams(location.search).get('regions')
+  const solid = !['03','04','05'].includes(study ?? '')
+  const inks = study === '03' ? regionInks[theme] : ginzaInks
   const [west,south,east,north] = coast.bbox
   const canvas = document.createElement('canvas')
   canvas.width = 1536
@@ -145,9 +147,37 @@ function applyRegionStudy(map: MapLibreMap, background: string) {
       l.id === 'water' || l.id.startsWith('waterway_') || l.id === 'building' ||
       l.id.startsWith('road_') || l.type === 'symbol' || l.id === singaporeFocusLayerId)
     map.addLayer({id,type:'raster',source:id,paint:{
-      'raster-opacity':0.40,
+      'raster-opacity':solid ? 1 : 0.40,
       'raster-fade-duration':0,
     }},before?.id)
   }
+  if (solid) applySilhouettes(map, theme === 'night')
   renderedTheme.set(map, theme)
+}
+
+// Cover provider detail outside the mapped islands, then restore only the ocean.
+// Installed before the app's MRT, architecture and personal records.
+function applySilhouettes(map: MapLibreMap, night: boolean) {
+  const land = 'archimap-context-land'
+  const sea = 'archimap-context-sea'
+  const grey = night ? '#252525' : '#eeeeee'
+  const blue = night ? '#101d32' : '#afc5df'
+  if (!map.getSource(land)) {
+    const holes = coast.features.flatMap(({geometry:g}) => {
+      const parts = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates) as number[][][][]
+      return parts.map(part => part[0])
+    })
+    const frame = [[-180,-85.051129],[180,-85.051129],[180,85.051129],[-180,85.051129],[-180,-85.051129]]
+    map.addSource(land, {type:'geojson', tolerance:0, data:{
+      type:'Feature', properties:{}, geometry:{type:'Polygon',coordinates:[frame,...holes]},
+    }})
+  }
+  if (!map.getLayer(land)) {
+    map.addLayer({id:land,type:'fill',source:land,paint:{'fill-color':grey}})
+  } else map.setPaintProperty(land,'fill-color',grey)
+  if (!map.getLayer(sea)) {
+    map.addLayer({id:sea,type:'fill',source:'openmaptiles','source-layer':'water',
+      filter:['==',['get','class'],'ocean'],paint:{'fill-color':blue}})
+    if (map.getLayer('label_city_singapore')) map.moveLayer('label_city_singapore')
+  } else map.setPaintProperty(sea,'fill-color',blue)
 }
