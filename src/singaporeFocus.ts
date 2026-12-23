@@ -56,7 +56,7 @@ const activeColor = new WeakMap<MapLibreMap, string>()
 // Install above the provider geography and labels, before MRT and architecture.
 // At close zoom, remove the editorial emphasis so surrounding streets stay legible.
 export function applySingaporeFocus(map: MapLibreMap, color: string): void {
-  applyRegionStudy(map)
+  applyRegionStudy(map, color)
   if (activeColor.get(map) === color && map.getLayer(singaporeFocusLayerId)) return
   const url = focusImage(color)
   const source = map.getSource(sourceId) as ImageSource | undefined
@@ -81,9 +81,20 @@ export function applySingaporeFocus(map: MapLibreMap, color: string): void {
 }
 
 // Study only. The shore is from SLA. Interior divisions are sketches, not administrative boundaries.
-function applyRegionStudy(map: MapLibreMap) {
+const regionInks = {
+  day:   { west:'#67B7B9', north:'#DF91AF', northeast:'#86BF83', east:'#F19D6D', central:'#EAC34F' },
+  night: { west:'#367F88', north:'#A35C80', northeast:'#508657', east:'#AD6850', central:'#A98B36' },
+}
+const renderedTheme = new WeakMap<MapLibreMap, string>()
+
+function applyRegionStudy(map: MapLibreMap, background: string) {
   const id = 'archimap-regions-01'
-  if (map.getLayer(id) || new URLSearchParams(location.search).get('regions') === '0') return
+  if (new URLSearchParams(location.search).get('regions') === '0') return
+  // Use the same hex background as the focus mask, including alternate preview palettes.
+  const [r,g,b] = [1,3,5].map(i => parseInt(background.slice(i,i+2),16))
+  const theme = (299*r+587*g+114*b < 128000) ? 'night' : 'day'
+  if (map.getLayer(id) && renderedTheme.get(map) === theme) return
+  const inks = regionInks[theme]
   const [west,south,east,north] = coast.bbox
   const canvas = document.createElement('canvas')
   canvas.width = 1536
@@ -104,7 +115,7 @@ function applyRegionStudy(map: MapLibreMap) {
     for (const part of parts) {
       ctx.beginPath()
       part.forEach(draw)
-      ctx.fillStyle='#58a9b7'
+      ctx.fillStyle=inks.west
       ctx.fill('evenodd')
     }
   }
@@ -115,16 +126,23 @@ function applyRegionStudy(map: MapLibreMap) {
     ctx.fillStyle=color
     ctx.fill()
   }
-  fill('#da819e',[[103.69,1.49],[104.06,1.49],[104.06,1.17],[103.815,1.17],[103.778,1.341],[103.755,1.373],[103.744,1.406],[103.69,1.423]])
-  fill('#77b578',[[103.903,1.49],[104.06,1.49],[104.06,1.17],[103.85,1.17],[103.849,1.344],[103.833,1.37],[103.858,1.387],[103.879,1.401]])
-  fill('#ef955f',[[103.98,1.399],[104.06,1.399],[104.06,1.17],[103.872,1.17],[103.886,1.308],[103.902,1.339],[103.947,1.364]])
-  fill('#e2bd49',[[103.728,1.17],[103.745,1.284],[103.773,1.316],[103.778,1.341],[103.816,1.355],[103.849,1.344],[103.881,1.334],[103.902,1.339],[103.886,1.308],[103.872,1.17]])
-  if (!map.getSource(id)) map.addSource(id,{type:'image',url:canvas.toDataURL(),coordinates:[
-    [west,north],[east,north],[east,south],[west,south],
-  ]})
-  const before = map.getStyle().layers.find(l=>l.type==='symbol' || l.id===singaporeFocusLayerId)
-  map.addLayer({id,type:'raster',source:id,paint:{
-    'raster-opacity':0.40,
-    'raster-fade-duration':0,
-  }},before?.id)
+  fill(inks.north,[[103.69,1.49],[104.06,1.49],[104.06,1.17],[103.815,1.17],[103.778,1.341],[103.755,1.373],[103.744,1.406],[103.69,1.423]])
+  fill(inks.northeast,[[103.903,1.49],[104.06,1.49],[104.06,1.17],[103.85,1.17],[103.849,1.344],[103.833,1.37],[103.858,1.387],[103.879,1.401]])
+  fill(inks.east,[[103.98,1.399],[104.06,1.399],[104.06,1.17],[103.872,1.17],[103.886,1.308],[103.902,1.339],[103.947,1.364]])
+  fill(inks.central,[[103.728,1.17],[103.745,1.284],[103.773,1.316],[103.778,1.341],[103.816,1.355],[103.849,1.344],[103.881,1.334],[103.902,1.339],[103.886,1.308],[103.872,1.17]])
+  const corners: typeof coordinates = [[west,north],[east,north],[east,south],[west,south]]
+  const url = canvas.toDataURL()
+  const source = map.getSource(id) as ImageSource | undefined
+  if (source) source.updateImage({url, coordinates:corners})
+  else map.addSource(id,{type:'image',url,coordinates:corners})
+  if (!map.getLayer(id)) {
+    const before = map.getStyle().layers.find(l =>
+      l.id === 'water' || l.id.startsWith('waterway_') || l.id === 'building' ||
+      l.id.startsWith('road_') || l.type === 'symbol' || l.id === singaporeFocusLayerId)
+    map.addLayer({id,type:'raster',source:id,paint:{
+      'raster-opacity':0.40,
+      'raster-fade-duration':0,
+    }},before?.id)
+  }
+  renderedTheme.set(map, theme)
 }
