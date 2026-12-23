@@ -203,7 +203,7 @@ function refineDetail(map: MapLibreMap) {
     const id = layer.id
     if (layer.type === 'symbol' && layer.source === 'openmaptiles') {
       const filter = map.getFilter(id)
-      map.setFilter(id, filter ? ['all', filter, inside] : inside)
+      map.setFilter(id, filter == null ? inside : ['all', filter, inside] as FilterSpecification)
       // Keep glyphs whole, with place names appearing only at district scale.
       if (id.startsWith('label_') || id === 'airport') {
         const min = Math.max(layer.minzoom ?? 0, id === 'label_village' ? 12 : 11.5)
