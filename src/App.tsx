@@ -756,6 +756,28 @@ const applyMapTheme = (map: MapLibreMap, tokens: ColorSchemeTokens, nightPreview
   map.setPaintProperty('building-labels', 'text-halo-blur', nightPreview ? 0.35 : 0)
 }
 
+// Study 13. Fraunces Roman instance: wght 680, opsz 18, SOFT 55, WONK 0.
+// Keep the street, transit and interface fonts independent from place names.
+const applyPlaceType = (map: MapLibreMap) => {
+  const params = new URLSearchParams(location.search)
+  if (params.get('type') === '12' || !currentRegions()) return
+  const family = 'Fraunces 680'
+  map.setFontFaces({
+    ...map.getFontFaces(),
+    [family]: new URL('/fonts/fraunces-680.woff2', location.origin).href,
+  })
+  for (const id of ['label_city_singapore','label_city','label_city_capital','label_town',
+    'label_village','label_suburb','label_neighbourhood','label_other','label_state']) {
+    if (!map.getLayer(id)) continue
+    map.setLayoutProperty(id,'text-font',[family])
+    map.setLayoutProperty(id,'text-transform','none')
+    map.setLayoutProperty(id,'text-letter-spacing',0)
+    if (id === 'label_other') {
+      map.setLayoutProperty(id,'text-size',['interpolate',['linear'],['zoom'],11,12,14,14])
+    }
+  }
+}
+
 const applyProductionTypeScaleToMap = (map: MapLibreMap) => {
   if (!map.getLayer('building-labels')) return
   map.setLayoutProperty('building-labels', 'text-size', 13)
@@ -1719,7 +1741,7 @@ function App() {
         map.setLayoutProperty(id,'visibility','none')
       }
       applyProductionTypeScaleToMap(map)
-      // Keep the provider's road and district typography on the integrated map.
+      if (interactionStudy) applyPlaceType(map)
       if (!interactionStudy) try {
         const faces = await document.fonts.load('400 24px "Shantell Sans"', 'Singapore')
         if (!disposed && faces.length > 0 && faces.every(face => face.status === 'loaded')) {
