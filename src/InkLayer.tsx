@@ -1,3 +1,4 @@
+import { makeDot } from './mapDot'
 import {softPolychromy} from './colorTokens'
 import {instrumentShapes} from './instrumentShapes'
 import {useLayoutEffect,useRef} from 'react'
@@ -54,6 +55,10 @@ export function InkLayer(props:InkProps){
  useLayoutEffect(()=>{
   const c=canvas.current!,g=c.getContext('2d')
   if(!g)return
+  const dot=makeDot(new URLSearchParams(location.search).get('dots'))
+  function drawDot(ctx:CanvasRenderingContext2D,r:number){
+    if(dot)ctx.drawImage(dot,-r,-r,2*r,2*r)
+  }
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
   const flag=new Path2D(flagPath),placeMark=new Path2D(diamond)
   const ring=new Path2D(oval(0,0,14.6,15.2,7,.019)),foot=new Path2D(shapes.foot)
@@ -99,9 +104,14 @@ export function InkLayer(props:InkProps){
     g.save();g.translate(x,y);g.globalAlpha=Math.min(1,p.scale)*(editing?.31:emphasis&&!emphasis.has(id)?.17:distant?.has(id)?.53:1)
     g.scale(p.scale,p.scale)
     if(latest.current.simple){
+      const radius=clamp(3.5+(zoom-13)*.75,2.5,6.5)
+      if(dot && id!==focus){
+        drawDot(g,radius)
+        g.restore();continue
+      }
       g.fillStyle=id===focus?(night?'#9ae4f4':'#006c85'):(whiteDots?'#ffffff':night?'#e0f0f7':'#213d50')
       g.beginPath()
-      g.arc(0,0,id===focus?9:clamp(3.5+(zoom-13)*.75,2.5,6.5),0,2*Math.PI)
+      g.arc(0,0,id===focus?9:radius,0,2*Math.PI)
       g.fill();g.restore();continue
     }
     const age=reduced.matches?1:clamp((time-p.pressed)/195,0,1)
@@ -120,7 +130,8 @@ export function InkLayer(props:InkProps){
       const s=clamp(size*.7,.43,.69)
       g.scale(s,s);g.translate(-16,-16);paint(g,foot,inks?.trace??ink)
     }else{
-      g.scale(size,size);paint(g,p.shape,ink)
+      if(dot)drawDot(g,5.3*size)
+      else {g.scale(size,size);paint(g,p.shape,ink)}
     }
     g.restore()
    }
