@@ -7,7 +7,7 @@ import {relative,clamp,delta,wrap} from './sightProjection'
 import type {Point,View} from './sightProjection'
 import './sight.css'
 import './dock18.css'
-const studyPanel = new URLSearchParams(location.search).get('panel')
+const studyPanel = new URLSearchParams(location.search).get('panel') ?? 'mist'
 const panel18 = studyPanel && ['paper','mist','ink'].includes(studyPanel) ? studyPanel : ''
 
 function BearingDot({id}:{id:string}){
