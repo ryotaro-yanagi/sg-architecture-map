@@ -1,0 +1,10 @@
+.dock18{display:flex;align-items:center;justify-content:center;width:max-content;max-width:96%;margin:auto;padding:3px 6px;border-radius:16px;background:rgb(250 247 235 / 76%);color:#213d50;box-shadow:0 2px 9px #18243922;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:auto;-webkit-text-stroke:0}
+.dock18.mist{background:rgb(225 239 248 / 68%);color:#183951}
+.dock18.ink{background:rgb(22 44 62 / 74%);color:#fcf8e9}
+.dock18 button{border:0;background:none;color:inherit;padding:0;display:grid;place-items:center;width:clamp(48px,7vw,58px);height:48px;border-radius:12px;cursor:pointer}
+.dock18 button:active,.dock18 button[aria-pressed=true]{background:color-mix(in srgb,currentColor 13%,transparent)}
+.dock18 svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dock18 .sight-switch svg{width:40px;height:32px}
+.sight:not(.in-sphere) .sight-row.dock18 svg{filter:none}
+.sight .sight-bottom.dock18{left:0;right:0;justify-content:center;box-sizing:border-box}
+.sight .sight-top.dock-scale{justify-content:center;min-height:48px}

@@ -6,6 +6,9 @@ import type {Map as LiveMap} from 'maplibre-gl'
 import {relative,clamp,delta,wrap} from './sightProjection'
 import type {Point,View} from './sightProjection'
 import './sight.css'
+import './dock18.css'
+const studyPanel = new URLSearchParams(location.search).get('panel')
+const panel18 = studyPanel && ['paper','mist','ink'].includes(studyPanel) ? studyPanel : ''
 
 function BearingDot({id}:{id:string}){
  const feature=getPerspectiveEvidence(id)[0]
@@ -95,6 +98,7 @@ export default function Sight(p:Props){
  const [gps,setGps]=useState(false),[camera,setCamera]=useState(false)
  const [message,msg]=useState(''),[details,show]=useState(false)
  const [plotting,plot]=useState(false)
+ const dock = !sphere && !plotting && panel18
  const [rev,redraw]=useState(0)
  const video=useRef<HTMLVideoElement>(null)
  const drag=useRef<{x:number;y:number;v:View;moved:boolean}|null>(null)
@@ -362,15 +366,15 @@ export default function Sight(p:Props){
      </div>
    </>}
    </ReadingFade>}
-   <div className="sight-row sight-top">
-    {sphere?icon('camera',tr('Camera','カメラ'),()=>{setCamera(!camera);if(!camera&&manual)follow()},camera):icon('locate',tr('My location','現在地'),p.locate)}
+   <div className={'sight-row sight-top'+(dock?' dock-scale':'')}>
+    {sphere?icon('camera',tr('Camera','カメラ'),()=>{setCamera(!camera);if(!camera&&manual)follow()},camera):!dock&&icon('locate',tr('My location','現在地'),p.locate)}
     {sphere?<div>
       {sg?<button onClick={()=>{
         request.current++;setManual(true);setCamera(false);p.select(null);msg('');updateYaw(sg.bearing)
       }} aria-label={tr('Face Singapore','シンガポールの方角を表示')}>SG {Math.round(sg.bearing)%360}°</button>:<button onClick={()=>setRange(range===1000?450:1000)}>{range===1000?'1 km':'450 m'}</button>} ·{' '}
       <span>{String(Math.round(view.yaw)%360).padStart(3,'0')}°</span>
     </div>:<div className="sight-scale">{unit>=1000?unit/1000+' km':Number(unit.toPrecision(2))+' m'}<i style={{width:scale*unit/100}}/></div>}
-    {icon('settings',tr('Settings','設定'),()=>{setCamera(false);p.settings()})}
+    {!dock&&icon('settings',tr('Settings','設定'),()=>{setCamera(false);p.settings()})}
    </div>
    <ReadingFade phase={statusReveal}><div className="sight-status" role="status">{status}</div></ReadingFade>
    {plotting&&<div className="sight-cross" aria-hidden="true">
@@ -380,7 +384,7 @@ export default function Sight(p:Props){
      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons.locate}/></svg>
      {tr('Follow compass','方位追従に戻る')}
    </button></ReadingFade>}
-   <div className="sight-row sight-bottom">
+   <div className={'sight-row sight-bottom'+(dock?' dock18 '+dock:'')}>
     {plotting?<><button onClick={()=>plot(false)}>{tr('Cancel','戻る')}</button>
       <button className="save-point" onClick={()=>{
         map.stop()
@@ -390,9 +394,11 @@ export default function Sight(p:Props){
           msg(tr('Saved to My points','自分の点に保存しました'))
         }
       }}>{tr('Save here','ここに保存')}</button></>:<>
+    {dock&&icon('locate',tr('My location','現在地'),p.locate)}
     {!sphere&&icon('search',tr('Search','検索'),p.search)}
     <ViewSwitch exploring={sphere} title={sphere?tr('Map','地図'):tr('Explore around me','周囲を探索')} toggle={toggle}/>
-    {!sphere&&icon('plus',tr('Add my point','自分の点を追加'),()=>{msg('');plot(true)})}</>}
+    {!sphere&&icon('plus',tr('Add my point','自分の点を追加'),()=>{msg('');plot(true)})}
+    {dock&&icon('settings',tr('Settings','設定'),p.settings)}</>}
    </div>
    {details&&selected&&p.detail(selected.id,distance,()=>show(false))}
  </div>
