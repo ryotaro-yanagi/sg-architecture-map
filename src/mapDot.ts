@@ -89,3 +89,19 @@ export function softGlass(diffuse=false) {
   g.putImageData(data,0,0)
   return tile
 }
+
+// Study 17. One translucent gradient, shared by all building dots.
+export function simpleGlass() {
+  const tile = document.createElement('canvas')
+  tile.width = tile.height = 64
+  const g = tile.getContext('2d')
+  if (!g) return null
+  const tone = g.createRadialGradient(42,43,0,32,32,32)
+  tone.addColorStop(0,'rgba(104,157,226,.24)')
+  tone.addColorStop(1,'rgba(44,62,160,.55)')
+  g.fillStyle = tone
+  g.beginPath()
+  g.arc(32,32,32,0,Math.PI*2)
+  g.fill()
+  return tile
+}

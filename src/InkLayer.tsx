@@ -1,4 +1,4 @@
-import { makeDot, softGlass } from './mapDot'
+import { makeDot, softGlass, simpleGlass } from './mapDot'
 import {softPolychromy} from './colorTokens'
 import {instrumentShapes} from './instrumentShapes'
 import {useLayoutEffect,useRef} from 'react'
@@ -56,14 +56,15 @@ export function InkLayer(props:InkProps){
   const c=canvas.current!,g=c.getContext('2d')
   if(!g)return
   const mode=new URLSearchParams(location.search).get('dots')
+  const simple=mode==='simple'
   const diffuse=mode==='diffuse'
   const soft=diffuse || mode==='soft' || mode==='multiply' || mode==='screen'
-  const dot=soft ? softGlass(diffuse) : makeDot(mode)
-  const blend=diffuse ? 'multiply' : mode==='multiply'||mode==='screen' ? mode : 'source-over'
+  const dot=simple ? simpleGlass() : soft ? softGlass(diffuse) : makeDot(mode)
+  const blend=simple || diffuse ? 'multiply' : mode==='multiply'||mode==='screen' ? mode : 'source-over'
   function drawDot(ctx:CanvasRenderingContext2D,r:number){
     if(!dot)return
     // The map is a separate canvas. Only the marks on this layer mix.
-    if(diffuse)ctx.imageSmoothingQuality='high'
+    if(simple || diffuse)ctx.imageSmoothingQuality='high'
     ctx.globalCompositeOperation=blend
     ctx.drawImage(dot,-r,-r,2*r,2*r)
   }
