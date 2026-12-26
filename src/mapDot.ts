@@ -46,7 +46,7 @@ export function makeDot(mode:string|null) {
 
 // Study 15. The gradient and the antialiased edge are generated once per map.
 // All comparisons use identical colour and alpha. Only the overlap rule changes.
-export function softGlass() {
+export function softGlass(diffuse=false) {
   const tile = document.createElement('canvas')
   const n = tile.width = tile.height = 128
   const g = tile.getContext('2d')
@@ -62,12 +62,24 @@ export function softGlass() {
     const side = .58*x+.815*y
     const light = clamp(.51+side*.61)
     const haze = bell((x-.27)/.85)*bell((y-.39)/.85)
-    const rim = bell((r-.937)/.055)
-    const edge = bell((r-.855)/.155)
-    const reflection = bell((r-.929)/.054)*clamp(-side*1.3)
+    const rim = diffuse ? bell((r-.925)/.074) : bell((r-.937)/.055)
+    const edge = diffuse ? bell((r-.842)/.21) : bell((r-.855)/.155)
+    const reflection = diffuse ? bell((r-.885)/.105)*clamp(-side*1.15) : bell((r-.929)/.054)*clamp(-side*1.3)
     seed = (Math.imul(seed,1664525)+1013904223)>>>0
     const grain = (seed/4294967296-.5)*12
     const k = 4*(j*n+i)
+    if (diffuse) {
+      // Keep the upper edge luminous without a hard white ring.
+      const glint=bell((r-.926)/.038)*clamp(-side*1.18)
+      const shine=69*glint+157*reflection+grain*.65
+      const fade=clamp((1-r)/.084)
+      const coverage=fade*fade*(3-2*fade)
+      data.data[k]   = 43+44*light+28*haze-24*edge-17*rim+shine
+      data.data[k+1] = 64+103*light+30*haze-40*edge-29*rim+shine
+      data.data[k+2] = 169+50*light+15*haze-22*edge-31*rim+shine
+      data.data[k+3] = 255*coverage*clamp(.424-.205*light+.105*edge+.19*rim+.13*reflection+.065*glint)
+      continue
+    }
     const glow = 192*reflection+grain
     data.data[k]   = 49+43*light+30*haze-33*edge-26*rim+glow
     data.data[k+1] = 65+104*light+36*haze-47*edge-36*rim+glow

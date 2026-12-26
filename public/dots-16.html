@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glass dots · Singapore Archimap</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#faf9f4;color:#213d50;max-width:640px;font:14px system-ui,sans-serif;padding:20px 16px 36px}
+header,section,label,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font-size:11px;font-weight:650;letter-spacing:.09em;text-transform:uppercase}
+h1{font:600 32px Georgia,serif;letter-spacing:-1px;margin:15px 0}
+nav{margin:0 -2px 8px;gap:0}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:3px}
+nav button{width:20%;font-size:11px}nav button:before{display:block;content:'';background:var(--ink);height:17px;margin-bottom:4px}nav [aria-pressed=true]:before{outline:1.5px solid currentColor;outline-offset:2px}
+label{height:40px;font-size:13px}input{flex:1;min-width:60px;accent-color:#213d50;height:32px}output{min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
+section{font-size:12px;height:37px}b{font-size:14px}small{font-size:11px;font-weight:400}a{color:inherit;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:36px}
+canvas{width:100%;height:145px;display:block}
+figure{margin:0;position:relative;overflow:hidden}figure:before{content:'';position:absolute;height:2px;background:var(--road);width:44%;right:-4%;top:50%;transform:rotate(-12deg)}canvas{position:relative}
+footer{font-size:12px;margin-top:8px}p{font-size:12px;line-height:1.6;margin:6px 0}
+</style>
+<header>Singapore Archimap <span>Study 16</span></header>
+<h1>Glass dots · Multiply</h1>
+<nav aria-label="地色"></nav>
+<label>点の重なり<input type="range" id="space" min="0" max="100" value="48"><output id="value"></output></label>
+<label>点の数<input type="range" id="count" min="1" max="6" value="3"><output id="amount"></output></label>
+<main></main>
+<footer><span>左は拡大図　右は直径 6・10・13 px</span><button id="reset">リセット</button></footer>
+<p>各案の「地図で見る」から同じ縮尺の都心部へ移動できます。上の調整はこの見本だけに反映されます。</p>
+<script>
+// Study 15. The gradient and the antialiased edge are generated once per map.
+// All comparisons use identical colour and alpha. Only the overlap rule changes.
+function softGlass(diffuse=false) {
+  const tile = document.createElement('canvas')
+  const n = tile.width = tile.height = 128
+  const g = tile.getContext('2d')
+  if (!g) return null
+  const data = g.createImageData(n,n)
+  const clamp = (x) => Math.max(0,Math.min(1,x))
+  const bell = (x) => Math.exp(-x*x)
+  let seed = 137
+  for(let j=0;j<n;j++) for(let i=0;i<n;i++) {
+    const x = (2*i+1)/n-1, y = (2*j+1)/n-1
+    const r = Math.hypot(x,y)
+    if (r>=1) continue
+    const side = .58*x+.815*y
+    const light = clamp(.51+side*.61)
+    const haze = bell((x-.27)/.85)*bell((y-.39)/.85)
+    const rim = diffuse ? bell((r-.925)/.074) : bell((r-.937)/.055)
+    const edge = diffuse ? bell((r-.842)/.21) : bell((r-.855)/.155)
+    const reflection = diffuse ? bell((r-.885)/.105)*clamp(-side*1.15) : bell((r-.929)/.054)*clamp(-side*1.3)
+    seed = (Math.imul(seed,1664525)+1013904223)>>>0
+    const grain = (seed/4294967296-.5)*12
+    const k = 4*(j*n+i)
+    if (diffuse) {
+      // Keep the upper edge luminous without a hard white ring.
+      const glint=bell((r-.926)/.038)*clamp(-side*1.18)
+      const shine=69*glint+157*reflection+grain*.65
+      const fade=clamp((1-r)/.084)
+      const coverage=fade*fade*(3-2*fade)
+      data.data[k]   = 43+44*light+28*haze-24*edge-17*rim+shine
+      data.data[k+1] = 64+103*light+30*haze-40*edge-29*rim+shine
+      data.data[k+2] = 169+50*light+15*haze-22*edge-31*rim+shine
+      data.data[k+3] = 255*coverage*clamp(.424-.205*light+.105*edge+.19*rim+.13*reflection+.065*glint)
+      continue
+    }
+    const glow = 192*reflection+grain
+    data.data[k]   = 49+43*light+30*haze-33*edge-26*rim+glow
+    data.data[k+1] = 65+104*light+36*haze-47*edge-36*rim+glow
+    data.data[k+2] = 184+49*light+13*haze-24*edge-43*rim+glow
+    data.data[k+3] = 255*clamp((1-r)*33)*clamp(.49-.21*light+.09*edge+.25*rim+.08*reflection)
+  }
+  g.putImageData(data,0,0)
+  return tile
+}
+
+const tiles=[softGlass(),softGlass(true)],nav=document.querySelector('nav'),main=document.querySelector('main')
+const space=document.querySelector('#space'),count=document.querySelector('#count')
+const fills=['#a1cbae','#e9b7c9','#9acbe0','#b4b7dd','#f8c4b4'],roads=['#508867','#b76385','#48879f','#686ba6','#bd7159']
+let area=4
+;['West','North','North-East','East','Central'].forEach((name,i)=>{
+ const b=document.createElement('button')
+ b.textContent=name;b.style.setProperty('--ink',fills[i]);b.onclick=()=>{area=i;render()};nav.append(b)
+})
+const modes=['multiply','multiply']
+const previews=['multiply','diffuse']
+const names=['Study 15','Study 16']
+const labels=['前回','今回']
+modes.forEach((m,i)=>{
+ const h=document.createElement('section')
+ h.innerHTML='<b>'+names[i]+'　<small>'+labels[i]+'</small></b><a href="/en/?dots='+previews[i]+'&cartographyPreview=downtown&cartographyZoom=12.5">地図で見る ↗</a>'
+ main.append(h)
+ const f=document.createElement('figure'),c=document.createElement('canvas')
+ f.append(c);main.append(f)
+})
+function render(){
+ const num=+count.value,ratio=1-space.value/100
+ document.querySelector('#amount').textContent=num
+ document.querySelector('#value').textContent=space.value+'%'
+ Array.from(nav.children).forEach((n,i)=>n.setAttribute('aria-pressed',String(i===area)))
+ document.querySelectorAll('canvas').forEach((c,i)=>{
+  c.parentNode.style.background=fills[area];c.parentNode.style.setProperty('--road',roads[area])
+  const w=c.clientWidth,h=c.clientHeight,d=Math.min(devicePixelRatio,3)
+  c.width=w*d;c.height=h*d
+  const g=c.getContext('2d');g.scale(d,d);g.globalCompositeOperation=modes[i];if(i===1)g.imageSmoothingQuality='high'
+  function row(x,y,size){
+   for(let k=0;k<num;k++)g.drawImage(tiles[i],x+((k-(num-1)/2)*ratio-.5)*size,y-size/2,size,size)
+  }
+  row(w*.30,h/2,Math.min(108,w*.56/(1+(num-1)*ratio)))
+  ;[6,10,13].forEach((size,k)=>row(w*.80,h/2+29*(k-1),size))
+ })
+}
+space.oninput=count.oninput=window.onresize=render
+document.querySelector('#reset').onclick=()=>{count.value=3;space.value=48;area=4;render()}
+render()
+</script></html>

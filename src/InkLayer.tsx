@@ -56,12 +56,14 @@ export function InkLayer(props:InkProps){
   const c=canvas.current!,g=c.getContext('2d')
   if(!g)return
   const mode=new URLSearchParams(location.search).get('dots')
-  const soft=mode==='soft' || mode==='multiply' || mode==='screen'
-  const dot=soft ? softGlass() : makeDot(mode)
-  const blend=mode==='multiply'||mode==='screen' ? mode : 'source-over'
+  const diffuse=mode==='diffuse'
+  const soft=diffuse || mode==='soft' || mode==='multiply' || mode==='screen'
+  const dot=soft ? softGlass(diffuse) : makeDot(mode)
+  const blend=diffuse ? 'multiply' : mode==='multiply'||mode==='screen' ? mode : 'source-over'
   function drawDot(ctx:CanvasRenderingContext2D,r:number){
     if(!dot)return
     // The map is a separate canvas. Only the marks on this layer mix.
+    if(diffuse)ctx.imageSmoothingQuality='high'
     ctx.globalCompositeOperation=blend
     ctx.drawImage(dot,-r,-r,2*r,2*r)
   }
