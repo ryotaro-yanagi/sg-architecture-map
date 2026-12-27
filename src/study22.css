@@ -1,0 +1,13 @@
+#focus h1 {
+  bottom: 1.5rem;
+  font-size: clamp(19px, 5.2vw, 26px);
+  line-height: 1.12;
+  letter-spacing: -.015em;
+}
+#focus span {
+  top: 1.1rem;
+  font-size: 15px;
+}
+#focus {
+  text-shadow: 0 1px 3px #000e, 0 0 8px #000b;
+}
