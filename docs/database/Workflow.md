@@ -13,9 +13,28 @@ ChatGPT owns the research process: plan each batch, interpret primary sources, r
 - Save candidate queues before expensive judgment; commit each meaningful validated batch and update Progress.md. Avoid refetching the same data unless HEAD/source version changes. Confirm expected HEAD and use a non-destructive commit; do not force-push over concurrent work.
 - Reuse existing scripts before writing new ones. Keep any new code read-only by default; separate candidate generation from canonical application. Before a write compare before/after row widths, IDs, duplicate identities, changed fields, disclosure, allowed status and counts. Do not auto-adopt fuzzy or address-only matches.
 
+## First release
+
+Start with `FirstRelease.csv` for day-to-day review. This internal view keeps only the first-release tags and the fields needed for identification, display and location review. Its final excluded rows document the difference between the original shortlist and the working set. Never import it directly into the app. Provisional tags are not verified award titles or years. Existing IDs stay intact, blank IDs are unassigned. The preview still requires an existing app ID and the original disclosure checks.
+
+```sh
+node docs/database/research-query.mjs release
+node docs/database/research-query.mjs release-queue --field coordinates --limit 20
+```
+
+Edit only the source register for data corrections. Regenerate and check before committing. Review the diff, especially changed status, new interiors and multi-phase sites. Never merge by street address alone.
+
+```sh
+node docs/database/first-release.mjs --write
+node docs/database/first-release.mjs --check
+node --test docs/database/first-release.test.mjs
+```
+
+The original summary, queue and progress commands still cover the broad research register. The staging preview now reads the compact shortlist.
+
 ## Research priority and stopping rule
 
-- Apply the private-house award-only scope before detail research. Practice-only individual houses are excluded, not a follow-up queue; eligible awarded houses are internal-only by default. Do not search private locations. Historical SourceItems dispositions remain an audit trail, not current eligibility; join to current Architecture.csv and check the complete source history before choosing a new source.
+- Exclude private dwellings and single-home interiors, including awarded works. Keep multi-unit projects separate from individual units. No private address research. Historical SourceItems dispositions remain an audit trail, not current eligibility; join to current Architecture.csv and check the complete source history before choosing a new source.
 - Prefer unexplored eligible official lists over repeated individual gap searches. Reconcile the whole visible list in one bounded batch when feasible; count existing matches, overseas, exclusions and holds as processed entries, not new buildings. Selected lists do not prove whole-oeuvre completeness.
 - Treat an enumerated source as processed within its observed scope, even if whole-oeuvre completeness is unprovable. A historic `partial` summary alone is not an unprocessed task. Separate new source discovery, basic-field gaps, mapping and exceptions; reopen holds only with genuinely new evidence.
 - Reuse one primary source for all supported fields. After the practice record and, where useful, one authoritative corroborating source, record the best supported value or explicit hold/unknown and move on. Additional searches only for material identity, eligibility, contradictory credit/phase or disclosure issues, or when a genuinely new source is available. This is a default, not a rigid per-building search cap.

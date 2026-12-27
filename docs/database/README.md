@@ -5,7 +5,8 @@
 **Canonical rules:** Selection, Records, Common data decision principles, Location disclosure and access policy, and Research operating protocol in this file. Work only on `data/collection-register-v1`; do not change main, the published app or existing IDs. Later explicit user decisions override older proposals. This file is for durable rules, not batch reports.
 
 - [Progress.md](Progress.md): short, replaceable checkpoint and next action. Read this and branch HEAD first on every handover.
-- [Architecture.csv](Architecture.csv): provisional unified research register.
+- [FirstRelease.csv](FirstRelease.csv): compact, generated internal shortlist. Filter out `excluded_*` rows for current work. Never deploy this CSV.
+- [Architecture.csv](Architecture.csv): source of record for edits, evidence and historical rows. Regenerate the shortlist after edits using [Workflow.md](Workflow.md).
 - [Collections.csv](Collections.csv): collection scope and research progress.
 - [SourceInventory.csv](SourceInventory.csv): source-level processing queue (historical summaries distinguished from newly captured lists).
 - [SourceItems.csv](SourceItems.csv): enumerated source entries, match and detail status. Not a public building list.
@@ -19,7 +20,7 @@ First release (2026-12-27). Include realised, extant architecture in Singapore t
 - Works recognised by the President's Design Award (PDA), SIA Architectural Design Awards (SIA) or Architectural Heritage Awards (AHA).
 - Works designed by Pritzker laureates' practices with documented architectural design credits.
 
-Exclude individual private dwellings even when awarded. Collective housing remains eligible. Classify converted former homes by current use. Do not research private addresses.
+Exclude individual private dwellings, including individual residential interiors, even when awarded. Collective housing remains eligible. Classify converted former homes by current use. Do not research private addresses.
 
 Keep the broader register as research history. Architect B, National Monuments, AEP and everyday-space lists do not independently qualify a site. Retain works that also qualify through an active route. Revisit Docomomo Singapore after a working version is ready and check permissions before inclusion. No discretionary additions.
 

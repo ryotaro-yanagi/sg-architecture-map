@@ -22,9 +22,15 @@ const [command='summary',...args]=process.argv.slice(2);
 const options={};for(let i=0;i<args.length;i+=2){if(!['--field','--name','--id','--limit','--offset'].includes(args[i])||args[i+1]===undefined)throw Error('Invalid option: '+args[i]);const k=args[i].slice(2);options[k]=['limit','offset'].includes(k)?Number(args[i+1]):args[i+1]}
 const load=name=>parseCSV(readFileSync(new URL('./'+name,import.meta.url),'utf8'));
 let result;
-if(command==='summary'){result={register:metrics(load('Architecture.csv')),source_items:load('SourceItems.csv').length,source_inventory:load('SourceInventory.csv').length}}
+if(command==='release'){
+ const rows=load('FirstRelease.csv'), active=activeRows(rows);
+ const {total,architects,year_numeric,building_type,public_location,coordinates}=metrics(rows);
+ result={shortlist:rows.length,excluded:rows.length-active.length,total,architects,year_numeric,building_type,public_location,coordinates};
+}
+else if(command==='release-queue')result=queue(load('FirstRelease.csv'),options);
+else if(command==='summary'){result={register:metrics(load('Architecture.csv')),source_items:load('SourceItems.csv').length,source_inventory:load('SourceInventory.csv').length}}
 else if(command==='queue')result=queue(load('Architecture.csv'),options);
 else if(command==='source')result=sourceQueue(load('SourceItems.csv'),options);
 else if(command==='inventory')result=sourceQueue(load('SourceInventory.csv'),options);
-else throw Error('Usage: node research-query.mjs summary|queue|source|inventory [--field ...] [--name ...] [--id ...] [--limit 20] [--offset 0]');
+else throw Error('Usage: node research-query.mjs release|release-queue|summary|queue|source|inventory [--field ...] [--name ...] [--id ...] [--limit 20] [--offset 0]');
 console.log(JSON.stringify(result,null,2));

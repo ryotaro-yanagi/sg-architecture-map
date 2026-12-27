@@ -1,27 +1,12 @@
-# Research checkpoint
+# First release · 2026-12-27 SGT
 
-Replace this short file after each saved batch; do not append history here. Read current branch HEAD before applying changes. Recompute counts from data.
+Open [FirstRelease.csv](FirstRelease.csv) for review. Read HEAD and [README](README.md) before changes. Use [Workflow](Workflow.md) to regenerate from the full register.
 
-## First release — 2026-12-27 SGT
+- 329 provisional matches, 3 excluded private interiors, **326 working candidates** (285 works with award tags and 41 additional Pritzker practice works).
+- Architects and type 326 each, numeric year including proxies 253, public location label 314.
+- 130 coordinate pairs (104 exact and 26 awaiting disclosure review), 196 missing. No publication approval implied.
+- Next, check the 69 missing points returned by the release coordinate queue. Review remaining disclosure and scope separately. Verify awards and years independently before display.
 
-See README Selection. Batch 60 yields 329 provisional candidates excluding private houses (288 tagged PDA, SIA or AHA plus 41 additional Pritzker practice works). 130 have coordinate pairs. These are research counts, not publication approvals. Historical metrics below cover the full register.
+[Selection audit](history/2026-12-27-first-release.md) · [Last source batch](history/2026-12-15-batch-60.md)
 
-## State — 2026-12-15 SGT
-
-Batch 60: AHA 2026 entire named release, RT+Q older award list, CIAP 2014 award supplement: 18 dispositions, one new NUH Medical Centre (2013). [Evidence](history/2026-12-15-batch-60.md).
-
-- Active buildings: 767; register rows: 882; coordinate pairs: 249.
-- Source inventory: 192; source items: 2146.
-- Field counts (active denominator 767): architects 751; year_researched 766; year_numeric 606; building_type 767; location 723; public_location 627; collections 759; basic_five 565; coordinates 249.
-- Private houses: 99 internal-only; 668 other active candidates. AHA 2026 six named recipients now reconciled. No SIA ADA edition in 2018. Full 2014 official list old link inaccessible.
-
-## Next action
-
-Review the first-release subset for eligibility, disclosure, attribution and coordinate gaps. Keep Docomomo on hold. No publication changes.
-
-### Remaining research leads
-
-1. Find a genuinely new official older SIA award archive (2010 or other pre-2011 editions) or official practice award list not already represented in SourceItems. Avoid retrying the 2014 legacy link or repeating earlier lists; AHA 2026 complete named release is processed.
-2. 33 Robin identity, earlier holds and generic residential type checks only with new evidence; do not let exceptions block list work. No private-house address research. Separate mapping and descriptive gap tasks from discovery.
-
-No main, existing IDs or production changes.
+Historical coverage remains in Architecture.csv and SourceItems.csv. Keep Docomomo on hold. No changes to main or production.

@@ -42,8 +42,9 @@ assert.equal(previewRow(sample).reference,undefined);
 for(const patch of [{building_type:'private_house'},{building_type:'residential'},{building_type:'collective_housing'},{location_disclosure:'approximate'},{location_disclosure:'withheld'},{location_disclosure:'review'},{research_status:'excluded_duplicate'},{latitude:''},{longitude:'200'}])assert.equal(previewRow({...sample,...patch}),null);
 
 if(process.argv[1]===fileURLToPath(import.meta.url)){
-  const rows=parseCSV(readFileSync(new URL('./Architecture.csv',import.meta.url),'utf8'));
-  const preview=rows.map(previewRow).filter(Boolean);
+  const rows=parseCSV(readFileSync(new URL('./FirstRelease.csv',import.meta.url),'utf8'));
+  const preview=rows.filter(r=>['candidate','checking'].includes(r.research_status) &&
+    r.collections_provisional.split('; ').some(t=>['PDA','SIA','AHA','Pritzker'].includes(t))).map(previewRow).filter(Boolean);
   if(new Set(preview.map(r=>r.id)).size!==preview.length)throw new Error('Duplicate app ID');
   // Preview is NOT approved publication data. Never deploy without review.
   process.stdout.write(JSON.stringify(preview,null,2)+'\n');
