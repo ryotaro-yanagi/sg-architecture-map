@@ -22,6 +22,7 @@ export default defineConfig(({ command, mode }) => {
         en: 'en/index.html',
         ja: 'ja/index.html',
         discovery: 'study-20.html',
+        find: 'study-21.html',
       },
     },
   },
