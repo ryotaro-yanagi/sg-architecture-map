@@ -1,0 +1,27 @@
+queue,name,source_or_hold,named_candidates,decision,additional_evidence
+1,AirMesh Pavilion,hold,0,Temporary pavilion documented near Bayfront Plaza in 2021. No verified present structure or specific point. Do not use the Gardens centroid.,https://www.sutd.edu.sg/news-listing/airlabs-3d-printed-airmesh-pavilion-featured-on-designboom/ ; https://www.gardensbythebay.com.sg/en/about-us/media-room/2021.html ; https://pda.designsingapore.org/award-recipients/2020/airmesh-pavilion/
+2,Alkaff CourtView & Alkaff LakeView,OneMap L38851,13,"Both estate names matched their separate streets. CourtView component represents the combined award, not a midpoint between the estates.",
+3,Balmoral Crest,OneMap L23631,1,Unique exact estate name in the snapshot. Add only a street-level label. The completion year remains unknown.,
+4,Botanika,OneMap L22893,1,"Unique development, street and postcode agree.",
+5,Botannia,OneMap L8367,12,Botannia on West Coast Park only. Exclude Parc Botannia at Fernvale Street.,
+6,d'Leedon,OneMap L23822,21,Leedon Heights tower of the named Farrer Road estate. Exclude villa addresses from anchor selection.,https://www.capitaland.com/en/find-a-property/global-property-listing/residential/d-leedon.html
+7,Glentrees,OneMap L27906,9,Named estate on Mount Sinai Lane.,
+8,Goodwood Residence,OneMap L23503,3,Select the documented project address rather than neighbouring same-name blocks.,
+9,Grand Duchess at St Patrick's,OneMap L52524,8,"Restrict to the 124, 126 and 126A conservation scope. Representative of the grouped work only.",
+10,Kent Vale,OneMap L9817,13,Project contractor identifies 101 Clementi Road for the staff housing development. Do not infer a particular phase entrance.,https://investors.tiongseng.com.sg/static-files/160a37de-96bc-428e-82bb-fce68a8e032f#page=97 ; https://www.nas.gov.sg/archivesonline/data/pdfdoc/20140521004/annex_b_cpa-projects.pdf#page=19
+11,Le Nouvel Ardmore,OneMap L23661,1,"Unique full name on Ardmore Park, distinct from Nouvel 18.",
+12,MeyerHouse,OneMap L59446,1,"Unique project name, street and postcode agree.",
+13,No. 1 Moulmein Rise,OneMap L34782,1,Numeral and estate street agree with No. 1 Moulmein Rise and its postcode.,
+14,Nouvel 18,OneMap L23677,2,"Named Anderson Road development, distinct from Le Nouvel Ardmore. Use the eponymous block.",
+15,Petit Jervois,OneMap L20441,1,"Unique development, address and postcode match.",
+16,SkyParc @ Dawson,OneMap L10660,6,"SkyParc at Dawson only, central numbered block. Exclude adjacent SkyTerrace.",
+17,SkyPark,OneMap L19328,1,Exact SkyPark on Saint Thomas Walk. Exclude Sembawang and Marina Bay Sands namesakes.,
+18,SkyTerrace @ Dawson,OneMap L10734,6,Separate SkyTerrace cluster on Dawson Road. Numbered component within SLA estate listing.,https://app.sla.gov.sg/api/inlis/computerized/HDBEstate#page=259
+19,SMU Prinsep Street Residences,OneMap L12467,3,"SMU Residences @ Prinsep, central member of the three Prinsep Street addresses.",https://cis.smu.edu.sg/prinsep-street-residences
+20,Tampines GreenRidges,OneMap L77937,25,Matched Tampines GreenRidges on both streets. Use the documented Avenue 9 side.,
+21,The Interlace,OneMap L5483,24,Exact development address and postcode from the register.,
+22,The Marq on Paterson Hill,OneMap L19553,2,"Developer uses 8 with postcode 238568. OneMap assigns this postcode to 8A. Both identify the same development. Use the street number, omit disputed postcode from display.",https://www.scglobal.com.sg/luxuryhomes/the-marq/ ; https://www.scglobal.com.sg/cn/luxuryhomes/the-marq/
+23,The Oliv,OneMap L23578,1,Exact estate name on Balmoral Road. Distinct from Balmoral Crest.,
+24,The Pinnacle@Duxton,OneMap L2914,9,"Estate-level Cantonment Road entry, not a school, childcare facility or dwelling.",
+25,The Shop Downstairs,hold,0,Design practice and award listing identify the optical shop project but not a verifiable trading name and address. No guessed shop pin.,https://www.lard.sg/work-041 ; https://singaporearchitect.sg/awards/siada2025
+26,The Tembusu,OneMap L80528,5,Exact estate on Tampines Road. Exclude similarly named projects elsewhere.,
