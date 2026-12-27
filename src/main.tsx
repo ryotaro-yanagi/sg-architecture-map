@@ -5,11 +5,14 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './styles.css'
 import App from './App'
+import Study19 from './Study19'
+
+const exploreFirst = new URLSearchParams(location.search).get('study') === '19'
 
 setWorkerUrl(workerUrl)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    {exploreFirst ? <Study19 /> : <App />}
   </StrictMode>,
 )
