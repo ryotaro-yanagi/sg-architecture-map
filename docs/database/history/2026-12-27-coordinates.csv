@@ -1,0 +1,70 @@
+queue,name,source_or_hold,decision,additional_evidence
+1,1 Pulau Ubin,OSM node 4300443991,"Named Chek Jawa visitor centre in House No. 1, not the wetlands centroid.",https://pulau-ubin.nparks.gov.sg/cultural-heritage/places-of-interest/house-1/
+2,12 Ann Siang Road,SLA OneMap L2489,Unique house number and street of the commercial conversion.,
+3,165 Penang Road,SLA OneMap L19514,"165 Penang Road address of the restored restaurant pair, not a general Winsland tower point.",
+4,175 Telok Ayer Street,SLA OneMap L2077,Unique project number and street.,
+5,292 Joo Chiat Road,SLA OneMap L55529,Unique project number and street.,
+6,2–13 St Gregory's Place,SLA OneMap L12412,"Grand Park City Hall, 10 Coleman Street, host development for the conserved row.",
+7,2–28 Murray Street,SLA OneMap L2726,"Current Maxwell Reserve hotel at 2 Cook Street occupies Murray Terrace. Named hotel point, not a street interpolation.",https://www.sg101.gov.sg/resources/archives/heritage-murray-terrace/ ; https://www.marriott.com/en-us/hotels/sinam-maxwell-reserve-singapore-autograph-collection/overview/ ; https://www.marriott.com/offers/stay-a-little-longer-off-58228/sinam-maxwell-reserve-singapore-autograph-collection
+8,3 & 7 Carlton Walk,hold,Amara resort at 1 Larkhill is identifiable but the two specific former barracks have no distinct verified anchor.,https://sentosa.amarahotels.com/rooms-suites/couple-suite-pool-access ; https://www.sentosa.gov.sg/files/resources/annual-reports/sentosa_ar_0708.pdf#page=40
+9,33 Erskine Road,SLA OneMap L2296,Operator confirms the historic 33 Erskine Road property. No claim about current hotel use.,https://thescarletsingapore.com/about
+10,36 & 38 Armenian Street,SLA OneMap L12427,No. 36 is a member of the 36 and 38 pair. The two address points are within 3 m.,
+11,48 North Canal Road,SLA OneMap L1644,Unique project number and street.,
+12,75 Maude Road,SLA OneMap L14911,Owner-confirmed No. 75. The conservation-area label alone would not identify this property.,
+13,77 Bencoolen Street,SLA OneMap L13165,Unique 77 Bencoolen Street address and postal match to Space Asia Hub.,
+14,9–19 Kreta Ayer Road,SLA OneMap L3544,No. 9 is the mapped address for the continuous 9–19 office conversion. No unit-level claim.,
+15,Agape Village,SLA OneMap L36643,"Caritas Agape Village, 7A Lorong 8 Toa Payoh.",
+16,AIR – Circular Campus and Cooking Club,SLA OneMap L21965,Operator-confirmed 25B and postal 249918 select one site despite generic estate label. Nos. 25 and 25A have different postcodes and points.,
+17,Apple Orchard Road,SLA OneMap L19958,"Knightsbridge retail host at Apple’s 270 Orchard Road, not the Pullman hotel point.",https://www.apple.com/sg/retail/orchardroad/ ; https://www.macplus.sg/breaking-apple-orchard-road-singapore-store-opening-27-may-2017/
+18,Architects Office at Kim Yam Road,SLA OneMap L20178,"Historical practice address 46 Kim Yam Road, The Herencia, now New Bahru. Former compound only, not a claim that the interior survives.",https://www.archify.com/sg/park-associates/contact
+19,Asian Civilisations Museum (Kwek Hong Png and Riverfront Wings),SLA OneMap L12390,"Named museum at 1 Empress Place as host of both wings, not its board office.",
+20,Bayshore Park Underpass,hold,ECP crossing verified but exact ramp and underpass not resolved. No general Bayshore or park pin.,https://www.greenhilli.com/news.aspx
+21,Bukit Timah Truss Bridges,hold,"Two separate rail bridges. Nearby station, bus stops and MRT points are not bridge positions.",https://www.ura.gov.sg/news/media/pr21-05/
+22,Capital Square,SLA OneMap L533,Named Capital Square office component at 21 Church Street for the combined project.,
+23,Capitol Singapore,SLA OneMap L12316,"Capitol Theatre at 17 Stamford Road, named component of the 13–17 development.",
+24,Changi Airport Terminal 3,SLA OneMap L140736,"Terminal 3 building, not airport centre or MRT.",
+25,Cineleisure Orchard,SLA OneMap L20304,"Cathay Cineleisure Orchard, exact address and postal match.",
+26,East Coast Park Rejuvenation,OSM way 815657166,"Cyclist Park represents one of the three awarded nodes, not the full coastline.",
+27,Expo MRT Station (Downtown Line),SLA OneMap L70315,"DT35 inside URA underground polygon 246, separate from CG1 in aboveground polygon 135.",
+28,Far East Square,SLA OneMap L754,Named Far East Square component at 130 Amoy Street.,
+29,Former Jiak Kim Street Warehouses,SLA OneMap L12093,"Owner links former warehouses to 5 Jiak Kim Street. Shared development address only, not the restaurant door.",https://www.frasersproperty.com/sg/about-us/our-achievements/our-awards-integrated/ura-architectural-awards-2024
+30,Fullerton Hotel & One Fullerton,SLA OneMap L336,Named Fullerton Hotel component of the two-part work. One Fullerton has a separate point at line 337.,
+31,Gallop Extension at Singapore Botanic Gardens,SLA OneMap L22955,"Botanical Art Gallery, 7 Gallop Road, one of the two conserved buildings.",
+32,Garden Curtain Wall,SLA OneMap L1128,Chan Brothers@68. Owner and award account agree on six storeys and the Hong Kong Street corner.,https://www.kme-tecu-award.de/tecu-award/winners/garden-curtain-wall ; https://storage.googleapis.com/prod-chan-brothers/2024-06/Chan%20Brothers%20Travel%20Profile_0.pdf#page=11
+33,Garden Pod at Gardens by the Bay,OSM way 1101905279,Named Garden Pod building at Serene Garden rather than shared Gardens postcode.,
+34,Gardens by the Bay (Cooled Conservatories),SLA OneMap L26,Cloud Forest represents the pair. Flower Dome at line 27 is near the existing Bay South Garden point.,
+35,Genexis Theatre,SLA OneMap L9990,"Connexis host at 1 Fusionopolis Way, not the theatre footprint.",https://www.jtc.gov.sg/find-space/fusionopolis-one ; https://www.timeout.com/singapore/performances/genexis-theatre
+36,Goodlife Studio (Bukit Purmei),SLA OneMap L4277,"Public community facility’s host block 108, not the preschool point or any unit.",
+37,GoodLife! Makan,SLA OneMap L60847,"Public community facility’s host block 52, not a dwelling or a unit position.",
+38,Guoco Tower,SLA OneMap L2732,Named Guoco Tower at 1 Wallich Street.,
+39,Hardware Office,SLA OneMap L15391,"Practice-confirmed 253 Jalan Besar, unique address point.",
+40,Helix Bridge,OSM relation 18007977,"Helix Bridge relation, not adjacent Bayfront Bridge.",
+41,HortPark,SLA OneMap L7208,Named HortPark site at 33 Hyderabad Road near Pasir Panjang Road.,
+42,imPAct @ Hong Lim Green,SLA OneMap L788,Named imPAct at 20 Upper Pickering Street.,
+43,Indian Heritage Centre,SLA OneMap L16445,Exact institution name and address match.,
+44,J8 Hotel,SLA OneMap L14380,Named J8 Hotel at No. 8 in the 2–10 range.,
+45,Jurong Eco-Garden,OSM way 398338262,"Historic Jurong Eco-Garden site, now The Potter’s Garden. Original fabric unverified.",
+46,Jurong Lake Gardens Central & East,OSM way 748701230,Chinese Garden represents the joint Chinese and Japanese gardens project.,
+47,Little India Arcade,SLA OneMap L16776,Named Little India Arcade unit at 42 Serangoon Road.,
+48,Marina Bay MRT Station (Circle Line),SLA OneMap L8,CE2 inside URA polygon 204. NS27 and TE20 fall in 197 and 235 respectively.,
+49,Marina One,SLA OneMap L16,"Marina One East Tower, office component of the integrated development.",
+50,New Majestic Hotel,SLA OneMap L4136,"URA and subsequent reporting tie the four-shophouse conversion to No. 31, now a club site. Not a current hotel listing.",https://www.ura.gov.sg/conservation/find-a-building/conservation-portal/bkps-00073/ ; https://www.thepeakmagazine.com.sg/people/mandala-club-solar-collective
+51,NUSS Bukit Timah Guild House,SLA OneMap L23425,NUS confirms Centre for Education and Outreach was the Guild House at 1F Cluny.,https://law.nus.edu.sg/alumni/media/from-the-cbd-to-a-temple-nus-law-alumna-brings-pro-bono-service-to-the-heartland/
+52,Philips APAC Centre,SLA OneMap L36717,Operator address and postal code agree on the single 622 Lorong 1 Toa Payoh site.,
+53,Punggol Digital District,SLA OneMap L142020,JTC directs visitors to 90 Punggol Way. Tower 5 street address represents the district.,https://www.jtc.gov.sg/punggoldigitaldistrict/contact
+54,Raffles City,SLA OneMap L12354,"Named mall component at 252 North Bridge Road, matching the registered postcode. Not the tower.",
+55,Red House,hold,Mixed-use site. Two candidates about 21 m apart. Neither independently identifies the conserved bakery frontage.,https://www.ura.gov.sg/conservation/find-a-building/conservation-portal/jooch-00710/
+56,River House,hold,3A River Valley Road returns two positions about 40 m apart for the precinct and a former museum. Mansion point unresolved.,https://www.ura.gov.sg/conservation/find-a-building/conservation-portal/ckqy-00022/ ; https://theriverhouse.sg/contact/
+57,Singapore Botanic Gardens Visitor Kiosk & Boardwalk,hold,No kiosk or boardwalk position confirmed at Eco Lake. Nearby visitor services and broader garden points are different entities.,https://www.easeec.com.sg/projects/sbg-visitor-kiosk-%26-broadwalk
+58,Singapore Changi Airport Terminal 4,SLA OneMap L140739,Terminal 4 building at 10 Airport Boulevard.,
+59,Solaris @ One North,SLA OneMap L9989,"Solaris at 1 Fusionopolis Walk, distinct from Fusionopolis Way.",
+60,South Beach,SLA OneMap L13230,"South Beach Tower, office component of full development.",
+61,South Beach conserved buildings,SLA OneMap L13227,URA identifies conserved former NCO Club at 32 Beach Road. Not the hotel point at 30 or the new tower.,https://www.ura.gov.sg/conservation/find-a-building/conservation-portal/brncocl-00001/
+62,"The Canopy, 1 and 7 Science Park Drive at Geneo",SLA OneMap L6235,"Named Geneo component at 1 Science Park Drive, one of the two project addresses.",
+63,The Future of Us Pavilion,OSM way 724651783,"Bayfront Pavilion, the retained lattice structure’s current site.",
+64,The Gateway,SLA OneMap L13219,Gateway East at 152 Beach Road represents the twin towers.,
+65,The Reserve,SLA OneMap L70449,"Publicly named facility and street address match. Building reference only, no access details.",
+66,Tzu Chi Humanistic Youth Centre,SLA OneMap L129898,Exact Tzu Chi Humanistic Youth Centre name at 30A Yishun Central 1.,
+67,Wah Son @ Seletar Aerospace Park,SLA OneMap L134163,"Owner-confirmed 1 Seletar Aerospace Heights, unique number and street.",
+68,Wanderlust Hotel,SLA OneMap L16011,Hotel building at 2 Dickson Road. Earlier and later intervention credits still require separate review.,
+69,Zhongshan Park Integrated Development,SLA OneMap L38304,Named hotel component at 16 Ah Hood Road matches the integrated project’s registered postcode.,

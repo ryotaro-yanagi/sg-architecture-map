@@ -1,12 +1,16 @@
 # First release · 2026-12-27 SGT
 
-Open [FirstRelease.csv](FirstRelease.csv) for review. Read HEAD and [README](README.md) before changes. Use [Workflow](Workflow.md) to regenerate from the full register.
+Read HEAD, [README](README.md) and [Workflow](Workflow.md). [FirstRelease.csv](FirstRelease.csv) is an internal shortlist. Edit Architecture.csv and regenerate.
 
-- 329 provisional matches, 3 excluded private interiors, **326 working candidates** (285 works with award tags and 41 additional Pritzker practice works).
-- Architects and type 326 each, numeric year including proxies 253, public location label 314.
-- 130 coordinate pairs (104 exact and 26 awaiting disclosure review), 196 missing. No publication approval implied.
-- Next, check the 69 missing points returned by the release coordinate queue. Review remaining disclosure and scope separately. Verify awards and years independently before display.
+- 329 matches minus three private interiors = 326 working candidates. 285 with award tags plus 41 additional Pritzker practice works.
+- 326 architects and types, 253 numeric years including proxies, 314 public location labels.
+- Coordinates 130 → 193 of 326 (59.2%). Exact 167/199, review 26/122, approximate 0/5. No publication approval implied.
+- [Coordinate review R1](history/2026-12-27-coordinates.md) processed the 69-row release queue. 63 additions and six documented holds. The full register now has 312 pairs across 767 active research records.
 
-[Selection audit](history/2026-12-27-first-release.md) · [Last source batch](history/2026-12-15-batch-60.md)
+## Next action
 
-Historical coverage remains in Architecture.csv and SourceItems.csv. Keep Docomomo on hold. No changes to main or production.
+Prioritise the other 26 missing exact-mode rows outside the coordinate queue. Separate absent labels from types omitted by the helper and respect residential and institutional disclosure limits. Reopen [six holds](history/2026-12-27-coordinates.csv) with more precise evidence. No whole-park or nearby-station substitutions. Keep outstanding attribution, access, award and phase checks separate from matching.
+
+[Selection audit](history/2026-12-27-first-release.md) · [Last discovery batch](history/2026-12-15-batch-60.md)
+
+Keep Docomomo on hold. No changes to main or production.
